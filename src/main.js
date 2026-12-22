@@ -1,0 +1,186 @@
+import '@fontsource/bowlby-one/400.css';
+import '@fontsource/barlow-semi-condensed/500.css';
+import '@fontsource/barlow-semi-condensed/600.css';
+import '@fontsource/barlow-semi-condensed/700.css';
+import './style.css';
+import * as THREE from 'three';
+import { U, createEnvironment, TIMES, TIME_ORDER } from './env.js';
+import { createGround, createReflection } from './ground.js';
+import { createBuildings, createTrees, createRoads, createHarbour, carGeometry, carMaterial } from './city.js';
+import vec from './data/vectors.json';
+import { createDetail, createStreets } from './detail.js';
+import { createLandmarks, SIGHTS } from './landmarks.js';
+import { createPlane } from './plane.js';
+import { createCaptain, furWind } from './captain.js';
+import { createPost } from './post.js';
+import { createFlight, createInput, FLOAT_Y } from './flight.js';
+import { createGates, createEffects, ROUTE, FINISH } from './rounds.js';
+import { createCityLights, createSmoke } from './lights.js';
+import { createAudio } from './audio.js';
+import { createWeather, WEATHERS, WEATHER_ORDER } from './weather.js';
+import { CORE, field } from './world.js';
+
+const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const canvas = $('view'), progress = (p, t) => { $('loadBar').style.width = `${Math.round(p * 100)}%`; if (t) $('loadText').textContent = t; return new Promise((r) => setTimeout(r, 0)); };
+const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(`kopi.${k}`)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(`kopi.${k}`, JSON.stringify(v)); } catch { /* private mode */ } } };
+
+async function boot() {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', reversedDepthBuffer: true });
+  renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, 1, 0.6, 60000); scene.add(camera);
+  const env = createEnvironment(renderer, scene), refl = createReflection(1024); env.setTime('golden');
+  await document.fonts.load('700 84px "Barlow Semi Condensed"').catch(() => {});
+
+  await progress(0.06, 'Unrolling the charts'); const ground = await createGround(renderer, refl); scene.add(ground.mesh);
+  await progress(0.2, "Raising the city, block by block"); const detail = createDetail(), city = await createBuildings((p) => progress(0.2 + p * 0.45), detail); scene.add(city.group);
+  await progress(0.68, 'Watering the rain trees'); const trees = await createTrees(); scene.add(trees.group);
+  await progress(0.76, 'Opening the bridges'); const roads = createRoads(vec); scene.add(roads.group); const streets = createStreets(vec, carGeometry, carMaterial); scene.add(streets.group); const harbour = createHarbour(); scene.add(harbour.group);
+  await progress(0.84, 'Polishing the durians'); const marks = createLandmarks(roads.helix, detail); scene.add(marks.group); detail.build(); scene.add(detail.group);
+  await progress(0.92, 'Fluffing the captain');
+  const plane = createPlane(), captain = createCaptain(), gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(plane.root, gates.group, fx.group, glints.mesh, smoke.mesh);
+  const post = createPost(renderer), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = createAudio(), fly = createFlight(), input = createInput(canvas);
+
+  const S = { mode: 'title', kind: 'free', paused: false, time: 0, clock: 0, gate: 0, cam: 0, stamps: new Set(store.get('stamps', [])), hint: 0, done: false, away: 0, warned: 0, wheel: 0 };
+  const seat = () => { plane.cockpit.add(captain.root); captain.root.position.set(0, -0.74, 0.06); captain.root.rotation.set(0, Math.PI, 0); captain.root.scale.setScalar(1); captain.legs.visible = false; };
+  const stand = () => { plane.root.add(captain.root); captain.root.position.set(2.5, -0.2, -0.85); captain.legs.visible = true; };
+
+  // ---------------------------------------------------------------- captain's chatter
+  let speechT = 0, queue = null; const talkTo = $('speech');
+  const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); audio.speak(text.split(' ').length); };
+  const any = (a) => a[(Math.random() * a.length) | 0];
+
+  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); };
+  const setHour = (n) => { env.setTime(n); document.querySelectorAll('#hours button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.t === n))); };
+  for (const t of TIME_ORDER) { const b = document.createElement('button'); b.textContent = TIMES[t].label; b.dataset.t = t; b.onclick = () => setHour(t); $('hours').append(b); } setHour('golden');
+  const setSky = (n, now) => { weather.set(n, now); document.querySelectorAll('#skies button, #skies2 button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === n))); };
+  for (const id of ['skies', 'skies2']) for (const n of WEATHER_ORDER) { const b = document.createElement('button'); b.textContent = WEATHERS[n]; b.dataset.w = n; b.onclick = () => setSky(n); $(id).append(b); } setSky('clear'); post.setWeather(weather);
+  const skyTalk = { clear: 'Blue sky at last. Somebody wring out my beard.', light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', front: 'Smell that? Rain on the way.' };
+  const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  const showBest = () => { const b = store.get('best', 0); $('best').textContent = [b ? `Best rounds ${fmt(b)}` : '', S.stamps.size ? `${S.stamps.size} of ${SIGHTS.length} postcards` : ''].filter(Boolean).join(', '); };
+
+  const BAY = V(-292, FLOAT_Y, -118);
+  function title() { S.mode = 'title'; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, BAY.y, BAY.z, 2.35, 0, 0, true); stand(); captain.say('stand', S.time, 1e9); talkTo.classList.remove('on'); showBest(); setScreen('title'); }
+  function start(kind) {
+    audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; seat(); captain.say('fly', 0, 0);
+    if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { fly.set(-950, 230, 2350, 0.42, 70, 0.58); gates.group.visible = false; say('No plan, no hurry. Best kind of flying.', 'wave'); }
+    camPos.copy(fly.pos).addScaledVector(fly.fwd, -26).add(V(0, 9, 0)); setScreen('play'); canvas.focus?.(); document.activeElement?.blur?.();
+  }
+  function pause(on, result) { if (S.mode !== 'play') return; S.paused = on; $('pauseTitle').textContent = result ? result.title : 'Paused'; $('result').hidden = !result; $('result').textContent = result?.text || ''; $('resume').textContent = result ? 'Fly on' : 'Keep flying'; setScreen(on ? 'pause' : 'play'); if (on) $('resume').focus(); else document.activeElement?.blur?.(); }
+  function finish() {
+    S.done = true; gates.group.visible = false; const t = S.clock, best = store.get('best', 0), rec = !best || t < best; if (rec) store.set('best', t); const medal = t < 180 ? 'Gold anchor' : t < 230 ? 'Silver anchor' : t < 330 ? 'Bronze anchor' : 'Home and dry';
+    audio.bell(); say('Home, dry, and not one stitch loose. Kopi time!', 'cheer', 5); setTimeout(() => S.mode === 'play' && S.done && !S.paused && pause(true, { title: medal, text: `${fmt(t)}${rec && best ? ', a new best' : ''}. The captain owes you a kopi.` }), 4200);
+  }
+
+  $('goTour').onclick = () => start('tour'); $('goFree').onclick = () => start('free'); $('resume').onclick = () => pause(false); $('restart').onclick = () => start(S.kind); $('quit').onclick = title; $('menuBtn').onclick = () => pause(true);
+  const inv = $('invert'); inv.checked = input.invert = store.get('invert', false); inv.onchange = () => { input.invert = inv.checked; store.set('invert', inv.checked); };
+  const playing = () => S.mode === 'play' && !S.paused; const CAMS = ['Chase', 'Captain', 'Wing', 'Cockpit'];
+  const nextCam = () => { if (playing()) { S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
+  input.on('KeyC', nextCam); $('tCam').onclick = nextCam; input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { S.smoke = !S.smoke; }); input.on('KeyM', () => audio.toggle()); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => S.mode === 'play' && pause(!S.paused)); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
+  input.on('KeyG', () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n], n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); });
+  input.on('KeyR', () => { if (playing()) { fly.rescue(); snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); });
+  addEventListener('visibilitychange', () => document.hidden && playing() && pause(true));
+
+  // ---------------------------------------------------------------- minimap
+  const map = $('map').getContext('2d'), chart = document.createElement('canvas'); chart.width = 1024; chart.height = 768;
+  { const g = chart.getContext('2d'); g.drawImage(ground.minimap, 0, 0, 1024, 768); const d = g.getImageData(0, 0, 1024, 768), p = d.data; for (let i = 0; i < p.length; i += 4) { const land = p[i + 2] > 128, r = p[i], gr = p[i + 1]; const c = !land ? [23, 80, 120] : r > 110 ? [255, 244, 214] : gr > 60 ? [122, 160, 92] : [214, 200, 170]; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; p[i + 3] = 255; } g.putImageData(d, 0, 0); }
+  const drawMap = () => {
+    const k = 0.13, W = 360; map.setTransform(1, 0, 0, 1, 0, 0); map.fillStyle = 'rgb(23,80,120)'; map.fillRect(0, 0, W, W); map.translate(W / 2, W / 2); map.rotate(-fly.heading); map.scale(k, k); map.translate(-fly.pos.x, -fly.pos.z); map.drawImage(chart, CORE.x, CORE.z, CORE.w, CORE.h);
+    for (const s of SIGHTS) { map.fillStyle = S.stamps.has(s.id) ? '#0b57c9' : '#fff'; map.strokeStyle = '#0c2350'; map.lineWidth = 16; map.beginPath(); map.arc(s.x, s.z, 52, 0, 7); map.fill(); map.stroke(); }
+    if (S.kind === 'tour' && !S.done) { const g = ROUTE[S.gate] || FINISH; map.strokeStyle = '#d8322c'; map.lineWidth = 44; map.beginPath(); map.arc(g[0], g[2], 95, 0, 7); map.stroke(); map.lineWidth = 16; map.setLineDash([60, 50]); map.beginPath(); map.moveTo(fly.pos.x, fly.pos.z); map.lineTo(g[0], g[2]); map.stroke(); map.setLineDash([]); }
+    map.setTransform(1, 0, 0, 1, W / 2, W / 2); map.fillStyle = '#d8322c'; map.strokeStyle = '#fff'; map.lineWidth = 4; map.beginPath(); map.moveTo(0, -19); map.lineTo(14, 15); map.lineTo(0, 7); map.lineTo(-14, 15); map.closePath(); map.fill(); map.stroke();
+  };
+
+  // ---------------------------------------------------------------- cameras
+  const camPos = V(0, 0, 0), camTo = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0), q = new THREE.Quaternion(); let snap = true, camRoll = 0, shake = 0;
+  const yawPitch = new THREE.Euler(0, 0, 0, 'YXZ');
+  function cameraUpdate(dt) {
+    if (S.mode === 'title') {
+      const t = S.time * 0.06, narrow = innerWidth < innerHeight, dst = narrow ? 17 : 10.4; a.set(-0.94, 0, -0.10 + Math.sin(t) * 0.07).normalize(); camPos.copy(fly.pos).addScaledVector(a, dst).add(V(0, 1.5 + Math.sin(t * 1.3) * 0.25, 0)); camPos.z += 1.2; const yaw = Math.atan2(a.x, a.z) + fly.heading; captain.root.rotation.set(0, yaw + 0.22, 0);
+      camTo.copy(fly.pos).add(V(0, narrow ? 0 : 2.0, narrow ? 0 : -1.3)); camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(camTo); camera.fov = narrow ? 62 : 47; return;
+    }
+    const L = input.look, sp = fly.speed, chase = S.cam === 0; let fov = 56;
+    if (chase) {
+      yawPitch.set(clamp(fly.pitch * 0.55, -0.5, 0.5) - L.y, -fly.heading + L.x, 0); q.setFromEuler(yawPitch);
+      // Above the towers, open up the view of the island; keep the tour and low passes tight.
+      const cruise = S.kind === 'free' ? smoothstep(fly.pos.y, 260, 680) : 0;
+      const d = 15.5 + sp * 0.025 + fly.boost * 2.5 + 10.5 * cruise;
+      a.set(0, 4.6 + 13 * cruise, d).applyQuaternion(q).add(fly.pos); a.y = Math.max(a.y, 1.2);
+      const k = snap ? 1 : 1 - Math.exp(-dt * (Math.abs(L.x) + Math.abs(L.y) > 0.02 ? 14 : 7.5)); if (!snap) camPos.addScaledVector(fly.fwd, sp * dt); camPos.lerp(a, k); b.set(0, 2.0 - 2.65 * cruise, -14).applyQuaternion(q).add(fly.pos); camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(b); camRoll = lerp(camRoll, -fly.bank * 0.24, 1 - Math.exp(-dt * 4)); camera.rotateZ(camRoll); fov = 54 + smoothstep(sp, 60, 160) * 16;
+    } else {
+      const P = S.cam === 1 ? [[2.7, 3.5, -5.6], [-0.2, 1.9, 0.6]] : S.cam === 2 ? [[-9.4, 2.6, 3.0], [1.0, 1.0, -2.5]] : [[0, 2.26, -0.64], [0, 1.5, -9]]; a.set(...P[0]); b.set(...P[1]); yawPitch.set(-L.y * 0.7, L.x, 0); q.setFromEuler(yawPitch); a.sub(V(0, 1, 0)); if (S.cam < 3) a.applyQuaternion(q); else b.sub(a).applyQuaternion(q).add(a).add(V(0, 1, 0)); a.add(V(0, 1, 0));
+      a.applyQuaternion(fly.quat).add(fly.pos); b.applyQuaternion(fly.quat).add(fly.pos); a.y = Math.max(a.y, 0.8); up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(V(0, 1, 0), 0.45).normalize(); camera.position.copy(a); camera.up.copy(up); camera.lookAt(b); camPos.copy(a); fov = S.cam === 1 ? 50 : S.cam === 2 ? 58 : 64;
+    }
+    if (shake > 0) { shake = Math.max(0, shake - dt * 1.8); camera.position.add(V((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0)); }
+    camera.fov = snap ? fov : lerp(camera.fov, fov, 1 - Math.exp(-dt * 3)); snap = false;
+  }
+
+  // ---------------------------------------------------------------- resolution follows the frame rate
+  let scale = Math.min(devicePixelRatio, 1.5), acc = 0, frames = 0, hold = 0; const cap = Math.min(devicePixelRatio, 2), qs = new URLSearchParams(location.search), fixed = +qs.get('scale') || 0; if (fixed) scale = fixed;
+  const resize = () => { renderer.setPixelRatio(scale); renderer.setSize(innerWidth, innerHeight, false); post.resize(innerWidth * scale, innerHeight * scale); refl.rt.setSize(Math.round(clamp(innerWidth * scale * 0.55, 256, 1100)), Math.round(clamp(innerHeight * scale * 0.55, 192, 720))); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+  addEventListener('resize', resize); resize();
+  const adapt = (dt) => { if (fixed || document.hidden) return; acc += dt; frames++; if (acc < 1.6) return; const ms = (acc / frames) * 1000; acc = frames = 0; if (ms > 23 && scale > 0.62) { scale = Math.max(0.6, scale * (ms > 34 ? 0.76 : 0.88)); hold = 14; resize(); } else if (ms < 13.5 && scale < Math.min(cap, 1.5) && --hold < 0) { scale = Math.min(cap, 1.5, scale * 1.1); hold = 6; resize(); } };
+
+  // ---------------------------------------------------------------- HUD
+  const pointer = $('pointer'), sp = V(0, 0, 0), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']; let hudT = 0;
+  const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+  function hud(dt) {
+    if (S.kind === 'tour' && !S.done && S.mode === 'play') {
+      const g = ROUTE[S.gate] || FINISH; sp.set(g[0], g[1], g[2]); const dist = sp.distanceTo(fly.pos); sp.project(camera); const behind = sp.z < 0 ? false : a.set(g[0], g[1], g[2]).sub(camera.position).dot(camera.getWorldDirection(b)) < 0; let x = sp.x, y = sp.y; if (a.set(g[0], g[1], g[2]).sub(camera.position).dot(camera.getWorldDirection(b)) < 0) { x = -x; y = -y; const m = Math.max(Math.abs(x), Math.abs(y), 0.01); x /= m; y /= m; }
+      const off = Math.max(Math.abs(x) / 0.86, Math.abs(y) / 0.72) > 1 || behind; pointer.style.display = 'block'; const m = off ? Math.max(Math.abs(x) / 0.86, Math.abs(y) / 0.72) : 1, X = (x / m * 0.5 + 0.5) * innerWidth, Y = (-y / m * 0.5 + 0.5) * innerHeight - (off ? 0 : 58); pointer.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; pointer.firstElementChild.style.transform = `rotate(${off ? Math.atan2(x, y) : Math.PI}rad)`; if (hudT <= 0) setText(pointer.lastElementChild, dist > 950 ? `${(dist / 1000).toFixed(1)} km` : `${Math.round(dist / 10) * 10} m`);
+    } else pointer.style.display = 'none';
+    if ((hudT -= dt) > 0) return; hudT = 0.1;
+    setText($('gSpeed'), String(Math.round(fly.speed * 3.6))); setText($('gAlt'), String(Math.max(0, Math.round(fly.pos.y - FLOAT_Y)))); setText($('gHead'), dirs[((Math.round(fly.heading / (Math.PI / 4)) % 8) + 8) % 8]); $('gThr').style.width = `${Math.round(fly.throttle * 100)}%`;
+    setText($('stamps'), `${S.stamps.size} of ${SIGHTS.length} postcards`);
+    if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Rounds complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with Q and touch down gently`); }
+    else { setText($('taskMain'), 'Free flight'); const nx = SIGHTS.filter((s) => !S.stamps.has(s.id)).map((s) => [Math.hypot(s.x - fly.pos.x, s.z - fly.pos.z), s]).sort((p, r) => p[0] - r[0])[0]; setText($('taskSub'), nx ? `Next postcard: ${nx[1].name}, ${(nx[0] / 1000).toFixed(1)} km` : 'Every postcard collected'); }
+    drawMap();
+  }
+
+  // ---------------------------------------------------------------- simulation
+  const card = $('postcard'); let cardT = 0, lastBump = -9;
+  function simulate(dt) {
+    const inp = S.auto ? S.auto(fly) : input.read(dt);
+    if (S.mode === 'title') { fly.pos.y = FLOAT_Y + Math.sin(S.time * 1.1) * 0.07; fly.pitch = Math.sin(S.time * 0.9) * 0.012; fly.bank = Math.sin(S.time * 0.75) * 0.018; fly.apply(); return; }
+    const away = Math.hypot(fly.pos.x + 400, fly.pos.z) - 9000; if (away > 0) { const home = Math.atan2(-400 - fly.pos.x, fly.pos.z), d = Math.atan2(Math.sin(home - fly.heading), Math.cos(home - fly.heading)); if (Math.abs(d) > 0.35) inp.x = lerp(inp.x, Math.sign(d), clamp(away / 700, 0, 1)); if (S.time - S.warned > 22) { S.warned = S.time; say('Too far, too far! My kopi is back that way.', 'hold'); } }
+    if (weather.state.storm > 0 && !fly.water) { const k = weather.state.storm, t = S.time; inp.x += k * (0.10 * Math.sin(t * 1.7) + 0.09 * Math.sin(t * 4.3 + 1)); inp.y += k * (0.07 * Math.sin(t * 2.3 + 2) + 0.07 * Math.sin(t * 5.1)); shake = Math.max(shake, k * 0.07); } // squalls buffet the plane
+    const ev = fly.step(dt, inp);
+    if (ev === 'crash') { fx.puff(fly.pos); audio.puff(); shake = 1.6; fly.rescue(); snap = true; post.uniforms.uFlash.value = 0.9; say(any(['Soft landing! Mostly because I am soft.', 'That building came out of nowhere. In 1972.', 'Good thing I\'m full of stuffing.']), 'hold'); }
+    else if (ev === 'touchdown' || ev === 'splash') { fx.splash(fly.pos, ev === 'splash' ? 60 : 34); audio.puff(ev === 'splash' ? 0.4 : 0.2); shake = 0.35; const inBay = fly.pos.x > -470 && fly.pos.x < -20 && fly.pos.z > -460 && fly.pos.z < 330; if (S.kind === 'tour' && S.gate >= ROUTE.length && !S.done) { if (inBay) finish(); else say('Lovely, but wrong puddle. Marina Bay, please.', 'fly'); } else say(any(['Smooth as kaya on toast.', 'Floats down. Textbook!', 'Now this is how a sailor lands.']), 'cheer'); }
+    else if (ev === 'takeoff') say(any(['Up she goes!', 'Goodbye, puddle!']), 'cheer', 2);
+    else if ((ev === 'bump' || ev === 'skip' || ev === 'hop') && S.time - lastBump > 5) { lastBump = S.time; shake = 0.7; say(any(['Oi! We are a boat, not a bus.', 'Up, up! Floats don\'t like tarmac.']), 'hold'); }
+    if (fly.water && fly.speed > 6) fx.wake(fly.pos, fly.heading, fly.speed, dt);
+    if (S.kind === 'tour' && !S.done) { S.clock += dt; if (S.gate < ROUTE.length && gates.passed(S.gate, fly.pos, dt)) { S.gate++; audio.chime(S.gate); fx.confetti(fly.pos, fly.fwd, fly.speed); const l = { 1: 'One down. Straight between the towers!', 4: 'Lovely flying. Nobody spill the kopi.', 7: 'Up we go, over the boat on the roof!', 10: 'Mind the skyscrapers. They never give way.', [ROUTE.length]: 'That\'s the lot! Set her down in Marina Bay.' }[S.gate]; if (l) say(l, 'cheer'); else captain.say('cheer', S.time, 1.3); } gates.focus(S.gate); }
+    for (const s of SIGHTS) if (!S.stamps.has(s.id) && Math.hypot(s.x - fly.pos.x, (s.y - fly.pos.y) * 0.7, s.z - fly.pos.z) < s.r) { S.stamps.add(s.id); store.set('stamps', [...S.stamps]); card.lastElementChild.textContent = s.name; card.classList.add('on'); cardT = 4.2; audio.stamp(); say(s.line, 'wave'); break; }
+    { const dx = fly.pos.x - 515, dz = fly.pos.z + 653, side = dx * 0.613 + dz * 0.79; if (side * S.wheel < 0 && Math.abs(side) < 30 && Math.hypot(dx * 0.79 - dz * 0.613, fly.pos.y - 90) < 71) { audio.bell(); fx.confetti(fly.pos, fly.fwd, fly.speed); say('Through the wheel! Don\'t tell the harbour master.', 'cheer'); } S.wheel = side; }
+    if (cardT > 0 && (cardT -= dt) <= 0) card.classList.remove('on');
+  }
+
+  const portCam = new THREE.PerspectiveCamera(33, 1, 0.3, 60000); portCam.layers.set(1); scene.add(portCam); let frame = 0;
+  const hideRefl = [ground.mesh, trees.group, roads.group, detail.group, streets.group, glints.mesh, smoke.mesh];
+  function render(dt) {
+    glints.update(scale); renderer.info.reset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); trees.update(camera.position); detail.update(camera.position); streets.update(camera.position); env.sun.shadow.focus.copy(fly.pos);
+    scene.updateMatrixWorld(); const gv = gates.group.visible; refl.render(renderer, scene, camera, hideRefl);
+    renderer.setRenderTarget(post.main); renderer.clear(); renderer.render(scene, camera);
+    const showPort = document.body.dataset.screen === 'play' && !document.body.classList.contains('bare');
+    if (showPort && frame % 2 === 0) { a.set(0.5, 2.35, -4.6).applyQuaternion(fly.quat).add(fly.pos); b.set(0, 2.32, 0.2).applyQuaternion(fly.quat).add(fly.pos); portCam.position.copy(a); portCam.up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(up.set(0, 1, 0), 0.35).normalize(); portCam.lookAt(b); portCam.updateMatrixWorld(); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(post.port); renderer.clear(); renderer.render(scene, portCam); renderer.shadowMap.autoUpdate = sh; }
+    post.render(camera, env.preset, S.manual ? 1 : dt);
+    if (showPort) { const r = $('porthole').getBoundingClientRect(); post.drawPort(r.left, innerHeight - r.bottom, r.width); }
+    frame++;
+  }
+
+  function update(dt) {
+    S.time += dt; U.uTime.value += dt; if (!S.paused) { simulate(dt); fx.update(dt, fly, S.mode === 'play'); smoke.update(dt, fly, S.mode === 'play' && !fly.water && (S.smoke || fly.boost > 0.35)); }
+    plane.root.position.copy(fly.pos); plane.root.quaternion.copy(fly.quat); const thr = S.mode === 'title' ? 0 : Math.max(0.25, fly.throttle + fly.boost * 0.4); if (!S.paused) plane.update(S.time, dt, thr, fly.ix);
+    furWind.value = lerp(furWind.value, S.mode === 'title' ? 0.12 : clamp(fly.speed / 95, 0.1, 1.1), 0.08); if (speechT > 0 && (speechT -= dt) <= 0) talkTo.classList.remove('on');
+    if (!S.paused) captain.update(S.time, dt, { roll: S.mode === 'title' ? 0 : fly.ix, pitch: fly.iy, talking: speechT > 0.6, stand: S.mode === 'title' });
+    roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
+    post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
+    audio.update({ throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, storm: weather.state.storm });
+  }
+  let last = 0; const loop = (now) => { requestAnimationFrame(loop); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (S.manual) return; adapt(raw); update(Math.min(raw, 0.05)); render(raw); };
+
+  title(); await progress(0.97, 'Warming the engine'); renderer.compile(scene, camera); update(0.016); render(0.016); await progress(1); setScreen('title'); requestAnimationFrame(loop);
+  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, captain, plane, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
+}
+
+boot().catch((e) => { console.error(e); $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });
