@@ -10,19 +10,26 @@ button.primary { background: var(--red); color: #fff; } button.primary:hover { b
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
-#loading { background: var(--blue); display: grid; place-content: center; gap: 16px; }
+#loading { z-index: 1; pointer-events: none; background: #0d2342; display: grid; justify-items: center; align-content: start; padding: min(12vh, 84px) var(--pad) 0; }
+#loading picture, #loading img { position: absolute; inset: 0; width: 100%; height: 100%; }
+#loading img { object-fit: cover; }
+.load-status { position: relative; display: grid; gap: 12px; justify-items: center; text-align: center; padding: 14px 20px; border-radius: 8px; background: rgba(12, 35, 80, .9); box-shadow: 0 8px 25px rgba(6, 20, 50, .35); }
 #loading p { font-size: 24px; font-weight: 600; } .bar { width: min(320px, 70vw); height: 6px; background: #0a3f94; border-radius: 3px; overflow: hidden; } .bar i { display: block; height: 100%; width: 0; background: var(--gold); transition: width .25s; }
 
-#title { padding: calc(var(--pad) * 1.6); display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 20px; pointer-events: none; }
+#title { padding: calc(var(--pad) * 1.6); display: flex; flex-direction: column; justify-content: safe flex-end; align-items: flex-start; gap: clamp(10px, 2.5vmin, 20px); pointer-events: none; overflow: auto; }
 #title > * { pointer-events: auto; }
 h1 { font: 400 clamp(54px, 11.5vmin, 138px)/.9 'Bowlby One', Impact, sans-serif; color: #fff; text-shadow: 0 .045em 0 var(--blue), 0 .3em .7em rgba(8, 24, 60, .35); } h1 span { display: block; }
 .lede { font-size: clamp(19px, 2.5vmin, 26px); max-width: 24em; font-weight: 600; text-shadow: 0 1px 10px rgba(8, 24, 60, .75); }
 .best:empty { display: none; } .best { text-shadow: 0 1px 8px rgba(8, 24, 60, .8); }
 #title .credit { position: absolute; right: calc(var(--pad) * 1.6); top: var(--pad); font-size: 14px; text-shadow: 0 1px 6px rgba(8, 24, 60, .8); }
-.pick { position: absolute; right: calc(var(--pad) * 1.6); bottom: calc(var(--pad) * 1.6); display: grid; justify-items: end; gap: 10px; }
+#title .home-controls { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 16px; width: 100%; pointer-events: none; }
+.home-modes .actions, .pick { width: fit-content; max-width: 100%; pointer-events: auto; }
+.home-modes .best { margin-top: 8px; }
+.pick { display: grid; grid-template-columns: auto minmax(0, 9em); gap: 6px 12px; align-items: center; padding: 8px 12px; border-radius: 8px; background: rgba(12, 35, 80, .82); }
+.pick label { font-weight: 600; }
+.pick select { min-width: 0; min-height: 36px; padding: 4px 6px; border: 0; border-radius: 5px; background: var(--cream); color: var(--ink); font: 600 16px 'Barlow Semi Condensed', system-ui, sans-serif; cursor: pointer; }
 .hours { display: flex; border-radius: 6px; overflow: hidden; background: rgba(12, 35, 80, .62); }
 .hours button { background: none; color: var(--cream); border-radius: 0; font-size: 16px; padding: 13px 16px; } .hours button:hover { background: rgba(255, 255, 255, .14); } .hours button[aria-pressed=true] { background: var(--cream); color: var(--ink); }
-#rides { flex-wrap: wrap; } #rides button { font-size: 18px; }
 
 #hud { pointer-events: none; text-shadow: 0 1px 7px rgba(6, 20, 50, .8); }
 #hud button { pointer-events: auto; }
@@ -48,6 +55,7 @@ label { display: flex; gap: 9px; align-items: center; cursor: pointer; } input {
 #touch { display: none; } @media (pointer: coarse) {
   [data-screen=play] #touch { display: block; } #stick { position: fixed; left: 26px; bottom: calc(var(--pad) + var(--port) + 34px); width: 132px; height: 132px; border-radius: 50%; background: rgba(247, 241, 226, .2); border: 3px solid rgba(247, 241, 226, .7); } #stick i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px; border-radius: 50%; background: var(--cream); }
   #touch button { position: fixed; right: var(--pad); padding: 14px; font-size: 16px; opacity: .88; } #tUp { bottom: calc(var(--pad) + 270px); } #tDown { bottom: calc(var(--pad) + 214px); } #tCam { bottom: calc(var(--pad) + 158px); } table { display: none; } }
-@media (max-width: 760px) { .hours button { font-size: 14px !important; padding: 11px 9px !important; } #title .credit { position: absolute; right: calc(var(--pad) * 1.6); top: var(--pad); font-size: 14px; text-shadow: 0 1px 6px rgba(8, 24, 60, .8); }
-.pick { position: static; justify-items: start; } #gauges { bottom: auto; top: calc(var(--pad) + 74px); left: var(--pad); transform: none; gap: 14px; } .thr { display: none; } #stamps { top: calc(var(--pad) + 52px); right: var(--pad); } #speech { max-width: 46vw; font-size: 16px; } #task { max-width: 62vw; } table { font-size: 15px; border-spacing: 8px 6px; } }
+@media (max-width: 600px) { #title .home-controls { grid-template-columns: 1fr; gap: 12px; } }
+@media (pointer: coarse) { .pick select { min-height: 44px; } }
+@media (max-width: 760px) { .hours button { font-size: 14px !important; padding: 11px 9px !important; } #gauges { bottom: auto; top: calc(var(--pad) + 74px); left: var(--pad); transform: none; gap: 14px; } .thr { display: none; } #stamps { top: calc(var(--pad) + 52px); right: var(--pad); } #speech { max-width: 46vw; font-size: 16px; } #task { max-width: 62vw; } table { font-size: 15px; border-spacing: 8px 6px; } }
 @media (prefers-reduced-motion: reduce) { section, #speech, #postcard, button { transition: none; } }

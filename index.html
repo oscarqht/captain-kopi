@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Captain Kopi: Singapore by Seaplane</title>
+  <title>Sea Flight</title>
   <meta name="description" content="Fly a little floatplane around Singapore with a plush sailor at the helm." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23d8322c' stroke-width='8'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='white' stroke-width='8' stroke-dasharray='9.4'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#0b57c9" />
@@ -11,18 +11,34 @@
 <body data-screen="loading">
   <canvas id="view" aria-label="Flight view over Singapore"></canvas>
 
-  <section id="loading" aria-live="polite"><p id="loadText">Unrolling the charts</p><div class="bar"><i id="loadBar"></i></div></section>
+  <section id="loading">
+    <picture aria-hidden="true">
+      <source media="(orientation: portrait)" srcset="/src/data/loading-home-portrait.webp" />
+      <img src="/src/data/loading-home.webp" alt="" fetchpriority="high" />
+    </picture>
+    <div class="load-status" role="status">
+      <p id="loadText">Unrolling the charts</p>
+      <div class="bar" aria-hidden="true"><i id="loadBar"></i></div>
+    </div>
+  </section>
 
   <section id="title">
-    <h1><span>Captain</span> <span>Kopi</span></h1>
+    <h1><span>Sea</span> <span>Flight</span></h1>
     <p class="lede">Singapore by <span id="by">seaplane</span>, with a very old, very soft sailor.</p>
-    <div class="hours" role="group" aria-label="Vehicle" id="rides"></div>
-    <div class="actions">
-      <button id="goTour" class="primary">Fly the rounds</button>
-      <button id="goFree">Free flight</button>
+    <div class="home-controls">
+      <div class="home-modes">
+        <div class="actions">
+          <button id="goTour" class="primary">Connect the dots</button>
+          <button id="goFree">We fly</button>
+        </div>
+        <p class="best" id="best"></p>
+      </div>
+      <div class="pick">
+        <label for="rides">Plane</label><select id="rides"></select>
+        <label for="skies">Weather</label><select id="skies"></select>
+        <label for="hours">Time of day</label><select id="hours"></select>
+      </div>
     </div>
-    <p class="best" id="best"></p>
-    <div class="pick"><div class="hours" role="group" aria-label="Weather" id="skies"></div><div class="hours" role="group" aria-label="Time of day" id="hours"></div></div>
     <p class="credit">Map © OpenStreetMap contributors</p>
   </section>
 
@@ -56,8 +72,8 @@
       <tr><th><kbd>E</kbd> <kbd>Q</kbd></th><td>More or less power</td><th><kbd>Shift</kbd></th><td>Boost</td></tr>
       <tr><th><kbd>Space</kbd></th><td>Barrel roll</td><th>Drag</th><td>Look around</td></tr>
       <tr><th><kbd>C</kbd></th><td>Change view</td><th><kbd>T</kbd></th><td>Change the hour</td></tr>
-      <tr><th><kbd>F</kbd></th><td>Smoke trail</td><th><kbd>G</kbd></th><td>Change the weather</td></tr>
-      <tr><th><kbd>R</kbd></th><td>Back in the air</td><th><kbd>M</kbd> <kbd>H</kbd></th><td>Sound, hide display</td></tr>
+      <tr><th><kbd>F</kbd></th><td>Smoke trail</td><th><kbd>R</kbd> <kbd>G</kbd></th><td>Cycle weather</td></tr>
+      <tr><th><kbd>B</kbd></th><td>Back in the air</td><th><kbd>M</kbd> <kbd>H</kbd></th><td>Sound, hide display</td></tr>
     </table>
     <label><input type="checkbox" id="invert" /> Pull back to climb (S climbs, W dives)</label>
     <p class="credits">Map data © OpenStreetMap contributors (ODbL). Sentinel-2 cloudless 2016 by EOX, contains modified Copernicus Sentinel data (CC BY 4.0).</p>

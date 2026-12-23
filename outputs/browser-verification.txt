@@ -1,0 +1,19 @@
+Sea Flight — browser verification
+Target: self-contained production dist/index.html (no preview service).
+
+Chromium 159.0.8154.113
+PASS 1200×740 desktop: aligned side-by-side without overlap
+PASS dropdown option lists/defaults, all three live updates and native keyboard input without game shortcut interference
+PASS Connect the dots: mode/HUD, full R cycle + wrap, repeat suppression, G without recovery, B recovery, pause→R→home synchronization
+PASS existing saved ride, invert preference and best time load
+PASS 390×844 touch: stacked, 44px dropdowns without overlap
+PASS narrow touch viewport: all three select changes and both mode launches
+PASS We fly: mode/HUD, full R cycle + wrap, repeat suppression, G without recovery, B recovery, pause→R→home synchronization
+PASS no uncaught browser exceptions
+
+R order: Clear → Light rain → Heavy rain → Storm → Snow → Passing storm → Clear.
+Both modes also verified R advances from Snow selected in pause, and Returning to the bay shows Passing storm.
+Keyboard checks assert game shortcuts do not fire on a focused select and ArrowUp is not prevented. Dropdown changes use browser select events; touch mode launches use taps. Mobile checks use Chromium touch emulation, not a physical device.
+
+Static checks: node --check src/main.js, node --check src/flight.js, and git diff --check passed. No separate test or type-check script is defined.
+Browser verification exit: 0
