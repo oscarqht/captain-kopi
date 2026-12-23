@@ -63,7 +63,7 @@ async function boot() {
   sky.onchange = () => setSky(sky.value); setSky('clear'); post.setWeather(weather);
   const skyTalk = { clear: 'Blue sky at last. Somebody wring out my beard.', light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', snow: 'Snow? In Singapore? Who left the freezer open?', front: 'Smell that? Rain on the way.' };
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  const showBest = () => { const b = store.get('best', 0); $('best').textContent = [b ? `Best time ${fmt(b)}` : '', S.stamps.size ? `${S.stamps.size} of ${SIGHTS.length} postcards` : ''].filter(Boolean).join(', '); };
+  const showBest = () => { const b = store.get('best', 0); $('best').textContent = [b ? `Best rounds ${fmt(b)}` : '', S.stamps.size ? `${S.stamps.size} of ${SIGHTS.length} postcards` : ''].filter(Boolean).join(', '); };
 
   // ---------------------------------------------------------------- choosing a vehicle
   const greet = () => { fleet.wait(); captain.say(fleet.id === 'plane' ? 'stand' : 'wave', S.time, fleet.id === 'plane' ? 1e9 : 2.6); actT = 2.6; };
@@ -152,8 +152,8 @@ async function boot() {
     if ((hudT -= dt) > 0) return; hudT = 0.1;
     setText($('gSpeed'), String(Math.round(fly.speed * 3.6))); setText($('gAlt'), String(Math.max(0, Math.round(fly.pos.y - fly.rig.float)))); setText($('gTemp'), String(Math.round(weather.temp)).replace('-', '−')); setText($('gHead'), dirs[((Math.round(fly.heading / (Math.PI / 4)) % 8) + 8) % 8]); $('gThr').style.width = `${Math.round(fly.throttle * 100)}%`;
     setText($('stamps'), `${S.stamps.size} of ${SIGHTS.length} postcards`);
-    if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Route complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with Q and touch down gently`); }
-    else { setText($('taskMain'), 'We fly'); const nx = SIGHTS.filter((s) => !S.stamps.has(s.id)).map((s) => [Math.hypot(s.x - fly.pos.x, s.z - fly.pos.z), s]).sort((p, r) => p[0] - r[0])[0]; setText($('taskSub'), nx ? `Next postcard: ${nx[1].name}, ${(nx[0] / 1000).toFixed(1)} km` : 'Every postcard collected'); }
+    if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Rounds complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with Q and touch down gently`); }
+    else { setText($('taskMain'), 'Free flight'); const nx = SIGHTS.filter((s) => !S.stamps.has(s.id)).map((s) => [Math.hypot(s.x - fly.pos.x, s.z - fly.pos.z), s]).sort((p, r) => p[0] - r[0])[0]; setText($('taskSub'), nx ? `Next postcard: ${nx[1].name}, ${(nx[0] / 1000).toFixed(1)} km` : 'Every postcard collected'); }
     drawMap();
   }
 
