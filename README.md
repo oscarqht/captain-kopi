@@ -1,8 +1,8 @@
-# Sea Flight
+# Alpha Flight
 
 ![Captain Kopi flying over Singapore at golden hour](docs/cover.jpg)
 
-Fly over the real Singapore with Captain Kopi at the helm. Follow the lifebuoy route in **Connect the dots** or explore at your own pace in **We fly**.
+Fly over the real Singapore with Captain Kopi at the helm. Follow the lifebuoy route in **Fly the rounds** or explore at your own pace in **Free flight**.
 Use the **Plane**, **Weather**, and **Time of day** dropdowns before take-off. Pick a 1930s-style floatplane, an open-top hover roadster,
 a magic carpet or a flying banana with the Plane dropdown or `1` to `4` when no dropdown is focused.
 
