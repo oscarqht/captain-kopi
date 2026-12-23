@@ -192,7 +192,7 @@ export async function createGround(renderer, reflection) {
   };
   const mesh = new THREE.Mesh(gridGeometry(), m);
   mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
-  return { mesh, minimap: core, farmap: far };
+  return { mesh, minimap: core, farmap: far, chart: u.tCore.value };
 }
 
 /** Mirrors the city into Marina Bay. */

@@ -2,12 +2,33 @@
 
 ![Captain Kopi flying over Singapore at golden hour](docs/cover.jpg)
 
-Fly over the real Singapore with Captain Kopi at the helm. Follow the lifebuoy route in **Fly the rounds** or explore at your own pace in **Free flight**.
-Use the **Character**, **Plane**, **Weather**, and **Time of day** dropdowns before take-off. Fly as Captain Kopi, the pirate, the sailor girl
+Start with **Street Play**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
+Or take to the air with Captain Kopi at the helm: follow the lifebuoy route in **Fly the rounds**, or explore at your own pace in **Free flight**.
+Use the **Pilot**, **Plane**, **Weather**, and **Time of day** dropdowns before take-off; the weather and the hour carry over to the street. Fly as Captain Kopi, the pirate, the sailor girl
 or the sailor boy. Pick a 1930s-style floatplane, an open-top hover roadster,
 a magic carpet or a flying banana with the Plane dropdown or `1` to `4` when no dropdown is focused.
 
-**Play:** run `npm ci` and `npm run build`, then open `dist/index.html` in a recent desktop browser with WebGL 2 (it is one self-contained file).
+**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent desktop browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it.
+
+### Street Play
+
+Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or one of five locals: Ravi, Mei, Nurul, Uncle Lim and Zuri), then explore freely or take a job. Jobs also start in the street, at the kopi cart and the chequered flag.
+
+- **Kopi Run** (timed delivery): collect three kopi by the Merlion and deliver them to Clifford Pier, Raffles Place and the Fullerton within three minutes, on foot or by car.
+- **Bay Lap** (checkpoint drive): fourteen checkpoints round the quarter by car. Each one adds time.
+
+| Keys | |
+|---|---|
+| `W` `A` `S` `D` / arrows | walk, or drive and steer |
+| `Shift`, `Space` | run; jump, or handbrake in a car |
+| `E` | get in or out of a car, start a job |
+| `R` | recover if you or the car are stuck |
+| Drag, `C` | look around, camera distance |
+| `Q`, `Esc` | horn, pause |
+
+Street Play needs a keyboard for now.
+
+### Flight
 
 | Keys | |
 |---|---|
@@ -22,7 +43,7 @@ a magic carpet or a flying banana with the Plane dropdown or `1` to `4` when no 
 | `B`, `Esc` | back in the air, pause |
 | `M`, `H` | sound, hide the display |
 
-Gamepads and touch are supported too. To land, ease off the power and settle onto open water.
+Gamepads and touch are supported in flight. To land, ease off the power and settle onto open water.
 
 ## Develop
 
@@ -40,6 +61,14 @@ clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightni
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.
 
+Street Play lives in `src/street/` and only runs while someone is in it. `map.js` has the streets, the edge of the quarter and the distance fields that everything walks, drives and collides on,
+`ground.js` roads, kerbs, steps and paint, `places.js` the landmarks and where everything goes, `facade.js` the towers' windows, ledges and fins, `fronts.js` their shops and lobbies, `roadside.js` and `kerbside.js` what stands along the streets, `furniture.js` hedges, benches and cafe tables, `bits.js` the small parts it is all made of, `art.js` posters, maps and screens, `merlion.js` and `flora.js` the statue and the trees, `kit.js` shared materials and signs, `surface.js` photographed surfaces and shop windows, `probe.js` street reflections, `assets.js` loads the lot. [docs/street-assets.md](docs/street-assets.md) lists where the props and textures come from and how to rebuild them,
+`people.js` the list of five locals, `locals.js` how each is sewn, `wardrobe.js` the hair, hats, clothes and bags they share, `extras.js` the plush passers-by (one light mesh each, dyed to order), `gait.js` how everybody walks, runs and sits, `body.js` car bodies, `cars.js` handling and traffic, `crowd.js` passers-by, `missions.js` the rules of both jobs and
+`index.js` controls, camera, display and the hand-over to and from flight.
+
+Its light and air have their own modules. `light.js` follows sunlight, skylight and lamplight as they bounce between the buildings, `cinema.js` draws the lit air and clouds, blends frames and grades the picture, and `effects.js` adds dust in the sunbeams, spray, steam, falling leaves, tyre smoke and birds.
+`unseen.js` works out which parts of the island the towers hide from each spot, so they are not drawn. The hours themselves are in `src/env.js`: Street Play overrides some of flight's settings under `street`.
+
 ### Character showroom
 
 `showroom.html` sets the whole crew side by side, at one scale and under one set of lights, for looking at the models up close.
@@ -55,4 +84,4 @@ To refresh the map: run `tools/fetch_map.py` and `tools/fetch_detail.py` in an e
 
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Satellite imagery: [Sentinel-2 cloudless 2016 by EOX](https://s2maps.eu/) (contains modified Copernicus Sentinel data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data and imagery were processed for the game.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Street Play textures, furniture and plants: [Poly Haven](https://polyhaven.com/), CC0. Satellite imagery: [Sentinel-2 cloudless 2016 by EOX](https://s2maps.eu/) (contains modified Copernicus Sentinel data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data and imagery were processed for the game.

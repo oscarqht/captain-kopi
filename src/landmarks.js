@@ -40,7 +40,7 @@ function facadeLoft(rings, type, color, seed) {
 }
 
 export function createLandmarks(helixPts, detail) {
-  const G = new THREE.Group(), anim = [];
+  const G = new THREE.Group(), anim = [], merlion = []; // merlion: parts Street Play swaps for its own
   const box = detail.box, CREAM = [0.72, 0.7, 0.65], GLASS = [0.3, 0.42, 0.46];
   const add = (geo, mat, cast = true) => { const m = new THREE.Mesh(geo, mat); m.castShadow = cast; m.receiveShadow = true; G.add(m); return m; };
   const white = std('#f1efe9', { roughness: 0.42 }), steel = std('#dfe3e6', { roughness: 0.35, metalness: 0.4 }), dark = std('#26313a', { roughness: 0.2, metalness: 0.5 });
@@ -183,7 +183,7 @@ export function createLandmarks(helixPts, detail) {
     m.add(new THREE.Mesh(mergeGeometries(P.map((g) => (g.index ? g : g))), stone));
     const jet = new THREE.Mesh(tube(Array.from({ length: 12 }, (_, i) => { const t = i / 11; return V3(1.9 + t * 9.5, 6.2 + t * 1.6 - t * t * 8.6, 0); }), 0.24, 24, 8), new THREE.MeshStandardMaterial({ color: '#eaf6fb', roughness: 0.15, transparent: true, opacity: 0.72, emissive: '#9cc7d8', emissiveIntensity: 0.18 })); m.add(jet);
     m.children[0].castShadow = true; m.scale.setScalar(S); m.position.set(-436, 2, -372); m.rotation.y = 0.12; G.add(m); field.stamp(-436, -372, 19, 6);
-    const pier = new THREE.CylinderGeometry(13, 13, 3, 32); pier.translate(-440, 0, -372); add(pier, std('#c9c1b2', { roughness: 0.9 }));
+    const pier = new THREE.CylinderGeometry(13, 13, 3, 32); pier.translate(-440, 0, -372); merlion.push(m, add(pier, std('#c9c1b2', { roughness: 0.9 })));
     anim.push((t) => { jet.scale.y = 1 + Math.sin(t * 9) * 0.012; });
   }
 
@@ -194,7 +194,7 @@ export function createLandmarks(helixPts, detail) {
     for (let i = 0; i < n; i += 2) bits.push(rod(at(i, 0, 5.2), at(i, 0.8, 4.5), 0.1, 0.1, 4), rod(at(i, Math.PI, 5.2), at(i, 0.8 + Math.PI, 4.5), 0.1, 0.1, 4));
     add(mergeGeometries(bits), glow(steel.clone(), 'mix(vec3(.75,.35,1.),vec3(.3,.6,1.),.5+.5*sin(vW.x*.05+uTime*.4))*1.3'));
   }
-  return { group: G, update(t) { for (const f of anim) f(t); } };
+  return { group: G, merlion, update(t) { for (const f of anim) f(t); } };
 }
 
 /** Places the captain has something to say about; also used for postcards and the minimap. */

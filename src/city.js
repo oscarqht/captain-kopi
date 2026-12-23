@@ -145,7 +145,8 @@ export function facadeMaterial() {
   return m;
 }
 
-export async function createBuildings(tick, detail) {
+/** keep: return the footprints inside this rectangle, for Street Play. */
+export async function createBuildings(tick, detail, keep) {
   const buf = await load(buildingData), dv = new DataView(buf), n = dv.getUint32(0, true);
   const CH = 1100, chunks = new Map(); let o = 4;
   const chunk = (x, z) => {
@@ -166,7 +167,7 @@ export async function createBuildings(tick, detail) {
       if (cr < 0) C.x.push(k + a, k + b, k + c); else C.x.push(k + a, k + c, k + b);
     }
   };
-  let last = performance.now(); const spots = [];
+  let last = performance.now(); const spots = [], plots = [];
   for (let b = 0; b < n; b++) {
     const np = dv.getUint8(o), type = dv.getUint8(o + 1), h = dv.getUint16(o + 2, true) / 10, mh = dv.getUint16(o + 4, true) / 10; o += 6;
     const pts = []; let cx = 0, cz = 0, area = 0;
@@ -184,6 +185,7 @@ export async function createBuildings(tick, detail) {
       quad(C, a, q, y0, y1, dz / l, -dx / l, u, u + l, y0 - gy, h, col, info); u += l;
     }
     const core = cx > CORE.x && cx < -CORE.x && cz > CORE.z && cz < -CORE.z;
+    if (keep && cx > keep.x - 60 && cx < keep.x + keep.w + 60 && cz > keep.z - 60 && cz < keep.z + keep.h + 60) plots.push({ pts, h, mh, type });
     if (core) detail.dress({ pts, type, h, gy, floating: mh > 0.5, sd, cx, cz, area, col });
     if (core && type === 3 && np <= 8 && area < 700) { // terracotta hipped roof
       const t = pick(TILE), rise = Math.min(4, Math.sqrt(area) * 0.22);
@@ -227,7 +229,7 @@ export async function createBuildings(tick, detail) {
     const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
     for (const k in c) c[k] = null;
   }
-  return { group, count: n, spots };
+  return { group, count: n, spots, plots };
 }
 
 // ------------------------------------------------------------------ trees
@@ -386,7 +388,7 @@ export function createRoads(V) {
     return { p, s: rnd() * p.L, v: 11 + rnd() * 9, k: 0, dir: p.o || rnd() < 0.5 ? 1 : -1, lane: 0.18 + 0.26 * rnd(), bus: rnd() < 0.09 };
   });
   return {
-    group, helix,
+    group, helix, clear: null, // clear(x, z): true where these cars must stay out of sight
     update(dt, eye) {
       let n = 0;
       for (const c of cars) {
@@ -395,7 +397,7 @@ export function createRoads(V) {
         const a = P[k], b = P[k + 1], t = (c.s - D[k]) / (D[k + 1] - D[k] || 1), l = D[k + 1] - D[k] || 1, dx = ((b[0] - a[0]) / l) * c.dir, dz = ((b[1] - a[1]) / l) * c.dir;
         const off = c.p.o ? (c.lane - 0.31) * c.p.w * 2 : -c.lane * c.p.w; // drive on the left
         const x = a[0] + (b[0] - a[0]) * t - dz * off, z = a[1] + (b[1] - a[1]) * t + dx * off;
-        if (Math.abs(x - eye.x) + Math.abs(z - eye.z) > 3600) { M.makeScale(0, 0, 0); } else {
+        if (Math.abs(x - eye.x) + Math.abs(z - eye.z) > 3600 || this.clear?.(x, z)) { M.makeScale(0, 0, 0); } else {
           const s = c.bus ? 1.35 : 1, y = c.bus ? 2.2 : 1, zz = c.bus ? 2.5 : 1, e = M.elements;
           e[0] = -dz * s; e[1] = 0; e[2] = dx * s; e[3] = 0; e[4] = 0; e[5] = y; e[6] = 0; e[7] = 0; e[8] = -dx * zz; e[9] = 0; e[10] = -dz * zz; e[11] = 0; e[12] = x; e[13] = groundHeight(x, z) + 0.05; e[14] = z; e[15] = 1;
         }

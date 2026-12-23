@@ -1,0 +1,27 @@
+Street Play, denser streets and new lighting: verification
+Target: dist/index.html and dist/showroom.html, production builds. Headless Chrome on Apple M1 Pro. The repository has no test or type-check script; these ran from throwaway scripts outside it.
+Pictures could not be opened for viewing in this session. They were judged from colour and tone statistics against 25 reference photos of the same streets, object maps, on-device text recognition, and scene labels and aesthetics scores from Apple Vision.
+
+1. Functional suite on the production build: 56 passed, 0 failed. Run again in a later session on the same file, with the same result; a fresh build of the current source is byte for byte the shipped one.
+   Home screen with Street Play first; nine characters, original four first; walk, run, jump, camera, look, pause.
+   All nine characters walk, drive and get out. Recovery by key and from inside a building.
+   Kopi Run won twice, by walking and driving the whole route and entirely on foot. Bay Lap won by driving all 14 gates. Losing, retrying, dropping a job, and starting both jobs from the street.
+   Both flight modes start, pause and quit; all four vehicles fly. Five window sizes.
+   Four hours in six weathers: no graphics errors. Visits 11 to 25 to the street leave nothing behind in graphics memory.
+2. Fixed: a graphics error while loading, from the bay's mirror reading a shadow map that did not exist yet.
+3. 76 frames over every hour and weather and seven places: no invalid, negative, flat or black pictures.
+4. Flight against the committed version, four hours, measured again: mean difference 0.00 to 0.13 of 255 levels; two runs of the committed version differ by 0.00 to 0.01. Before and after a visit to the street: 0.00 to 0.21.
+   In the first round one repeat picture of the committed version was a blank page, caught before it had drawn anything. It did not happen again.
+5. Nothing lost by skipping hidden parts of the city: 2124 views compared, 0.0002% of all pixels, 0.023% in the worst view. On average 1581 of 1932 far objects are skipped.
+6. Speed against the version before the overhaul, golden hour, 2160x1350.
+   Time for a frame, waiting for the graphics card, median of nine blocks, two runs: Merlion 15.5 and 15.7 ms (before: 18.0 and 17.9), Fullerton Road 17.0 and 17.1 (22.8 and 22.6), Raffles Place 14.3 and 14.4 (16.7 and 16.5), Collyer Quay 15.0, one run (18.4 and 18.5).
+   Not like for like: the game now draws 57% of the picture afresh each frame and fills in the rest from the frames before, where the old version drew all of it.
+   Running freely: 56 to 66 frames a second at 2160 pixels wide. The old version ran at 53 to 72 but had dropped itself to 1440 wide. One frame in twenty takes 17 to 35 ms or longer, so there are small hitches.
+   Loading 7.0 to 7.9 s (before: 6.7 to 7.0).
+   What stands in the quarter: about 113,000 separate pieces (before: 4,200), 365 trees (175), 98 lamps (59), 95 signs (49).
+7. Tones at golden hour against the reference photos, percentiles 25/50/75/95: 30/48/67/88, photos 27/47/69/88. Aesthetics score by hour, session start to final light: day 0.60 to 0.62, golden 0.60 to 0.62, sunset 0.54 to 0.58. Blue hour is level (0.51 to 0.57) leaving out one test spot whose camera was pressed against a wall, since fixed.
+   These remain below the simpler scene before the overhaul by day (0.71) and at golden hour (0.68); that gap comes from what is in the picture, not from the grading.
+8. Exposure of the 27 saved pictures: at most 3.3% of a picture is close to black and 3.4% close to white.
+9. Showroom loads with the original four characters. The dev server on port 5199 serves the game.
+
+Limits: one machine and one browser engine. Not tried on Safari, Firefox, Windows or phones. Nobody has looked at the final pictures yet.
