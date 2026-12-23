@@ -22,6 +22,7 @@ h1 { font: 400 clamp(54px, 11.5vmin, 138px)/.9 'Bowlby One', Impact, sans-serif;
 .pick { position: absolute; right: calc(var(--pad) * 1.6); bottom: calc(var(--pad) * 1.6); display: grid; justify-items: end; gap: 10px; }
 .hours { display: flex; border-radius: 6px; overflow: hidden; background: rgba(12, 35, 80, .62); }
 .hours button { background: none; color: var(--cream); border-radius: 0; font-size: 16px; padding: 13px 16px; } .hours button:hover { background: rgba(255, 255, 255, .14); } .hours button[aria-pressed=true] { background: var(--cream); color: var(--ink); }
+#rides { flex-wrap: wrap; } #rides button { font-size: 18px; }
 
 #hud { pointer-events: none; text-shadow: 0 1px 7px rgba(6, 20, 50, .8); }
 #hud button { pointer-events: auto; }

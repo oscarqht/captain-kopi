@@ -10,14 +10,16 @@ import { createBuildings, createTrees, createRoads, createHarbour, carGeometry, 
 import vec from './data/vectors.json';
 import { createDetail, createStreets } from './detail.js';
 import { createLandmarks, SIGHTS } from './landmarks.js';
-import { createPlane } from './plane.js';
+import { createFleet, FLEET } from './fleet.js';
+import { PLUME } from './vehicles/common.js';
 import { createCaptain, furWind } from './captain.js';
 import { createPost } from './post.js';
-import { createFlight, createInput, FLOAT_Y } from './flight.js';
+import { createFlight, createInput } from './flight.js';
 import { createGates, createEffects, ROUTE, FINISH } from './rounds.js';
 import { createCityLights, createSmoke } from './lights.js';
 import { createAudio } from './audio.js';
 import { createWeather, WEATHERS, WEATHER_ORDER } from './weather.js';
+import { SNOW, snowify } from './snow.js';
 import { CORE, field } from './world.js';
 
 const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -37,16 +39,18 @@ async function boot() {
   await progress(0.76, 'Opening the bridges'); const roads = createRoads(vec); scene.add(roads.group); const streets = createStreets(vec, carGeometry, carMaterial); scene.add(streets.group); const harbour = createHarbour(); scene.add(harbour.group);
   await progress(0.84, 'Polishing the durians'); const marks = createLandmarks(roads.helix, detail); scene.add(marks.group); detail.build(); scene.add(detail.group);
   await progress(0.92, 'Fluffing the captain');
-  const plane = createPlane(), captain = createCaptain(), gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(plane.root, gates.group, fx.group, glints.mesh, smoke.mesh);
-  const post = createPost(renderer), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = createAudio(), fly = createFlight(), input = createInput(canvas);
+  const captain = createCaptain(), gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(gates.group, fx.group, glints.mesh, smoke.mesh);
+  const post = createPost(renderer), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = createAudio(), fly = createFlight(), input = createInput(canvas), fleet = createFleet(scene, captain, { fly, fx, smoke, weather, uJet: SNOW.uJet });
+
+  // where snow can settle
+  snowify(captain.root, { plane: true, amount: 0.72 });
+  snowify(city.group); snowify(marks.group); snowify(detail.group); snowify(trees.group, { amount: 0.86 }); snowify(roads.group, { amount: 0.62 }); snowify(streets.group, { moving: true, amount: 0.8 }); snowify(harbour.group, { moving: true });
 
   const S = { mode: 'title', kind: 'free', paused: false, time: 0, clock: 0, gate: 0, cam: 0, stamps: new Set(store.get('stamps', [])), hint: 0, done: false, away: 0, warned: 0, wheel: 0 };
-  const seat = () => { plane.cockpit.add(captain.root); captain.root.position.set(0, -0.74, 0.06); captain.root.rotation.set(0, Math.PI, 0); captain.root.scale.setScalar(1); captain.legs.visible = false; };
-  const stand = () => { plane.root.add(captain.root); captain.root.position.set(2.5, -0.2, -0.85); captain.legs.visible = true; };
 
   // ---------------------------------------------------------------- captain's chatter
-  let speechT = 0, queue = null; const talkTo = $('speech');
-  const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); audio.speak(text.split(' ').length); };
+  let speechT = 0, actT = 0, armW = 1, queue = null; const talkTo = $('speech');
+  const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); actT = mood === 'fly' ? 0 : Math.min(speechT, 2.6); audio.speak(text.split(' ').length); };
   const any = (a) => a[(Math.random() * a.length) | 0];
 
   const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); };
@@ -54,15 +58,21 @@ async function boot() {
   for (const t of TIME_ORDER) { const b = document.createElement('button'); b.textContent = TIMES[t].label; b.dataset.t = t; b.onclick = () => setHour(t); $('hours').append(b); } setHour('golden');
   const setSky = (n, now) => { weather.set(n, now); document.querySelectorAll('#skies button, #skies2 button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.w === n))); };
   for (const id of ['skies', 'skies2']) for (const n of WEATHER_ORDER) { const b = document.createElement('button'); b.textContent = WEATHERS[n]; b.dataset.w = n; b.onclick = () => setSky(n); $(id).append(b); } setSky('clear'); post.setWeather(weather);
-  const skyTalk = { clear: 'Blue sky at last. Somebody wring out my beard.', light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', front: 'Smell that? Rain on the way.' };
+  const skyTalk = { clear: 'Blue sky at last. Somebody wring out my beard.', light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', snow: 'Snow? In Singapore? Who left the freezer open?', front: 'Smell that? Rain on the way.' };
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const showBest = () => { const b = store.get('best', 0); $('best').textContent = [b ? `Best rounds ${fmt(b)}` : '', S.stamps.size ? `${S.stamps.size} of ${SIGHTS.length} postcards` : ''].filter(Boolean).join(', '); };
 
-  const BAY = V(-292, FLOAT_Y, -118);
-  function title() { S.mode = 'title'; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, BAY.y, BAY.z, 2.35, 0, 0, true); stand(); captain.say('stand', S.time, 1e9); talkTo.classList.remove('on'); showBest(); setScreen('title'); }
+  // ---------------------------------------------------------------- choosing a vehicle
+  const greet = () => { fleet.wait(); captain.say(fleet.id === 'plane' ? 'stand' : 'wave', S.time, fleet.id === 'plane' ? 1e9 : 2.6); actT = 2.6; };
+  const setRide = (id) => { const fresh = fleet.pick(id); store.set('ride', fleet.id); document.querySelectorAll('#rides button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === fleet.id))); $('by').textContent = fleet.def.by; if (fresh && S.mode === 'title') { fly.pos.y = fleet.def.rig.float; greet(); } };
+  FLEET.forEach((d) => { const b = document.createElement('button'); b.textContent = d.name; b.dataset.r = d.id; b.onclick = () => setRide(d.id); $('rides').append(b); }); setRide(store.get('ride', 'plane'));
+  FLEET.forEach((d, i) => input.on(`Digit${i + 1}`, () => document.body.dataset.screen === 'title' && setRide(d.id)));
+
+  const BAY = V(-292, 0, -118);
+  function title() { S.mode = 'title'; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, fly.rig.float, BAY.z, 2.35, 0, 0, true); greet(); talkTo.classList.remove('on'); showBest(); setScreen('title'); }
   function start(kind) {
-    audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; seat(); captain.say('fly', 0, 0);
-    if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { fly.set(-950, 230, 2350, 0.42, 70, 0.58); gates.group.visible = false; say('No plan, no hurry. Best kind of flying.', 'wave'); }
+    audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; fleet.seat(); captain.say('fly', 0, 0);
+    if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { fly.set(-950, 230, 2350, 0.42, 70, 0.58); gates.group.visible = false; say(fleet.id === 'plane' ? 'No plan, no hurry. Best kind of flying.' : fleet.def.hello, 'wave'); }
     camPos.copy(fly.pos).addScaledVector(fly.fwd, -26).add(V(0, 9, 0)); setScreen('play'); canvas.focus?.(); document.activeElement?.blur?.();
   }
   function pause(on, result) { if (S.mode !== 'play') return; S.paused = on; $('pauseTitle').textContent = result ? result.title : 'Paused'; $('result').hidden = !result; $('result').textContent = result?.text || ''; $('resume').textContent = result ? 'Fly on' : 'Keep flying'; setScreen(on ? 'pause' : 'play'); if (on) $('resume').focus(); else document.activeElement?.blur?.(); }
@@ -77,7 +87,7 @@ async function boot() {
   const nextCam = () => { if (playing()) { S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
   input.on('KeyC', nextCam); $('tCam').onclick = nextCam; input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { S.smoke = !S.smoke; }); input.on('KeyM', () => audio.toggle()); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => S.mode === 'play' && pause(!S.paused)); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
   input.on('KeyG', () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n], n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); });
-  input.on('KeyR', () => { if (playing()) { fly.rescue(); snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); });
+  input.on('KeyR', () => { if (playing()) { fly.rescue(); snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
   addEventListener('visibilitychange', () => document.hidden && playing() && pause(true));
 
   // ---------------------------------------------------------------- minimap
@@ -92,10 +102,10 @@ async function boot() {
 
   // ---------------------------------------------------------------- cameras
   const camPos = V(0, 0, 0), camTo = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0), q = new THREE.Quaternion(); let snap = true, camRoll = 0, shake = 0;
-  const yawPitch = new THREE.Euler(0, 0, 0, 'YXZ');
+  const yawPitch = new THREE.Euler(0, 0, 0, 'YXZ'), off = V(0, 0, 0), seatOff = () => off.copy(fleet.base).sub(PLANE_SEAT), PLANE_SEAT = V(0, 0.18, 0.41); // the on-board cameras were framed around the captain in the plane; carry them to wherever he sits
   function cameraUpdate(dt) {
     if (S.mode === 'title') {
-      const t = S.time * 0.06, narrow = innerWidth < innerHeight, dst = narrow ? 17 : 10.4; a.set(-0.94, 0, -0.10 + Math.sin(t) * 0.07).normalize(); camPos.copy(fly.pos).addScaledVector(a, dst).add(V(0, 1.5 + Math.sin(t * 1.3) * 0.25, 0)); camPos.z += 1.2; const yaw = Math.atan2(a.x, a.z) + fly.heading; captain.root.rotation.set(0, yaw + 0.22, 0);
+      const t = S.time * 0.06, narrow = innerWidth < innerHeight, dst = narrow ? 17 : 10.4; a.set(-0.94, 0, -0.10 + Math.sin(t) * 0.07).normalize(); camPos.copy(fly.pos).addScaledVector(a, dst).add(V(0, 1.5 + Math.sin(t * 1.3) * 0.25, 0)); camPos.z += 1.2; if (fleet.id === 'plane') captain.root.rotation.set(0, Math.atan2(a.x, a.z) + fly.heading + 0.22, 0);
       camTo.copy(fly.pos).add(V(0, narrow ? 0 : 2.0, narrow ? 0 : -1.3)); camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(camTo); camera.fov = narrow ? 62 : 47; return;
     }
     const L = input.look, sp = fly.speed, chase = S.cam === 0; let fov = 56;
@@ -107,7 +117,7 @@ async function boot() {
       a.set(0, 4.6 + 13 * cruise, d).applyQuaternion(q).add(fly.pos); a.y = Math.max(a.y, 1.2);
       const k = snap ? 1 : 1 - Math.exp(-dt * (Math.abs(L.x) + Math.abs(L.y) > 0.02 ? 14 : 7.5)); if (!snap) camPos.addScaledVector(fly.fwd, sp * dt); camPos.lerp(a, k); b.set(0, 2.0 - 2.65 * cruise, -14).applyQuaternion(q).add(fly.pos); camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(b); camRoll = lerp(camRoll, -fly.bank * 0.24, 1 - Math.exp(-dt * 4)); camera.rotateZ(camRoll); fov = 54 + smoothstep(sp, 60, 160) * 16;
     } else {
-      const P = S.cam === 1 ? [[2.7, 3.5, -5.6], [-0.2, 1.9, 0.6]] : S.cam === 2 ? [[-9.4, 2.6, 3.0], [1.0, 1.0, -2.5]] : [[0, 2.26, -0.64], [0, 1.5, -9]]; a.set(...P[0]); b.set(...P[1]); yawPitch.set(-L.y * 0.7, L.x, 0); q.setFromEuler(yawPitch); a.sub(V(0, 1, 0)); if (S.cam < 3) a.applyQuaternion(q); else b.sub(a).applyQuaternion(q).add(a).add(V(0, 1, 0)); a.add(V(0, 1, 0));
+      const P = S.cam === 1 ? [[2.7, 3.5, -5.6], [-0.2, 1.9, 0.6]] : S.cam === 2 ? [[-9.4, 2.6, 3.0], [1.0, 1.0, -2.5]] : [[0, 2.26, -0.64], [0, 1.5, -9]]; a.set(...P[0]).add(seatOff()); b.set(...P[1]).add(off); yawPitch.set(-L.y * 0.7, L.x, 0); q.setFromEuler(yawPitch); a.sub(V(0, 1, 0)); if (S.cam < 3) a.applyQuaternion(q); else b.sub(a).applyQuaternion(q).add(a).add(V(0, 1, 0)); a.add(V(0, 1, 0));
       a.applyQuaternion(fly.quat).add(fly.pos); b.applyQuaternion(fly.quat).add(fly.pos); a.y = Math.max(a.y, 0.8); up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(V(0, 1, 0), 0.45).normalize(); camera.position.copy(a); camera.up.copy(up); camera.lookAt(b); camPos.copy(a); fov = S.cam === 1 ? 50 : S.cam === 2 ? 58 : 64;
     }
     if (shake > 0) { shake = Math.max(0, shake - dt * 1.8); camera.position.add(V((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0)); }
@@ -129,7 +139,7 @@ async function boot() {
       const off = Math.max(Math.abs(x) / 0.86, Math.abs(y) / 0.72) > 1 || behind; pointer.style.display = 'block'; const m = off ? Math.max(Math.abs(x) / 0.86, Math.abs(y) / 0.72) : 1, X = (x / m * 0.5 + 0.5) * innerWidth, Y = (-y / m * 0.5 + 0.5) * innerHeight - (off ? 0 : 58); pointer.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; pointer.firstElementChild.style.transform = `rotate(${off ? Math.atan2(x, y) : Math.PI}rad)`; if (hudT <= 0) setText(pointer.lastElementChild, dist > 950 ? `${(dist / 1000).toFixed(1)} km` : `${Math.round(dist / 10) * 10} m`);
     } else pointer.style.display = 'none';
     if ((hudT -= dt) > 0) return; hudT = 0.1;
-    setText($('gSpeed'), String(Math.round(fly.speed * 3.6))); setText($('gAlt'), String(Math.max(0, Math.round(fly.pos.y - FLOAT_Y)))); setText($('gHead'), dirs[((Math.round(fly.heading / (Math.PI / 4)) % 8) + 8) % 8]); $('gThr').style.width = `${Math.round(fly.throttle * 100)}%`;
+    setText($('gSpeed'), String(Math.round(fly.speed * 3.6))); setText($('gAlt'), String(Math.max(0, Math.round(fly.pos.y - fly.rig.float)))); setText($('gTemp'), String(Math.round(weather.temp)).replace('-', '−')); setText($('gHead'), dirs[((Math.round(fly.heading / (Math.PI / 4)) % 8) + 8) % 8]); $('gThr').style.width = `${Math.round(fly.throttle * 100)}%`;
     setText($('stamps'), `${S.stamps.size} of ${SIGHTS.length} postcards`);
     if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Rounds complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with Q and touch down gently`); }
     else { setText($('taskMain'), 'Free flight'); const nx = SIGHTS.filter((s) => !S.stamps.has(s.id)).map((s) => [Math.hypot(s.x - fly.pos.x, s.z - fly.pos.z), s]).sort((p, r) => p[0] - r[0])[0]; setText($('taskSub'), nx ? `Next postcard: ${nx[1].name}, ${(nx[0] / 1000).toFixed(1)} km` : 'Every postcard collected'); }
@@ -140,15 +150,15 @@ async function boot() {
   const card = $('postcard'); let cardT = 0, lastBump = -9;
   function simulate(dt) {
     const inp = S.auto ? S.auto(fly) : input.read(dt);
-    if (S.mode === 'title') { fly.pos.y = FLOAT_Y + Math.sin(S.time * 1.1) * 0.07; fly.pitch = Math.sin(S.time * 0.9) * 0.012; fly.bank = Math.sin(S.time * 0.75) * 0.018; fly.apply(); return; }
+    if (S.mode === 'title') { fly.pos.y = fly.rig.float + Math.sin(S.time * 1.1) * 0.07; fly.pitch = Math.sin(S.time * 0.9) * 0.012; fly.bank = Math.sin(S.time * 0.75) * 0.018; fly.apply(); return; }
     const away = Math.hypot(fly.pos.x + 400, fly.pos.z) - 9000; if (away > 0) { const home = Math.atan2(-400 - fly.pos.x, fly.pos.z), d = Math.atan2(Math.sin(home - fly.heading), Math.cos(home - fly.heading)); if (Math.abs(d) > 0.35) inp.x = lerp(inp.x, Math.sign(d), clamp(away / 700, 0, 1)); if (S.time - S.warned > 22) { S.warned = S.time; say('Too far, too far! My kopi is back that way.', 'hold'); } }
     if (weather.state.storm > 0 && !fly.water) { const k = weather.state.storm, t = S.time; inp.x += k * (0.10 * Math.sin(t * 1.7) + 0.09 * Math.sin(t * 4.3 + 1)); inp.y += k * (0.07 * Math.sin(t * 2.3 + 2) + 0.07 * Math.sin(t * 5.1)); shake = Math.max(shake, k * 0.07); } // squalls buffet the plane
     const ev = fly.step(dt, inp);
     if (ev === 'crash') { fx.puff(fly.pos); audio.puff(); shake = 1.6; fly.rescue(); snap = true; post.uniforms.uFlash.value = 0.9; say(any(['Soft landing! Mostly because I am soft.', 'That building came out of nowhere. In 1972.', 'Good thing I\'m full of stuffing.']), 'hold'); }
-    else if (ev === 'touchdown' || ev === 'splash') { fx.splash(fly.pos, ev === 'splash' ? 60 : 34); audio.puff(ev === 'splash' ? 0.4 : 0.2); shake = 0.35; const inBay = fly.pos.x > -470 && fly.pos.x < -20 && fly.pos.z > -460 && fly.pos.z < 330; if (S.kind === 'tour' && S.gate >= ROUTE.length && !S.done) { if (inBay) finish(); else say('Lovely, but wrong puddle. Marina Bay, please.', 'fly'); } else say(any(['Smooth as kaya on toast.', 'Floats down. Textbook!', 'Now this is how a sailor lands.']), 'cheer'); }
+    else if (ev === 'touchdown' || ev === 'splash') { fx.splash(fly.pos, ev === 'splash' ? 60 : 34); audio.puff(ev === 'splash' ? 0.4 : 0.2); shake = 0.35; const inBay = fly.pos.x > -470 && fly.pos.x < -20 && fly.pos.z > -460 && fly.pos.z < 330; if (S.kind === 'tour' && S.gate >= ROUTE.length && !S.done) { if (inBay) finish(); else say('Lovely, but wrong puddle. Marina Bay, please.', 'fly'); } else say(any(fleet.def.land), 'cheer'); }
     else if (ev === 'takeoff') say(any(['Up she goes!', 'Goodbye, puddle!']), 'cheer', 2);
-    else if ((ev === 'bump' || ev === 'skip' || ev === 'hop') && S.time - lastBump > 5) { lastBump = S.time; shake = 0.7; say(any(['Oi! We are a boat, not a bus.', 'Up, up! Floats don\'t like tarmac.']), 'hold'); }
-    if (fly.water && fly.speed > 6) fx.wake(fly.pos, fly.heading, fly.speed, dt);
+    else if ((ev === 'bump' || ev === 'skip' || ev === 'hop') && S.time - lastBump > 5) { lastBump = S.time; shake = 0.7; say(any(fleet.def.bump), 'hold'); }
+    if (fly.water && fly.speed > 6 && fly.rig.wake) fx.wake(fly.pos, fly.heading, fly.speed, dt, fly.rig.wake);
     if (S.kind === 'tour' && !S.done) { S.clock += dt; if (S.gate < ROUTE.length && gates.passed(S.gate, fly.pos, dt)) { S.gate++; audio.chime(S.gate); fx.confetti(fly.pos, fly.fwd, fly.speed); const l = { 1: 'One down. Straight between the towers!', 4: 'Lovely flying. Nobody spill the kopi.', 7: 'Up we go, over the boat on the roof!', 10: 'Mind the skyscrapers. They never give way.', [ROUTE.length]: 'That\'s the lot! Set her down in Marina Bay.' }[S.gate]; if (l) say(l, 'cheer'); else captain.say('cheer', S.time, 1.3); } gates.focus(S.gate); }
     for (const s of SIGHTS) if (!S.stamps.has(s.id) && Math.hypot(s.x - fly.pos.x, (s.y - fly.pos.y) * 0.7, s.z - fly.pos.z) < s.r) { S.stamps.add(s.id); store.set('stamps', [...S.stamps]); card.lastElementChild.textContent = s.name; card.classList.add('on'); cardT = 4.2; audio.stamp(); say(s.line, 'wave'); break; }
     { const dx = fly.pos.x - 515, dz = fly.pos.z + 653, side = dx * 0.613 + dz * 0.79; if (side * S.wheel < 0 && Math.abs(side) < 30 && Math.hypot(dx * 0.79 - dz * 0.613, fly.pos.y - 90) < 71) { audio.bell(); fx.confetti(fly.pos, fly.fwd, fly.speed); say('Through the wheel! Don\'t tell the harbour master.', 'cheer'); } S.wheel = side; }
@@ -162,7 +172,7 @@ async function boot() {
     scene.updateMatrixWorld(); const gv = gates.group.visible; refl.render(renderer, scene, camera, hideRefl);
     renderer.setRenderTarget(post.main); renderer.clear(); renderer.render(scene, camera);
     const showPort = document.body.dataset.screen === 'play' && !document.body.classList.contains('bare');
-    if (showPort && frame % 2 === 0) { a.set(0.5, 2.35, -4.6).applyQuaternion(fly.quat).add(fly.pos); b.set(0, 2.32, 0.2).applyQuaternion(fly.quat).add(fly.pos); portCam.position.copy(a); portCam.up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(up.set(0, 1, 0), 0.35).normalize(); portCam.lookAt(b); portCam.updateMatrixWorld(); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(post.port); renderer.clear(); renderer.render(scene, portCam); renderer.shadowMap.autoUpdate = sh; }
+    if (showPort && frame % 2 === 0) { a.set(0.5, 2.35, -4.6).add(seatOff()).applyQuaternion(fly.quat).add(fly.pos); b.set(0, 2.32, 0.2).add(off).applyQuaternion(fly.quat).add(fly.pos); portCam.position.copy(a); portCam.up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(up.set(0, 1, 0), 0.35).normalize(); portCam.lookAt(b); portCam.updateMatrixWorld(); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(post.port); renderer.clear(); renderer.render(scene, portCam); renderer.shadowMap.autoUpdate = sh; }
     post.render(camera, env.preset, S.manual ? 1 : dt);
     if (showPort) { const r = $('porthole').getBoundingClientRect(); post.drawPort(r.left, innerHeight - r.bottom, r.width); }
     frame++;
@@ -170,17 +180,18 @@ async function boot() {
 
   function update(dt) {
     S.time += dt; U.uTime.value += dt; if (!S.paused) { simulate(dt); fx.update(dt, fly, S.mode === 'play'); smoke.update(dt, fly, S.mode === 'play' && !fly.water && (S.smoke || fly.boost > 0.35)); }
-    plane.root.position.copy(fly.pos); plane.root.quaternion.copy(fly.quat); const thr = S.mode === 'title' ? 0 : Math.max(0.25, fly.throttle + fly.boost * 0.4); if (!S.paused) plane.update(S.time, dt, thr, fly.ix);
+    const body = fleet.ride.root; body.position.copy(fly.pos); body.quaternion.copy(fly.quat); body.updateMatrix(); SNOW.uSnowInv.value.copy(body.matrix).invert(); const thr = S.mode === 'title' ? 0 : Math.max(0.25, fly.throttle + fly.boost * 0.4); PLUME.value = 1 - 0.45 * U.uNight.value; if (!S.paused) fleet.update(S.time, dt, thr, S.mode === 'play', !field.isLand(fly.pos.x, fly.pos.z));
     furWind.value = lerp(furWind.value, S.mode === 'title' ? 0.12 : clamp(fly.speed / 95, 0.1, 1.1), 0.08); if (speechT > 0 && (speechT -= dt) <= 0) talkTo.classList.remove('on');
-    if (!S.paused) captain.update(S.time, dt, { roll: S.mode === 'title' ? 0 : fly.ix, pitch: fly.iy, talking: speechT > 0.6, stand: S.mode === 'title' });
+    if (!S.paused) captain.update(S.time, dt, { roll: S.mode === 'title' ? 0 : fly.ix, pitch: fly.iy, talking: speechT > 0.6, stand: S.mode === 'title' && fleet.id === 'plane' }); if (!S.paused) { actT -= dt; armW = lerp(armW, actT > 0 ? 0 : 1, 1 - Math.exp(-dt * 6)); fleet.arms(S.time, armW); }
     roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
+    if (weather.name !== 'snow') S.iced = false; else if (!S.iced && playing() && weather.glass.frost > 0.45) { S.iced = true; say('Lens is icing over. My moustache too.', 'hold'); }
     post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
-    audio.update({ throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, storm: weather.state.storm });
+    audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
   }
   let last = 0; const loop = (now) => { requestAnimationFrame(loop); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (S.manual) return; adapt(raw); update(Math.min(raw, 0.05)); render(raw); };
 
   title(); await progress(0.97, 'Warming the engine'); renderer.compile(scene, camera); update(0.016); render(0.016); await progress(1); setScreen('title'); requestAnimationFrame(loop);
-  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, captain, plane, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
+  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, captain, fleet, setRide, audio, FLEET, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
 }
 
 boot().catch((e) => { console.error(e); $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });

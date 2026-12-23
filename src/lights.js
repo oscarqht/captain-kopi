@@ -17,7 +17,7 @@ export function createCityLights(lamps, spots) {
   m.frustumCulled = false; m.renderOrder = 2; return { mesh: m, update(pr) { m.visible = U.uNight.value > 0; m.material.uniforms.uPR.value = pr; } };
 }
 
-/** Airshow smoke: overlapping lit puffs that swell and drift behind the plane. */
+/** Airshow smoke: overlapping lit puffs that swell and drift behind the vehicle. */
 export function createSmoke() {
   const N = 260, Q = [], g = new THREE.InstancedBufferGeometry(), base = new THREE.PlaneGeometry(2, 2); g.index = base.index; g.setAttribute('position', base.attributes.position);
   const A = new THREE.InstancedBufferAttribute(new Float32Array(N * 4), 4), B = new THREE.InstancedBufferAttribute(new Float32Array(N * 2), 2); g.setAttribute('aP', A); g.setAttribute('aQ', B); g.instanceCount = 0;
@@ -33,7 +33,7 @@ export function createSmoke() {
   return {
     mesh: m, clear() { Q.length = 0; },
     update(dt, fly, on) {
-      p.set(0, -0.5, 6.4).applyQuaternion(fly.quat).add(fly.pos); if (last.distanceTo(p) > 40) Q.length = 0;
+      p.set(...fly.rig.smoke).applyQuaternion(fly.quat).add(fly.pos); if (last.distanceTo(p) > 40) Q.length = 0;
       if (on) { acc += dt * fly.speed; const step = 3.1; while (acc > step) { acc -= step; const k = acc / Math.max(1, fly.speed); Q.push({ x: p.x - fly.fwd.x * acc, y: p.y - fly.fwd.y * acc, z: p.z - fly.fwd.z * acc, t: k, s: Math.random(), vx: (Math.random() - 0.5) * 1.6, vy: (Math.random() - 0.3) * 1.2, vz: (Math.random() - 0.5) * 1.6 }); if (Q.length > N) Q.shift(); } } last.copy(p);
       let n = 0; for (let i = 0; i < Q.length; i++) { const q = Q[i]; q.t += dt; if (q.t > 6.5) continue; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; A.setXYZW(n, q.x, q.y, q.z, 0.55 + 4.6 * Math.pow(q.t / 6.5, 0.62) * (0.75 + q.s * 0.5)); B.setXY(n, q.t / 6.5, q.s); n++; } while (Q.length && Q[0].t > 6.5) Q.shift();
       g.instanceCount = n; m.visible = n > 0; A.needsUpdate = B.needsUpdate = true;

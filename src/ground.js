@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { U, NOISE_GLSL } from './env.js';
+import { SNOW, SNOW_GLSL } from './snow.js';
 import { CORE, FAR, groundHeight, field } from './world.js';
 
 import coreMap from './data/core.webp?inline';
@@ -72,7 +73,7 @@ export async function createGround(renderer, reflection) {
   const u = {
     tCore: { value: tex(core, an) }, tCore2: { value: tex(core2, 4) }, tCore3: { value: tex(core3, an) }, tFar: { value: tex(far, an) }, tSat: { value: tex(sat, an, true) },
     tWave: { value: waveNormals() }, tRefl: reflection.uniform, uRefl: reflection.matrix, uReflOn: reflection.on,
-    uTime: U.uTime, uNight: U.uNight, uWaterCol: U.uWaterCol, uSunG: U.uSun, uWet: U.uWet, uGust: U.uGust, uRain: U.uRain,
+    uTime: U.uTime, uNight: U.uNight, uWaterCol: U.uWaterCol, uSunG: U.uSun, uWet: U.uWet, uGust: U.uGust, uRain: U.uRain, uSnow: SNOW.uSnow, uIce: SNOW.uIce,
   };
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
   m.onBeforeCompile = (s) => {
@@ -80,10 +81,12 @@ export async function createGround(renderer, reflection) {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${NOISE_GLSL}
+      ${SNOW_GLSL}
+      uniform float uSnow,uIce;
       varying vec3 vW; uniform sampler2D tCore,tCore2,tCore3,tFar,tSat,tWave,tRefl; uniform mat4 uRefl; uniform float uTime,uNight,uReflOn,uWet,uGust,uRain; uniform vec3 uWaterCol,uSunG;
       // rings spreading from raindrops
       vec2 rings(vec2 p,float t){ vec2 s=vec2(0.); for(int i=0;i<2;i++){ float f=float(i); vec2 q=p*(.55+.5*f)+f*7.3,c=floor(q),u=fract(q)-.5; float h=hash21(c+f*31.),k=fract(t*1.25+h); vec2 o=u-(vec2(hash21(c+3.1),hash21(c+9.7))-.5)*.4; float r=length(o),e=r-k*.42; s+=o/max(r,.02)*sin(e*46.)*smoothstep(.10,0.,abs(e))*(1.-k); } return s; }
-      float gLand,gGloss,gFoam,gPud; vec3 gWN,gLit;
+      float gLand,gGloss,gFoam,gPud,gSnw=0.; vec3 gWN,gLit;
       const vec4 CR=vec4(${CORE.x.toFixed(1)},${CORE.z.toFixed(1)},${CORE.w.toFixed(1)},${CORE.h.toFixed(1)}), FR=vec4(${FAR.x.toFixed(1)},${FAR.z.toFixed(1)},${FAR.w.toFixed(1)},${FAR.h.toFixed(1)});`)
       .replace('#include <color_fragment>', /* glsl */`#include <color_fragment>
       {
@@ -134,6 +137,9 @@ export async function createGround(renderer, reflection) {
 
         // soaked ground: darker everywhere, with a mirror sheen where water pools on tarmac and paving
         { float hard=max(max(road,minor),max(park,(1.-smoothstep(.10,.24,g))*(1.-lawn)*.65))*(1.-pool); gPud=uWet*hard*mix(.45,1.,smoothstep(.40,.62,vnoise(p*.09)*.6+vnoise(p*.41)*.4)); land*=1.-uWet*(.24+.20*hard)*(1.-pool); }
+        // snow: lawns and paving whiten first, roads stay slushy
+        if(uSnow>0.){ float tar=max(road,minor*.6), sn=vnoise(p*.045)*.45+mix(.5,vnoise(p*.38),smoothstep(3500.,500.,dist))*.35+mix(.5,n3,near)*.2; gSnw=snowOn(1.,sn,uSnow*(1.-.50*tar))*(1.-pool);
+          land=mix(land,vec3(.80,.85,.92)*(.84+.18*sn),gSnw*mix(.96,.66,tar)); gLit*=1.-.45*gSnw; gPud*=1.-gSnw; }
 
         // ---- water
         float t=uTime; vec2 d1=vec2(.8,.35), d2=vec2(-.4,.75);
@@ -150,11 +156,12 @@ export async function createGround(renderer, reflection) {
         gFoam=smoothstep(-4.5,-.4,sd)*smoothstep(.42,.75,vnoise(p*.55+w*4.+t*.25)+.35*sin(sd*1.5+t*1.1)*.5+.12)*.55*(1.-gLand);
         { float cap=smoothstep(.80-.13*uGust,.93-.07*uGust,vnoise(p*vec2(.10,.23)+t*.22)*.7+vnoise(p*.9-t*.4)*.38)*open*smoothstep(4500.,600.,dist); gFoam=max(gFoam,cap*.5*(1.-gLand)); }
         wc=mix(wc,vec3(.62,.66,.66),gFoam);
+        if(uIce>0.){ float ic=uIce*smoothstep(-34.,-3.,sd+(vnoise(p*.13)-.5)*26.)*(.55+.45*smoothstep(.30,.52,vnoise(p*.32)*.6+vnoise(p*1.1)*.4)); wc=mix(wc,vec3(.46,.56,.62)*(.85+.3*vnoise(p*.7)),ic*.85); gFoam=max(gFoam,ic*.72*(1.-gLand)); } // ice skin along the shore
         gGloss=1.-gLand;
         diffuseColor.rgb=mix(wc,land,gLand);
       }`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor=mix(mix(.125,.28,smoothstep(90.,3200.,length(vW-cameraPosition)))+gFoam*.6+uRain*.10,mix(roughnessFactor,.085,gPud*.92),gLand);`)
+        roughnessFactor=mix(mix(.125,.28,smoothstep(90.,3200.,length(vW-cameraPosition)))+gFoam*.6+uRain*.10,mix(mix(roughnessFactor,.085,gPud*.92),.80,gSnw),gLand);`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         { float k=vnoise(vW.xz*.9)-.5,k2=vnoise(vW.zx*.9+9.)-.5; float dry=.25*(1.-.92*gPud); vec3 bump=normalize(vec3(k*dry,1.,k2*dry)); normal=normalize(mix((viewMatrix*vec4(gWN,0.)).xyz,normalize(normal+(viewMatrix*vec4(bump-vec3(0,1,0),0.)).xyz),gLand)); }`)
       .replace('#include <lights_fragment_end>', /* glsl */`#include <lights_fragment_end>

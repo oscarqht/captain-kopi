@@ -77,7 +77,7 @@ export function createPlane() {
   { const w = new THREE.Group(); w.position.set(0, 0.24, -0.68); w.rotation.x = -0.35; ck.add(w); const h = new THREE.MeshStandardMaterial({ color: '#8a5229', roughness: 0.4 }); A(new THREE.TorusGeometry(0.25, 0.028, 8, 32), h, w); const sp2 = []; for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.2832; sp2.push(rod(V3(), V3(Math.cos(a) * 0.33, Math.sin(a) * 0.33, 0), 0.016, 0.02, 6)); } A(mergeGeometries(sp2), h, w); root.userData.helm = w; }
   root.traverse((o) => o.layers.enable(1));
   return {
-    root, cockpit: ck, helm: root.userData.helm,
+    root, prop, cockpit: ck, helm: root.userData.helm,
     update(t, dt, thr, roll) { prop.rotation.z -= dt * (4 + thr * 46); blades.visible = thr < 0.3; disc.material.uniforms.uA.value = Math.min(1, thr * 2.2); disc.material.uniforms.uT.value = t * 3; root.userData.helm.rotation.z = -roll * 1.1; },
   };
 }

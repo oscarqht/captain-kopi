@@ -1,6 +1,8 @@
-/** Everything you hear is synthesised: engine, wind, water, a ukulele and the captain's grumble. */
+import { createVoices } from './vehicles/voices.js';
+
+/** Everything you hear is synthesised: engine and other vehicles, wind, water, a ukulele and the captain's grumble. */
 export function createAudio() {
-  let ctx = null, out, eng, wind, water, rain, music, on = true, talk = 0;
+  let ctx = null, out, eng, voices, wind, water, rain, music, on = true, talk = 0;
   const noise = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.start(); return s; };
   const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, Fl = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
   const note = (f, t, v, len = 1.2, type = 'triangle', to = music) => { const o = ctx.createOscillator(), g = G(0, to), l = Fl('lowpass', f * 5, 0.6, g); o.type = type; o.frequency.value = f; o.connect(l); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, t + len); o.start(t); o.stop(t + len + 0.05); };
@@ -11,14 +13,16 @@ export function createAudio() {
   return {
     start() {
       if (ctx) { ctx.resume(); return; } ctx = new (window.AudioContext || window.webkitAudioContext)(); const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination); out = G(on ? 0.85 : 0, comp);
-      const eg = G(0.0, out), lp = Fl('lowpass', 420, 0.8, eg), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), am = G(0.55, lp), lfo = ctx.createOscillator(), lg = G(0.45, am.gain); o1.type = 'sawtooth'; o2.type = 'square'; o1.connect(am); o2.connect(G(0.5, am)); lfo.connect(lg); [o1, o2, lfo].forEach((o) => o.start()); eng = { g: eg, lp, o1, o2, lfo };
+      const eg = G(0.0, out), lp = Fl('lowpass', 420, 0.8, eg), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), am = G(0.55, lp), lfo = ctx.createOscillator(), lg = G(0.45, am.gain); o1.type = 'sawtooth'; o2.type = 'square'; o1.connect(am); o2.connect(G(0.5, am)); lfo.connect(lg); [o1, o2, lfo].forEach((o) => o.start()); eng = { g: eg, lp, o1, o2, lfo }; voices = createVoices(ctx, out);
       const wf = Fl('bandpass', 700, 0.5, (wind = G(0, out))); noise().connect(wf); wind.f = wf; noise().connect(Fl('lowpass', 520, 0.4, (water = G(0, out)))); { const hiss = G(0, out), drum = G(0, out); noise().connect(Fl('highpass', 1500, 0.3, Fl('lowpass', 7500, 0.3, hiss))); noise().connect(Fl('bandpass', 330, 0.7, drum)); rain = { hiss, drum }; } music = G(0.55, out); next = ctx.currentTime + 0.3; setInterval(schedule, 200);
     },
     update(s) {
       if (!ctx) return; const t = ctx.currentTime, a = 0.09, f = 27 + s.throttle * 38 + s.speed * 0.12;
-      eng.o1.frequency.setTargetAtTime(f * 2, t, a); eng.o2.frequency.setTargetAtTime(f * 1.005, t, a); eng.lfo.frequency.setTargetAtTime(f / 2, t, a); eng.lp.frequency.setTargetAtTime(230 + s.throttle * 620, t, a); eng.g.gain.setTargetAtTime(s.paused ? 0 : s.engine * (0.045 + 0.06 * s.throttle), t, 0.2);
+      eng.o1.frequency.setTargetAtTime(f * 2, t, a); eng.o2.frequency.setTargetAtTime(f * 1.005, t, a); eng.lfo.frequency.setTargetAtTime(f / 2, t, a); eng.lp.frequency.setTargetAtTime(230 + s.throttle * 620, t, a); eng.g.gain.setTargetAtTime(s.paused || s.ride !== 'plane' ? 0 : s.engine * (0.045 + 0.06 * s.throttle), t, 0.2);
+      voices.set(s.ride, { thr: Math.min(1.1, s.throttle), steer: s.steer, beat: s.beat, level: s.paused || s.ride === 'plane' ? 0 : s.engine * 0.62 }); // the plane keeps its own engine above
       wind.gain.setTargetAtTime(s.paused ? 0 : Math.min(0.2, (s.speed / 120) ** 2 * 0.17), t, 0.2); wind.f.frequency.setTargetAtTime(380 + s.speed * 9, t, 0.2); water.gain.setTargetAtTime(s.paused ? 0 : s.water * (0.05 + Math.min(0.28, s.speed * 0.006)), t, 0.12); music.gain.setTargetAtTime(s.paused ? 0.18 : 0.55 - 0.2 * (s.storm || 0), t, 0.4);
       const r = s.paused ? 0 : s.rain || 0; rain.hiss.gain.setTargetAtTime(0.085 * r ** 1.3, t, 0.4); rain.drum.gain.setTargetAtTime(0.16 * r * r * (0.8 + 0.4 * Math.random()), t, 0.12); if (s.storm && !s.paused) wind.gain.setTargetAtTime(Math.min(0.26, (s.speed / 120) ** 2 * 0.17 + 0.07 * s.storm * (1 + Math.sin(t * 0.9) * 0.6)), t, 0.5);
+      if (s.snow && !s.storm && !s.paused) wind.gain.setTargetAtTime(Math.min(0.22, (s.speed / 120) ** 2 * 0.17 + 0.022 * s.snow * (1 + 0.5 * Math.sin(t * 0.7))), t, 0.5);
     },
     chime(i = 0) { if (!ctx) return; const t = ctx.currentTime, b = [72, 74, 76, 79, 81, 84][i % 6]; [0, 4, 7, 12].forEach((k, j) => note(mtof(b + k), t + j * 0.065, 0.12, 0.9, 'triangle', out)); },
     stamp() { if (!ctx) return; const t = ctx.currentTime; [79, 83, 86].forEach((m, i) => note(mtof(m), t + i * 0.09, 0.11, 1.1, 'sine', out)); },
