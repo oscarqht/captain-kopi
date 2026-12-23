@@ -16,6 +16,12 @@ export const TIMES = {
   dusk: { label: 'Sunset', sun: dir(3.2, 292), E: 9.6, turb: 4.2, haze: [11e-5, 12.5e-5, 15e-5], night: 0.16, exposure: 1.01, key: 0.175, fill: 1.0, sky: [1.25, 1.18, 1.07], shade: [0.88, 0.97, 1.20], cloud: 0.33, water: C('#0a1f28', 0.5) },
   night: { label: 'Blue hour', sun: dir(24, 118), E: 0.34, turb: 2, haze: [5e-5, 6e-5, 8e-5], night: 1, moon: true, exposure: 1.32, key: 0.066, fill: 0.88, sky: [1, 1, 1], shade: [0.80, 0.92, 1.16], cloud: 0.42, air: C('#1d2f7a', 0.16), water: C('#061422', 0.6) },
 };
+// Street Play has its own sun: a clear one off the bay, high enough to reach the pavement between towers and throw long shadows. Flight keeps the hours above.
+// Shade belongs to the sky and stays cool, while sun, lamps and windows stay warm: that contrast is most of what makes an hour read as itself.
+TIMES.day.street = { sun: dir(48, 118), E: 7.2, fill: 1, sky: [1.5, 2.05, 2.7], warm: [1, 1, 1.02], shade: [0.98, 1, 1.02], exposure: 0.92, look: { meter: 0.182, lift: 0.11, colour: 1.20, contrast: 0.46, glare: 0.03, cool: [0.90, 0.99, 1.15], warm: [1.05, 1, 0.94] } };
+TIMES.golden.street = { sun: dir(23, 113), E: 9.2, turb: 4, sky: [1, 1.36, 1.95], fill: 1, warm: [1.05, 1, 0.92], shade: [1.05, 1, 0.93], exposure: 0.98, key: 0.21, cloud: 0.42, air: C('#ffe1af', 0.02), damp: 0.30, mist: 0.0034, look: { meter: 0.176, lift: 0.12, colour: 1.20, contrast: 0.40, glare: 0.05, cool: [0.86, 0.98, 1.20], warm: [1.12, 1, 0.82] } };
+TIMES.dusk.street = { sun: dir(2.2, 286), E: 11.5, sky: [1.15, 1.05, 1.75], fill: 1, night: 0.62, shade: [1.0, 0.95, 1.08], exposure: 1.0, key: 0.16, cloud: 0.42, air: C('#3f55c0', 0.10), damp: 0.85, mist: 0.0030, look: { meter: 0.130, lift: 0.10, colour: 1.18, contrast: 0.38, cool: [0.82, 0.97, 1.28], warm: [1.13, 1, 0.84], glare: 0.06 } };
+TIMES.night.street = { E: 0.5, fill: 1, damp: 1, mist: 0.0030, shade: [0.94, 0.95, 1.08], air: C('#2450c8', 0.36), look: { meter: 0.098, lift: 0.10, colour: 1.10, contrast: 0.40, cool: [0.83, 0.98, 1.25], warm: [1.16, 1, 0.76], glare: 0.075 } };
 export const TIME_ORDER = ['day', 'golden', 'dusk', 'night'];
 
 /** Uniform objects shared by reference across every custom shader. */
@@ -78,13 +84,54 @@ function createAtmosphere(renderer) {
   return (t) => { u.s.value.copy(t.sun); u.turb.value = t.turb; u.E.value = t.E; quad.material = lut; renderer.setRenderTarget(rt); renderer.render(scene, cam); quad.material = read; renderer.setRenderTarget(probe); renderer.render(scene, cam); renderer.readRenderTargetPixels(probe, 0, 0, 4, 1, px); renderer.setRenderTarget(null); const c = (i) => new THREE.Color(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); return { sun: c(0), zenith: c(1), sky: c(2), horizon: c(3) }; };
 }
 
+// Street Play's sun is a disc, not a point: a shadow is crisp where it touches whatever casts it and softens with distance.
+// Three maps sit side by side: arm's length, the block, and a fixed one of the whole quarter. Look for casters, average how far
+// away they are, then blur by that much in whichever map has texels of about the right size.
+const STREET_SUN = /* glsl */`
+  #ifdef STREET_SUN
+    uniform sampler2D tSunRaw; uniform float uFrame;
+    #ifdef USE_REVERSED_DEPTH_BUFFER
+      #define TOWARD 1.
+    #else
+      #define TOWARD -1.
+    #endif
+    float sunRaw( vec2 uv ) { return dot( texture2D( tSunRaw, uv ), vec4( .99609375, .0038909912, 1.51991844e-5, 5.96046448e-8 ) ); }
+    vec2 sunScale( mat4 m ) { return vec2( length( vec3( m[0][0], m[1][0], m[2][0] ) ), length( vec3( m[0][1], m[1][1], m[2][1] ) ) ); }
+    float sunDepth( mat4 m ) { return length( vec3( m[0][2], m[1][2], m[2][2] ) ); }
+    bool sunIn( vec3 p, float tile ) { vec2 q = abs( p.xy - vec2( ( tile + .5 ) / 3., .5 ) ); return q.x < .1645 && q.y < .4935 && p.z > 0. && p.z < 1.; }
+    float streetSun( sampler2DShadow map, vec3 wp, vec3 wn, int o ) {
+      mat4 A = sunShadowMatrix[ o ], B = sunShadowMatrix[ o + 1 ], C = sunShadowMatrix[ o + 2 ]; if ( dot( wn, vec3( C[0][2], C[1][2], C[2][2] ) ) * TOWARD < - .16 * sunDepth( C ) ) return 0.; // turned away from the sun: in its own shade
+      vec3 a = ( A * vec4( wp + wn * .014, 1. ) ).xyz, b = ( B * vec4( wp + wn * .06, 1. ) ).xyz, c = ( C * vec4( wp + wn * .32, 1. ) ).xyz;
+      bool ina = sunIn( a, 0. ), inb = sunIn( b, 1. ), inc = sunIn( c, 2. ); if ( ! ina && ! inb && ! inc ) return 1.;
+      float ph = interleavedGradientNoise( gl_FragCoord.xy + uFrame * 5.588238 ) * PI2, n = 0., s = 0., m = 0., t = 0.;
+      if ( inc ) { vec2 k = sunScale( C ) * 1.15; float z = TOWARD / sunDepth( C ); for ( int i = 0; i < 4; i ++ ) { float d = ( sunRaw( c.xy + vogelDiskSample( i, 4, ph + 1. ) * k ) - c.z ) * z; if ( d > ( ina || inb ? 14. : .9 ) ) { m += 1.; t += d; } } if ( m > 3.5 ) return 0.; } // deep in the shade of a tower: nothing nearer matters
+      if ( ina || inb ) { vec3 p = ina ? a : b; vec2 k = ina ? sunScale( A ) * .10 : sunScale( B ) * .17; float z = TOWARD / ( ina ? sunDepth( A ) : sunDepth( B ) );
+        for ( int i = 0; i < 5; i ++ ) { float d = ( sunRaw( p.xy + vogelDiskSample( i, 5, ph ) * k ) - p.z ) * z; if ( d > ( ina ? .03 : .10 ) ) { n += 1.; s += d; } } }
+      if ( n + m < .5 ) return 1.; if ( n > 4.5 && ! inc ) return 0.;
+      float r = clamp( ( s + t ) / ( n + m ) * .0068, .010, 1.4 ); int use = ina && r < .075 ? 0 : ( ina || inb ) && ( r < .45 || ! inc ) ? 1 : 2;
+      mat4 M = use == 0 ? A : use == 1 ? B : C; r = max( r, use == 0 ? .014 : use == 1 ? .080 : .30 ); vec3 p = ( M * vec4( wp + wn * ( ( use == 0 ? .012 : use == 1 ? .05 : .25 ) + r * .9 ), 1. ) ).xyz; vec2 k = sunScale( M ) * r; p.z += TOWARD * sunDepth( M ) * ( use == 0 ? .012 : use == 1 ? .05 : .30 );
+      float l = 0.; for ( int i = 0; i < 8; i ++ ) l += texture( map, vec3( p.xy + vogelDiskSample( i, 8, ph ) * k, p.z ) ); return l * .125;
+    }
+  #endif
+  `;
+// Everything else in the street, such as the skyline behind it, reads the same three maps with a plain filter.
+const STREET_PLAIN = /* glsl */`
+    if ( sunShadowCascade[ o ].w > .5 ) {
+      #ifdef STREET_SUN
+        return streetSun( shadowMap, wp, wn, o );
+      #else
+        for ( int i = 0; i < 3; i ++ ) { vec4 c = sunShadowMatrix[ o + i ] * vec4( wp + wn * ( i == 0 ? .02 : i == 1 ? .08 : .4 ), 1. ); vec2 q = abs( c.xy - vec2( ( float( i ) + .5 ) / 3., .5 ) ); if ( q.x < .1645 && q.y < .4935 && c.z > 0. && c.z < 1. ) return getShadow( shadowMap, sunLightShadow.shadowMapSize, sunLightShadow.shadowIntensity, i == 2 ? - .00025 : - .00006, 1.8, c ); }
+        return 1.;
+      #endif
+    }`;
+
 // Pick the shadow cascade by coverage rather than view depth: inside the small box around the plane use the
 // crisp map, everywhere else the city-wide one, fading out in the distance.
 {
   const src = THREE.ShaderChunk.shadowmap_pars_fragment, a = src.indexOf('float getSunShadow('), open = src.indexOf('{', a); let i = open + 1, d = 1;
   while (d) { const c = src[i++]; if (c === '{') d++; else if (c === '}') d--; }
-  THREE.ShaderChunk.shadowmap_pars_fragment = src.slice(0, open) + `{
-    int o = shadowIndex * SUN_LIGHT_CASCADES; vec3 wp = vSunShadowWorldPosition.xyz, wn = vSunShadowWorldNormal;
+  THREE.ShaderChunk.shadowmap_pars_fragment = src.slice(0, a).replace('#define SUN_LIGHT_CASCADES 2', '#define SUN_LIGHT_CASCADES 3') + STREET_SUN + src.slice(a, open) + `{
+    int o = shadowIndex * SUN_LIGHT_CASCADES; vec3 wp = vSunShadowWorldPosition.xyz, wn = vSunShadowWorldNormal;${STREET_PLAIN}
     vec4 c0 = sunShadowMatrix[ o ] * vec4( wp + wn * 0.02, 1.0 );
     if ( c0.x > 0.004 && c0.x < 0.496 && c0.y > 0.004 && c0.y < 0.996 && c0.z > 0.0 && c0.z < 1.0 )
       return getShadow( shadowMap, sunLightShadow.shadowMapSize, sunLightShadow.shadowIntensity, - 0.00006, 1.8, c0 );
@@ -126,6 +173,31 @@ export class CityShadow {
         this._updateMatrix(k, this._matrices[i], this._frustums[i], this._viewports[i]);
       }
     };
+
+    // Street Play swaps in three smaller maps. The third holds only what never moves, so it is drawn once an hour and kept.
+    const flight = s.updateMatrices, wide = s.mapSize.x, T = new THREE.Matrix4(), one = (i) => (s.still ? 2 : i);
+    while (s._cameras.length < 3) { s._cameras.push(new THREE.OrthographicCamera()); s._matrices.push(new THREE.Matrix4()); s._frustums.push(new THREE.Frustum()); s._cascadeData.push(new THREE.Vector4()); } while (s._viewports.length < 3) s._viewports.push(new THREE.Vector4());
+    Object.assign(s, { drawing: false, cast: null, still: false, half: false, skip: false, whole: true, fine: [], quarter: new THREE.Box3(new THREE.Vector3(-940, 0, -440), new THREE.Vector3(-380, 190, 140)) });
+    s.getViewportCount = () => (!s.drawing ? 3 : s.still || s.half ? 1 : 2); s.getCamera = (i = 0) => s._cameras[one(i)]; s.getViewport = (i) => s._viewports[one(i)];
+    // small things (fine) only throw shadows into the sharpest map; the wider ones could not show them. cast(k, camera) lets the trees say which of them stand in map k
+    s.getFrustum = (i = 0) => { const k = one(i); if (s.drawing && s._cascadeData[0].w) { for (const o of s.fine) o.castShadow = k === 0; s.cast?.(k, s._cameras[k]); } return s._frustums[k]; };
+    /** The block's map sits out the frames marked skip, but is always redrawn (whole) after a cut. */
+    s.turn = () => { if (!s._cascadeData[0].w || s.still) { s.half = false; return; } s.half = s.skip && !s.whole; s.whole = false; s.fence(false); };
+    /** Between flight's two maps and the street's three. */
+    s.setStreet = (on, limit = 16384) => { const n = on ? Math.min(3072, Math.floor(limit / 3)) : wide; s.mapSize.set(n, n); s._frameExtents.set(on ? 3 : 2, 1); s._cascadeData[0].w = on ? 1 : 0; const w = n * s._frameExtents.x; s.map.setSize(w, n); Object.assign(s.map.depthTexture.image, { width: w, height: n }); s.half = false; s.whole = true; s.fence(!on); }; // the depth picture must change size too, or flight comes back without shadows
+    /** Keep the fixed picture out of reach of the clear that starts every frame. */
+    s.fence = (open) => { if (!s.map) return; const n = s.mapSize.x; s.map.scissorTest = !open; if (s.still) s.map.scissor.set(n * 2, 0, n, n); else s.map.scissor.set(0, 0, open ? n * s._frameExtents.x : s.half ? n : n * 2, n); };
+    s.updateMatrices = function (l, cam) {
+      if (!this._cascadeData[0].w) { flight.call(this, l, cam); this._cascadeData[0].w = 0; return; } if (!cam) return;
+      const n = this.mapSize.x, inset = 6 / n, res = n * (1 - 2 * inset); D.setFromMatrixPosition(l.matrixWorld).normalize(); O.lookAt(D, V.set(0, 0, 0), up); T.copy(O).transpose(); cam.getWorldDirection(F).setY(0).normalize();
+      for (const i of this.still ? [2] : this.half ? [0] : [0, 1]) {
+        this._viewports[i].set(i + inset, inset, 1 - 2 * inset, 1 - 2 * inset); let rx = i ? 96 : 17, ry = rx, lift = 1000, sink = rx + 70; const c = V;
+        if (i === 2) { const q = this.quarter, lo = new THREE.Vector3(1e9, 1e9, 1e9), hi = lo.clone().negate(); for (let k = 0; k < 8; k++) { c.set(k & 1 ? q.max.x : q.min.x, k & 2 ? q.max.y : q.min.y, k & 4 ? q.max.z : q.min.z).applyMatrix4(T); lo.min(c); hi.max(c); } rx = (hi.x - lo.x) / 2; ry = (hi.y - lo.y) / 2; lift = (hi.z - lo.z) / 2 + 900; sink = (hi.z - lo.z) / 2 + 40; c.addVectors(lo, hi).multiplyScalar(0.5); }
+        else { c.setFromMatrixPosition(cam.matrixWorld).addScaledVector(F, i ? 70 : 13.5).applyMatrix4(T); const t = (2 * rx) / res; c.x = Math.round(c.x / t) * t; c.y = Math.round(c.y / t) * t; }
+        c.z += lift; c.applyMatrix4(O); const k = this._cameras[i]; k.position.copy(c); k.quaternion.setFromRotationMatrix(O); k.left = -rx; k.right = rx; k.top = ry; k.bottom = -ry; k.near = 1; k.far = lift + sink; k.coordinateSystem = this.camera.coordinateSystem; k._reversedDepth = this.camera.reversedDepth; k.updateProjectionMatrix(); k.updateMatrixWorld();
+        this._updateMatrix(k, this._matrices[i], this._frustums[i], this._viewports[i]);
+      }
+    };
   }
 }
 
@@ -157,11 +229,17 @@ export function createEnvironment(renderer, scene) {
   sun.castShadow = true; sun.layers.enable(1);
   CityShadow.attach(sun);
   scene.add(sun);
+  // Shadow maps write their depth into the colour picture too, where Street Play can read how far away a caster is. The renderer keeps its
+  // depth material to itself, so the first thing it draws, a speck out of sight, sets it up on the way past.
+  const speck = new THREE.Mesh(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(9), 3)), new THREE.MeshBasicMaterial()); speck.castShadow = true; speck.frustumCulled = false; speck.position.y = -900; scene.add(speck);
+  speck.onBeforeShadow = (r, o, c, k, g, m) => { if (m.depthPacking !== THREE.RGBADepthPacking) { m.depthPacking = THREE.RGBADepthPacking; m.needsUpdate = true; } };
+  { const s = sun.shadow, w = s.mapSize.x * 2, h = s.mapSize.y, m = (s.map = new THREE.WebGLRenderTarget(w, h, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter })), d = (m.depthTexture = new THREE.DepthTexture(w, h, THREE.UnsignedIntType)); m.texture.name = 'sun depth, readable'; d.format = THREE.DepthFormat; d.compareFunction = renderer.capabilities.reversedDepthBuffer ? THREE.GreaterEqualCompare : THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; renderer.initRenderTarget(m); } // the bay's mirror reads it before the first shadow is drawn
+  { const draw = renderer.shadowMap.render; renderer.shadowMap.render = function (...a) { if ((!this.autoUpdate && !this.needsUpdate) || !a[0].length) return; const s = sun.shadow; s.drawing = true; s.turn(); draw.apply(this, a); s.drawing = false; if (s._cascadeData[0].w) s.cast?.(-1); }; }
 
   // Image based light: re-baked from the sky whenever the hour changes.
   const pm = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene(); const envMat = skyMat.clone(); envMat.uniforms = U; envMat.vertexShader = skyMat.vertexShader.replace('20000.', '20.'); const envSky = new THREE.Mesh(sky.geometry, envMat); envSky.frustumCulled = false; envScene.add(envSky);
-  const bake = createAtmosphere(renderer); let rt = null, cur = 'golden', base = null, info = null;
+  const bake = createAtmosphere(renderer); const looks = new Map(), look = () => { const t = TIMES[cur]; if (!low || !t.street) return t; if (!looks.has(cur)) looks.set(cur, { ...t, ...t.street }); return looks.get(cur); }; let low = false, rt = null, cur = 'golden', base = null, info = null, lift = 1; // lift: extra skylight for street level, where towers hide most of the sky
   const W = { over: 0, gloom: 0, cover: 0, haze: 0, lamps: 0, bolt: 0 }, baked = { over: -9, gloom: 0 }, grey = new THREE.Color(), mix = new THREE.Color(), WHITE = new THREE.Color(1, 1, 1);
   // Lays the weather over the current hour. Uniforms follow every frame; the image based light is only re-baked once the sky has visibly changed.
   const apply = (force) => {
@@ -170,16 +248,16 @@ export function createEnvironment(renderer, scene) {
     U.uOver.value = o; U.uCover.value = W.cover; U.uLight.value.copy(L).multiplyScalar(k); U.uZen.value.copy(A.zenith).add(air).lerp(grey, o); U.uNight.value = Math.max(t.night, W.lamps);
     U.uHaze.value.set(t.haze[0] + W.haze, t.haze[1] + W.haze * 1.03, t.haze[2] + W.haze * 1.08); U.uWaterCol.value.copy(t.water).multiplyScalar(1 - 0.25 * o);
     U.uCloudLit.value.copy(L).multiplyScalar(t.cloud).add(A.sky.clone().multiplyScalar(0.35)).lerp(mix.copy(grey).multiplyScalar(0.5), o); U.uCloudDark.value.copy(A.sky).multiplyScalar(0.95).add(air).add(L.clone().multiplyScalar(0.03)).lerp(mix.copy(grey).multiplyScalar(0.95), o);
-    U.uGroundCol.value.copy(L).multiplyScalar((0.16 * k * Math.max(0.05, t.sun.y)) / Math.PI).add(A.sky.clone().add(air).lerp(grey, o).multiplyScalar(0.16));
+    U.uGroundCol.value.copy(L).multiplyScalar(((low ? t.bounce ?? 0.4 : 0.16) * k * Math.max(0.05, t.sun.y)) / Math.PI).add(A.sky.clone().add(air).lerp(grey, o).multiplyScalar(0.16));
     const m = Math.max(L.r, L.g, L.b); sun.color.copy(L).multiplyScalar(1 / m).lerp(WHITE, o); sun.intensity = m * k;
     if (force || Math.abs(o - baked.over) + Math.abs(W.gloom - baked.gloom) > 0.06) { baked.over = o; baked.gloom = W.gloom; const b = U.uBolt.value; U.uDisc.value = U.uBolt.value = 0; const old = rt; rt = pm.fromScene(envScene, 0.01, 0.1, 100); U.uBolt.value = b; scene.environment = rt.texture; old?.dispose(); }
-    U.uDisc.value = k; scene.environmentIntensity = THREE.MathUtils.lerp(t.fill, 1.02, o) * (1 + W.bolt);
+    U.uDisc.value = k; scene.environmentIntensity = THREE.MathUtils.lerp(t.fill, 1.02, o) * (1 + W.bolt) * lift;
   };
   const setTime = (name) => {
-    const t = TIMES[(cur = name)], air = t.air || new THREE.Color(0, 0, 0), A = bake(t), L = A.sun.clone(); if (t.moon) L.multiply(new THREE.Color(0.8, 0.95, 1.35)).multiplyScalar(1.6);
+    cur = name; const t = look(), air = t.air || new THREE.Color(0, 0, 0), A = bake(t), L = A.sun.clone(); if (t.warm) L.multiply(new THREE.Color(...t.warm)); if (t.moon) L.multiply(new THREE.Color(0.8, 0.95, 1.35)).multiplyScalar(1.6);
     U.uSkyTint.value.set(...t.sky); U.uSun.value.copy(t.sun); U.uAir.value.copy(air); U.uMoon.value = t.moon ? 1 : 0; U.uGlow.value.copy(L).multiplyScalar(1 / Math.max(L.r, 1e-3)); sun.position.copy(t.sun);
     base = { t, L, A, air }; apply(true); info = { light: L.toArray(), sky: A.sky.toArray(), zen: A.zenith.toArray(), hor: A.horizon.toArray() };
   };
   const setWeather = (w) => { let d = 0; for (const k in W) { d += Math.abs(W[k] - w[k]); W[k] = w[k]; } if (d > 1e-5) apply(false); };
-  return { sky, sun, setTime, setWeather, weather: W, get info() { return info; }, get time() { return cur; }, get preset() { return TIMES[cur]; } };
+  return { sky, sun, setTime, setWeather, setLift(v) { if (v !== lift) { lift = v; apply(false); } }, weather: W, get info() { return info; }, get time() { return cur; }, get preset() { return look(); }, setStreet(on) { if (on !== low) { low = on; setTime(cur); } } };
 }

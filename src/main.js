@@ -22,6 +22,10 @@ import { createAudio } from './audio.js';
 import { createWeather, WEATHERS, WEATHER_ORDER } from './weather.js';
 import { SNOW, snowify } from './snow.js';
 import { CORE, field } from './world.js';
+import { createStreet } from './street/index.js';
+import { AREA } from './street/map.js';
+import { loadStreetAssets } from './street/assets.js';
+import { readyExtras } from './street/extras.js';
 
 const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const canvas = $('view'), progress = (p, t) => { $('loadBar').style.width = `${Math.round(p * 100)}%`; if (t) $('loadText').textContent = t; return new Promise((r) => setTimeout(r, 0)); };
@@ -31,11 +35,11 @@ async function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', reversedDepthBuffer: true });
   renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, 1, 0.6, 60000); scene.add(camera);
-  const env = createEnvironment(renderer, scene), refl = createReflection(1024); env.setTime('golden');
+  const env = createEnvironment(renderer, scene), refl = createReflection(1024); env.setTime('golden'); const kit = loadStreetAssets(); // decodes in the background while the city goes up
   await document.fonts.load('700 84px "Barlow Semi Condensed"').catch(() => {});
 
   await progress(0.06, 'Unrolling the charts'); const ground = await createGround(renderer, refl); scene.add(ground.mesh);
-  await progress(0.2, "Raising the city, block by block"); const detail = createDetail(), city = await createBuildings((p) => progress(0.2 + p * 0.45), detail); scene.add(city.group);
+  await progress(0.2, "Raising the city, block by block"); const detail = createDetail(), city = await createBuildings((p) => progress(0.2 + p * 0.45), detail, AREA); scene.add(city.group);
   await progress(0.68, 'Watering the rain trees'); const trees = await createTrees(); scene.add(trees.group);
   await progress(0.76, 'Opening the bridges'); const roads = createRoads(vec); scene.add(roads.group); const streets = createStreets(vec, carGeometry, carMaterial); scene.add(streets.group); const harbour = createHarbour(); scene.add(harbour.group);
   await progress(0.84, 'Polishing the durians'); const marks = createLandmarks(roads.helix, detail); scene.add(marks.group); detail.build(); scene.add(detail.group);
@@ -55,6 +59,7 @@ async function boot() {
   const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); actT = mood === 'fly' ? 0 : Math.min(speechT, 2.6); audio.speak(text.split(' ').length, who.voice); };
   const any = (a) => a[(Math.random() * a.length) | 0];
 
+  const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
   const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); };
   const hour = $('hours'), sky = $('skies'), ride = $('rides'), pauseSkies = $('skies2');
   const setHour = (n) => { env.setTime(n); hour.value = n; };
@@ -92,11 +97,11 @@ async function boot() {
     audio.bell(); say('Home, dry, and not one stitch loose. Kopi time!', 'cheer', 5); setTimeout(() => S.mode === 'play' && S.done && !S.paused && pause(true, { title: medal, text: `${fmt(t)}${rec && best ? ', a new best' : ''}. ${who.owes}` }), 4200);
   }
 
-  $('goTour').onclick = () => start('tour'); $('goFree').onclick = () => start('free'); $('resume').onclick = () => pause(false); $('restart').onclick = () => start(S.kind); $('quit').onclick = title; $('menuBtn').onclick = () => pause(true);
+  $('goStreet').onclick = () => street.open(); $('goTour').onclick = () => start('tour'); $('goFree').onclick = () => start('free'); $('resume').onclick = () => pause(false); $('restart').onclick = () => start(S.kind); $('quit').onclick = title; $('menuBtn').onclick = () => pause(true);
   const inv = $('invert'); inv.checked = input.invert = store.get('invert', false); inv.onchange = () => { input.invert = inv.checked; store.set('invert', inv.checked); };
   const playing = () => S.mode === 'play' && !S.paused; const CAMS = ['Chase', 'Captain', 'Wing', 'Cockpit'];
   const nextCam = () => { if (playing()) { S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
-  input.on('KeyC', nextCam); $('tCam').onclick = nextCam; input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { S.smoke = !S.smoke; }); input.on('KeyM', () => audio.toggle()); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => S.mode === 'play' && pause(!S.paused)); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
+  input.on('KeyC', nextCam); $('tCam').onclick = nextCam; input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') S.smoke = !S.smoke; }); input.on('KeyM', () => audio.toggle()); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => S.mode === 'play' && pause(!S.paused)); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
   const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n] || who.clear, n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
   input.on('KeyG', nextSky); input.on('KeyR', () => { if (playing()) nextSky(); });
   input.on('KeyB', () => { if (playing()) { fly.rescue(); snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
@@ -145,7 +150,16 @@ async function boot() {
   let scale = Math.min(devicePixelRatio, 1.5), acc = 0, frames = 0, hold = 0; const cap = Math.min(devicePixelRatio, 2), qs = new URLSearchParams(location.search), fixed = +qs.get('scale') || 0; if (fixed) scale = fixed;
   const resize = () => { renderer.setPixelRatio(scale); renderer.setSize(innerWidth, innerHeight, false); post.resize(innerWidth * scale, innerHeight * scale); refl.rt.setSize(Math.round(clamp(innerWidth * scale * 0.55, 256, 1100)), Math.round(clamp(innerHeight * scale * 0.55, 192, 720))); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
   addEventListener('resize', resize); resize();
-  const adapt = (dt) => { if (fixed || document.hidden) return; acc += dt; frames++; if (acc < 1.6) return; const ms = (acc / frames) * 1000; acc = frames = 0; if (ms > 23 && scale > 0.62) { scale = Math.max(0.6, scale * (ms > 34 ? 0.76 : 0.88)); hold = 14; resize(); } else if (ms < 13.5 && scale < Math.min(cap, 1.5) && --hold < 0) { scale = Math.min(cap, 1.5, scale * 1.1); hold = 6; resize(); } };
+  // On foot the picture keeps its full size. What follows the frame rate is the share of it drawn afresh each time; earlier frames supply the rest.
+  // A 60 Hz screen never shows more than 60 frames, however much time is left over, so now and then it asks for a little more and waits longer each time that turns out too much.
+  let share = scale > 1.2 ? 0.7 : 1, airborne = scale, idle = 0, calm = 3, wait = 5, rose = false;
+  const adaptStreet = (ms) => {
+    if (idle-- > 0) return;
+    if (ms > 17.6 && share > 0.5) { if (rose) wait = Math.min(80, wait * 2); rose = false; calm = wait; share = Math.max(0.5, share * (ms > 28 ? 0.8 : ms > 20.5 ? 0.9 : 0.94)); }
+    else if (ms < 17.2 && share < 1 && --calm < 0) { rose = true; calm = ms < 13 ? 3 : wait; share = Math.min(1, share * 1.07); } else return; post.ratio = share;
+  };
+  const land = (on) => { if (fixed) return; if (on) { airborne = scale; scale = Math.min(cap, 1.5); idle = 2; } else scale = airborne; acc = frames = 0; post.ratio = on ? share : 1; resize(); };
+  const adapt = (dt) => { if (fixed || document.hidden) return; acc += dt; frames++; if (acc < 1.6) return; const ms = (acc / frames) * 1000; acc = frames = 0; if (S.mode === 'street') { adaptStreet(ms); return; } if (ms > 23 && scale > 0.62) { scale = Math.max(0.6, scale * (ms > 34 ? 0.76 : 0.88)); hold = 14; resize(); } else if (ms < 13.5 && scale < Math.min(cap, 1.5) && --hold < 0) { scale = Math.min(cap, 1.5, scale * 1.1); hold = 6; resize(); } };
 
   // ---------------------------------------------------------------- HUD
   const pointer = $('pointer'), sp = V(0, 0, 0), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']; let hudT = 0;
@@ -183,10 +197,11 @@ async function boot() {
   }
 
   const portCam = new THREE.PerspectiveCamera(33, 1, 0.3, 60000); portCam.layers.set(1); scene.add(portCam); let frame = 0;
-  const hideRefl = [ground.mesh, trees.group, roads.group, detail.group, streets.group, glints.mesh, smoke.mesh];
+  const hideRefl = [ground.mesh, trees.group, roads.group, detail.group, streets.group, glints.mesh, smoke.mesh]; let hideStreet = hideRefl;
   function render(dt) {
-    glints.update(scale); renderer.info.reset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); trees.update(camera.position); detail.update(camera.position); streets.update(camera.position); env.sun.shadow.focus.copy(fly.pos);
-    scene.updateMatrixWorld(); const gv = gates.group.visible; refl.render(renderer, scene, camera, hideRefl);
+    glints.update(scale * post.ratio); renderer.info.reset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); trees.update(camera.position); detail.update(camera.position); streets.update(camera.position); const onFoot = S.mode === 'street'; env.sun.shadow.focus.copy(onFoot ? street.focus : fly.pos); env.sun.shadow.split = onFoot ? 128 : 46; post.film = onFoot ? 1 : 0; post.focus = onFoot ? street.portrait : 0; post.samples = onFoot ? 2 : 4; post.sun = env.sun; refl.on.value = !onFoot || street.waterfront ? 1 : 0; // no mirror pass between the towers
+    if (onFoot) { const c = post.cinema; if (street.cuts !== S.cuts) { S.cuts = street.cuts; c.cut(); env.sun.shadow.whole = true; } c.aim(camera); c.movers(street.movers()); if (U.uNight.value > 0.02) c.glows(street.places.lamps, camera); }
+    scene.updateMatrixWorld(); if (onFoot) street.reflect(); const gv = gates.group.visible; if (!onFoot) refl.render(renderer, scene, camera, hideRefl); else { const odd = frame % 2 === 1; if (odd || env.sun.shadow.whole) refl.render(renderer, scene, camera, hideStreet); env.sun.shadow.skip = odd; } // on foot, the bay's mirror and the wider shadow map take turns
     renderer.setRenderTarget(post.main); renderer.clear(); renderer.render(scene, camera);
     const showPort = document.body.dataset.screen === 'play' && !document.body.classList.contains('bare');
     if (showPort && frame % 2 === 0) { a.set(0.5, 2.35, -4.6).add(seatOff()).applyQuaternion(fly.quat).add(fly.pos); b.set(0, 2.32, 0.2).add(off).applyQuaternion(fly.quat).add(fly.pos); portCam.position.copy(a); portCam.up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(up.set(0, 1, 0), 0.35).normalize(); portCam.lookAt(b); portCam.updateMatrixWorld(); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(post.port); renderer.clear(); renderer.render(scene, portCam); renderer.shadowMap.autoUpdate = sh; }
@@ -195,7 +210,14 @@ async function boot() {
     frame++;
   }
 
+  /** Street Play runs its own player, camera and display; only the sky, sea and city keep going here. */
+  function updateStreet(dt) {
+    S.time += dt; U.uTime.value += dt; const live = !street.paused; env.setLift(1); post.warm = STREET_WARM[env.time]; fx.update(dt, fly, false); smoke.update(dt, fly, false); street.update(dt, S.time);
+    roads.update(live ? dt : 0, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); weather.frozen = !live; for (const b of weather.update(dt, camera, 0, !live)) audio.thunder(b.d); post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = live && street.you.car ? smoothstep(street.you.speed, 9, 27) * 0.55 : 0;
+    audio.update({ ride: 'plane', beat: 0, steer: 0, throttle: 0, speed: 0, engine: 0, water: street.you.z < -300 ? 0.7 : 0.3, paused: !live, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
+  }
   function update(dt) {
+    if (S.mode === 'street') { updateStreet(dt); return; }
     S.time += dt; U.uTime.value += dt; if (!S.paused) { simulate(dt); fx.update(dt, fly, S.mode === 'play'); smoke.update(dt, fly, S.mode === 'play' && !fly.water && (S.smoke || fly.boost > 0.35)); }
     const body = fleet.ride.root; body.position.copy(fly.pos); body.quaternion.copy(fly.quat); body.updateMatrix(); SNOW.uSnowInv.value.copy(body.matrix).invert(); const thr = S.mode === 'title' ? 0 : Math.max(0.25, fly.throttle + fly.boost * 0.4); PLUME.value = 1 - 0.45 * U.uNight.value; if (!S.paused) fleet.update(S.time, dt, thr, S.mode === 'play', !field.isLand(fly.pos.x, fly.pos.z));
     furWind.value = lerp(furWind.value, S.mode === 'title' ? 0.12 : clamp(fly.speed / 95, 0.1, 1.1), 0.08); if (speechT > 0 && (speechT -= dt) <= 0) talkTo.classList.remove('on');
@@ -218,16 +240,23 @@ async function boot() {
     fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true);
     greet();
     update(0.016);
-    if (i === 0) await renderer.compileAsync(scene, camera);
+    if (i === 0) { renderer.setRenderTarget(post.main); await renderer.compileAsync(scene, camera); } // compile for the target they are drawn to, or it all happens twice
     render(0.016);
   }
   for (const [i, d] of understudies.entries()) {
     await progress(0.972 + i * 0.007, `Dressing the crew (${i + 1}/${understudies.length})`);
     setCrew(d.id); update(0.016); render(0.016);
   }
+  await progress(0.985, 'Sweeping the pavements');
+  const remote = [], farShadows = (on) => remote.forEach((o) => { o.castShadow = on; }); // ships and landmarks stand too far off to throw a shadow into the quarter
+  street = createStreet({ renderer, assets: (await Promise.all([kit, readyExtras()]))[0], scene, env, camera, view: post.view, size: post.uniforms.uRes, chart: ground.chart, city, trees, streets, roads, harbour, detail, marks, crew: CREW, cast, audio, input, store, screen: setScreen,
+    onEnter() { env.setStreet(true); land(true); farShadows(false); S.mode = 'street'; S.paused = S.done = false; S.smoke = false; gates.group.visible = false; fleet.ride.root.visible = false; trees.setRange(170, 1900); detail.setRange(620); speechT = 0; talkTo.classList.remove('on'); smoke.clear(); }, onHome() { land(false); farShadows(true); fleet.ride.root.visible = true; env.setLift(1); env.setStreet(false); post.warm = 0; trees.setRange(560, 5200); detail.setRange(1500); title(); $('goStreet').focus(); } });
+  post.loose = street.effects.scene; hideStreet = [...hideRefl, street.effects.group, street.ground, ...street.places.minor, street.crowd.group, ...Object.values(street.dolls).map((d) => d.root), ...[...street.cars, ...street.traffic.list].map((c) => c.root)]; // the deck hides them from the water
+  for (const g of [harbour.group, marks.group, roads.group]) g.traverse((o) => o.castShadow && remote.push(o));
+  await progress(0.992, 'Waking the neighbours'); { const was = S.mode; S.mode = 'street'; street.group.visible = true; renderer.setRenderTarget(post.main); await renderer.compileAsync(street.group, camera, scene); street.dressRehearsal(() => render(0.016)); S.mode = was; fleet.seat(); greet(); }
   setRide(savedRide.id); showBest();
   await progress(1); setScreen('title'); requestAnimationFrame(loop);
-  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, FLEET, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
+  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, street, input, FLEET, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
 }
 
 boot().catch((e) => { console.error(e); $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });

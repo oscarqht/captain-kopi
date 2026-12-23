@@ -57,14 +57,19 @@ export function plume(r, len, { core = '#d3f0ff', edge = '#0f4dff' } = {}) {
   return { group: grp, set(p, t) { uP.value = p; uT.value = t; grp.visible = p > 0.01; } };
 }
 
+/** Give plush legs hip joints and note where the arms are, so they can sit or walk. Safe to call again. */
+export function jointLegs(captain) {
+  const L = captain.legs; if (L.userData.hips) return;
+  // the plush legs are built as [leg, shoe, stitches] per side; give each side a hip joint
+  const kids = [...L.children]; L.userData.hips = [-1, 1].map((s, i) => { const h = new THREE.Group(), at = V3(s * 0.235, 0.64, 0); h.position.copy(at); for (const k of kids.slice(i * 3, i * 3 + 3)) { h.add(k); k.position.sub(at); } L.add(h); return h; });
+  L.userData.arms = captain.root.children[0].children.filter((c) => c.isGroup && Math.abs(Math.abs(c.position.x) - 0.4) < 1e-6 && c.position.y > 1).sort((a, b) => a.position.x - b.position.x);
+}
+
 /** Put the captain in a vehicle. Styles: 'hide' (legs below the sill), 'forward' (sitting on the floor), 'astride'. */
 export function seatRider(vehicle, captain) {
   const { parent, position, legs = 'hide', lean = 0 } = vehicle.seat, L = captain.legs;
   parent.add(captain.root); captain.root.position.copy(position); captain.root.rotation.set(-lean, Math.PI, 0); captain.root.scale.setScalar(1);
-  if (!L.userData.hips) { // the plush legs are built as [leg, shoe, stitches] per side; give each side a hip joint
-    const kids = [...L.children]; L.userData.hips = [-1, 1].map((s, i) => { const h = new THREE.Group(), at = V3(s * 0.235, 0.64, 0); h.position.copy(at); for (const k of kids.slice(i * 3, i * 3 + 3)) { h.add(k); k.position.sub(at); } L.add(h); return h; });
-    L.userData.arms = captain.root.children[0].children.filter((c) => c.isGroup && Math.abs(Math.abs(c.position.x) - 0.4) < 1e-6 && c.position.y > 1).sort((a, b) => a.position.x - b.position.x);
-  }
+  jointLegs(captain);
   L.visible = legs !== 'hide';
   L.userData.hips.forEach((h, i) => { const s = i ? 1 : -1; h.rotation.set(0, 0, 0); if (legs === 'forward') h.rotation.set(-1.42, s * 0.32, 0); if (legs === 'astride') h.rotation.set(-0.62, 0, s * 1.02, 'ZXY'); });
 }

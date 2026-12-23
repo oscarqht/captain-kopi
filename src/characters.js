@@ -80,25 +80,30 @@ function smile(face, y, w, depth, teeth) {
   add(head, tube(loop(48, (a) => onFace(...edge(1, 0.012, depth)(a), 0.006)), 0.0095, 120, 8, true), velour('#8e2a2c')); return head;
 }
 
-/** Hair as one puffy shell. open(x, y) is below zero where the face shows; drop(x, y, z) hangs it lower. */
-function mane(head, color, open, { puff = 0.19, low = 0.09, drop = () => 0, len = 0.04 } = {}) {
+/** Hair as one puffy shell. open(x, y) is below zero where the face shows; drop(x, y, z) hangs it lower; top is where a bald crown starts. */
+function mane(head, color, open, { puff = 0.19, low = 0.09, drop = () => 0, len = 0.04, top = 9 } = {}) {
   const g = new THREE.SphereGeometry(1, 168, 116), p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = z > 0 ? smooth(open(x * HEAD.x, y * HEAD.y), -0.012, 0.05) : 1, l = smooth(-y * HEAD.y, 0.05, 0.5), wave = 0.016 * Math.sin(Math.atan2(x, z) * 13 + y * 2.5) * smooth(1 - Math.abs(y), 0, 0.4);
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i), k = (z > 0 ? smooth(open(x * HEAD.x, y * HEAD.y), -0.012, 0.05) : 1) * (1 - smooth(y * HEAD.y, top - 0.05, top + 0.05)), l = smooth(-y * HEAD.y, 0.05, 0.5), wave = 0.016 * Math.sin(Math.atan2(x, z) * 13 + y * 2.5) * smooth(1 - Math.abs(y), 0, 0.4);
     const r = 0.9 + k * (0.03 + puff + low * l + wave); p.setXYZ(i, x * HEAD.x * r, y * HEAD.y * r - drop(x, y, z) * k, z * HEAD.z * r);
   }
   g.computeVertexNormals(); return fur(add(head, bareFace(g), hairFelt(color)), { len, layers: 12, density: 62, wind: 0.5 });
 }
 const locks = (parent, list, color, len = 0.022) => fur(add(parent, mergeGeometries(list), hairFelt(color)), { len, layers: 8, density: 78, wind: 0.4 });
 
-/** Shared plush: legs, shoes, mitten arms, head and face. Faces +Z, feet at the origin, about 3 units tall. */
-function plush({ trousers, shoes, sole, welt, sleeve, socks, eye = [0.205, 0.07] }) {
+/** Skin in any tone. Pale sheen turns dark cloth ashy, so other tones glow in their own colour. */
+const glow = (tone) => new THREE.Color(tone).lerp(new THREE.Color('#ffb98a'), 0.35).multiplyScalar(0.4), skinCloth = (tone) => (tone === C.skin ? velour(tone) : velour(tone, { sheenColor: glow(tone) }));
+/**
+ * Shared plush: legs, shoes, mitten arms, head and face. Faces +Z, feet at the origin, about 3 units tall.
+ * tone, ear, blush: skin colours. bare: how far down a short sleeve reaches, 0 for none. socks: shorts with socks this colour, or 'none' for bare shins.
+ */
+function plush({ trousers, shoes, sole, welt, sleeve, socks, eye = [0.205, 0.07], tone = C.skin, ear = C.ear, blush = '240,98,96', bare }) {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group(); root.add(body); body.add(head); head.position.y = 1.92;
-  const skin = velour(C.skin), shoe = felt(shoes), breeches = felt(trousers), legs = new THREE.Group(); legs.userData.hips = []; body.add(legs);
+  const skin = skinCloth(tone), shoe = felt(shoes), breeches = felt(trousers), legs = new THREE.Group(); legs.userData.hips = []; body.add(legs);
   for (const s of [-1, 1]) {
     const hip = new THREE.Group(), leg = new THREE.Group(); hip.position.set(s * 0.235, 0.64, 0); leg.position.copy(hip.position).negate(); hip.add(leg); legs.add(hip); legs.userData.hips.push(hip); // each side turns at the hip to sit
     const cut = (ys, rs) => loft(ys.map((y, i) => ring(V3(s * 0.235, y, 0), X, BACK, rs[i], rs[i], 32)));
-    if (socks) { add(leg, cut([0.12, 0.3, 0.52], [0.185, 0.19, 0.195]), skin); add(leg, cut([0.14, 0.24, 0.33, 0.37, 0.40, 0.41], [0.2, 0.208, 0.21, 0.222, 0.218, 0.195]), felt(socks)); add(leg, cut([0.44, 0.45, 0.48, 0.6, 0.72], [0.215, 0.245, 0.252, 0.245, 0.24]), breeches); }
+    if (socks) { add(leg, cut([0.12, 0.3, 0.52], [0.185, 0.19, 0.195]), skin); if (socks !== 'none') add(leg, cut([0.14, 0.24, 0.33, 0.37, 0.40, 0.41], [0.2, 0.208, 0.21, 0.222, 0.218, 0.195]), felt(socks)); add(leg, cut([0.44, 0.45, 0.48, 0.6, 0.72], [0.215, 0.245, 0.252, 0.245, 0.24]), breeches); }
     else add(leg, cut([0.12, 0.3, 0.5, 0.72], [0.2, 0.215, 0.23, 0.24]), breeches);
     fur(add(leg, ball(0.27, 0.165, 0.36, s * 0.26, 0.16, 0.09, 40), shoe), { len: 0.018, layers: 7, density: 84, wind: 0 });
     add(leg, loft([[0, 0.262, 0.35], [0.012, 0.28, 0.372], [0.055, 0.284, 0.377], [0.07, 0.27, 0.36]].map(([y, a, b]) => ring(V3(s * 0.26, y, 0.09), X, BACK, a, b, 48))), felt(sole));
@@ -106,21 +111,23 @@ function plush({ trousers, shoes, sole, welt, sleeve, socks, eye = [0.205, 0.07]
   }
   const arms = [1, -1].map((s) => {
     const g = new THREE.Group(); g.position.set(s * 0.40, 1.24, 0); body.add(g);
-    add(g, loft([[0.075, 0.07], [0.05, 0.135], [-0.02, 0.178], [-0.12, 0.19], [-0.26, 0.19], [-0.42, 0.205], [-0.52, 0.2]].map(([y, r]) => ring(V3(0, y, 0), X, BACK, r, r, 32)).reverse()), felt(sleeve));
+    const limb = (rows, material) => add(g, loft(rows.map(([y, r]) => ring(V3(0, y, 0), X, BACK, r, r, 32)).reverse()), material);
+    if (bare === undefined) limb([[0.075, 0.07], [0.05, 0.135], [-0.02, 0.178], [-0.12, 0.19], [-0.26, 0.19], [-0.42, 0.205], [-0.52, 0.2]], felt(sleeve));
+    else { limb([[0.07, 0.065], [0.045, 0.13], [-0.02, 0.17], [-0.12, 0.176], [-0.3, 0.166], [-0.5, 0.158], [-0.68, 0.14]], skin); if (bare) limb([[0.08, 0.075], [0.055, 0.145], [-0.02, 0.19], [-0.12, 0.207], [bare, 0.226], [bare - 0.012, 0.216], [bare + 0.02, 0.17]], felt(sleeve)); }
     add(g, ball(0.155, 0.175, 0.15, 0, -0.72, 0.01), skin); add(g, lock([[-s * 0.07, -0.6, 0.06], [-s * 0.14, -0.66, 0.09], [-s * 0.165, -0.75, 0.1]], 0.062, { tip: 0.75, flat: 1 }), skin);
-    for (const x of [-0.045, 0.045]) g.add(stitches([V3(x, -0.79, 0.142), V3(x * 1.05, -0.835, 0.118), V3(x * 1.1, -0.87, 0.075)], C.ear, 4, 0.006)); return g;
+    for (const x of [-0.045, 0.045]) g.add(stitches([V3(x, -0.79, 0.142), V3(x * 1.05, -0.835, 0.118), V3(x * 1.1, -0.87, 0.075)], ear, 4, 0.006)); return g;
   });
 
   legs.userData.arms = [arms[1], arms[0]]; // right then left, as the vehicles pose them
 
   // head, with the blush dyed into the cloth so it has no edge
-  add(head, ball(HEAD.x, HEAD.y, HEAD.z, 0, 0, 0, 72), velour('#ffffff', { sheenColor: new THREE.Color('#ffd9c4').multiplyScalar(0.45), map: canvas(1024, 512, (g) => {
-    g.fillStyle = C.skin; g.fillRect(0, 0, 1024, 512);
-    for (const s of [-1, 1]) { const x = 256 + s * 104, y = 279, b = g.createRadialGradient(x, y, 4, x, y, 46); b.addColorStop(0, 'rgba(240,98,96,.78)'); b.addColorStop(0.45, 'rgba(240,98,96,.5)'); b.addColorStop(1, 'rgba(240,98,96,0)'); g.fillStyle = b; g.fillRect(x - 50, y - 50, 100, 100); }
+  add(head, ball(HEAD.x, HEAD.y, HEAD.z, 0, 0, 0, 72), velour('#ffffff', { sheenColor: tone === C.skin ? new THREE.Color('#ffd9c4').multiplyScalar(0.45) : glow(tone), map: canvas(1024, 512, (g) => {
+    g.fillStyle = tone; g.fillRect(0, 0, 1024, 512);
+    for (const s of [-1, 1]) { const x = 256 + s * 104, y = 279, b = g.createRadialGradient(x, y, 4, x, y, 46); b.addColorStop(0, `rgba(${blush},.78)`); b.addColorStop(0.45, `rgba(${blush},.5)`); b.addColorStop(1, `rgba(${blush},0)`); g.fillStyle = b; g.fillRect(x - 50, y - 50, 100, 100); }
   }) }));
   const eyes = [];
   for (const s of [-1, 1]) {
-    add(head, ball(0.135, 0.17, 0.1, s * 0.665, 0, 0.02, 32), skin); add(head, ball(0.072, 0.105, 0.05, s * 0.70, 0, 0.083, 24), velour(C.ear));
+    add(head, ball(0.135, 0.17, 0.1, s * 0.665, 0, 0.02, 32), skin); add(head, ball(0.072, 0.105, 0.05, s * 0.70, 0, 0.083, 24), velour(ear));
     const e = new THREE.Group(), at = onFace(s * eye[0], eye[1]); e.position.copy(at); e.quaternion.setFromUnitVectors(Z, V3(at.x / HEAD.x ** 2, at.y / HEAD.y ** 2, at.z / HEAD.z ** 2).normalize()); e.add(dotEye()); head.add(e); eyes.push(e);
   }
   return { root, body, head, legs, leg: (s) => legs.userData.hips[s < 0 ? 0 : 1].children[0], arms, eyes, skin };
@@ -314,3 +321,6 @@ function cast({ root, body, head, legs, arms, eyes, mouth, brow }, reach) {
 export const createPirate = () => cast(pirate(), 2.0);
 export const createSailorGirl = () => cast(sailorGirl(), 1.85);
 export const createSailorBoy = () => cast(sailorBoy(), 2.2);
+
+// Street Play cuts its locals and passers-by from the same cloth (src/street/wardrobe.js).
+export { TAU, BACK, TORSO, add, ball, times, loop, brass, cloth, velour, canvas, sheet, lock, locks, on, torso, button, onFace, patch, smile, mane, plush, brows, cuffs, swoop, crown, cast };
