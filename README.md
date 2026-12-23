@@ -1,9 +1,10 @@
-# Captain Kopi: Singapore by Seaplane
+# Sea Flight
 
 ![Captain Kopi flying over Singapore at golden hour](docs/cover.jpg)
 
-Fly over the real Singapore with a plush sailor at the helm. Pick a 1930s-style floatplane, an open-top hover roadster,
-a magic carpet or a flying banana before take-off (click, or press `1` to `4`).
+Fly over the real Singapore with Captain Kopi at the helm. Follow the lifebuoy route in **Connect the dots** or explore at your own pace in **We fly**.
+Use the **Plane**, **Weather**, and **Time of day** dropdowns before take-off. Pick a 1930s-style floatplane, an open-top hover roadster,
+a magic carpet or a flying banana with the Plane dropdown or `1` to `4` when no dropdown is focused.
 
 **Play:** run `npm ci` and `npm run build`, then open `dist/index.html` in a recent desktop browser with WebGL 2 (it is one self-contained file).
 
@@ -15,9 +16,9 @@ a magic carpet or a flying banana before take-off (click, or press `1` to `4`).
 | `Shift`, `Space` | boost, barrel roll |
 | `C`, drag | change view, look around |
 | `T` | midday, golden hour, sunset, blue hour |
-| `G` | clear, light rain, heavy rain, storm, snow, passing storm |
+| `R` or `G` | cycle the current weather: Clear → Light rain → Heavy rain → Storm → Snow → Passing storm → Clear |
 | `F` | airshow smoke (also on with boost) |
-| `R`, `Esc` | back in the air, pause |
+| `B`, `Esc` | back in the air, pause |
 | `M`, `H` | sound, hide the display |
 
 Gamepads and touch are supported too. To land, ease off the power and settle onto open water.

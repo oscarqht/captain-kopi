@@ -29,7 +29,7 @@ export const FLEET = [
     hello: 'Potassium power! Nobody take a bite.', land: ['Ripe on time.', 'It floats! I had my doubts.', 'Smooth as kaya on toast.'], bump: ['Careful, it bruises!', 'Up, up! Somebody will slip on us.'] },
 ];
 
-/** Holds the vehicle in use. Each one is built the first time it is chosen, then kept. */
+/** Holds the vehicle in use. Models picked during loading are cached for later swaps. */
 export function createFleet(scene, captain, { fly, fx, smoke, weather, uJet }) {
   const made = {}, at = V3(), inv = new THREE.Matrix4(), wet = new THREE.Color(); let ride = null, def = null, shedT = 0;
   const build = (d) => {

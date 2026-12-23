@@ -1,0 +1,9 @@
+Sea Flight — loading and vehicle switching
+Chrome, local single-file production build; desktop and emulated mobile on the same machine. The timing is a requestAnimationFrame sample, not a guarantee on other devices. An artificial delay before scene initialization allowed screenshots of the real loading state.
+
+before 1200×740 [vehicle, handler ms, next frame ms]: [["roadster",463.9,613],["banana",34.2,187],["carpet",74.5,130],["plane",0.1,16],["roadster",0.1,16],["banana",0.1,20],["carpet",0.2,15],["plane",0.1,16]]
+before 390×844 [vehicle, handler ms, next frame ms]: [["roadster",481.4,614],["banana",35.3,153],["carpet",64.3,108],["plane",0.3,17],["roadster",0.1,17],["banana",0,19],["carpet",0.1,12],["plane",0.1,16]]
+after 1200×740 [vehicle, handler ms, next frame ms]: [["roadster",0.3,17],["banana",0.2,25],["carpet",0.1,17],["plane",0.2,14],["roadster",0.1,18],["banana",0.2,20],["carpet",0.1,15],["plane",0.1,16]]
+after 390×844 [vehicle, handler ms, next frame ms]: [["roadster",0.6,16],["banana",0.1,19],["plane",0.1,13],["plane",0.1,18],["roadster",0.2,17],["banana",0.1,19],["carpet",0.1,15],["plane",0.2,17]]
+
+Both browser runs passed. Verified embedded desktop/portrait posters, hidden live home controls during loading, saved vehicle restoration, vehicle swaps, and launching and returning from flight.
