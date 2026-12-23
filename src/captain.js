@@ -3,7 +3,7 @@ import { U } from './env.js';
 import { V3, loft, ring, tube, rod, mergeGeometries } from './geo.js';
 
 // Colours lifted from the reference sticker.
-const K = { white: '#f7f5ef', blue: '#0a63dd', skin: '#f6b595', cheek: '#ee6a68', navy: '#0c2350', gold: '#f3c831', red: '#e5463f', stripe: '#4aa3f5', shade: '#b9dcff' };
+const K = { white: '#f7f5ef', blue: '#0a63dd', skin: '#f6b595', cheek: '#ee6a68', gold: '#f3c831', red: '#e5463f', stripe: '#4aa3f5', shade: '#b9dcff' };
 
 let knit = null;
 function fabricNormal() { // looped terry-cloth bump shared by all the short pile
@@ -18,18 +18,18 @@ const felt = (color, o = {}) => new THREE.MeshPhysicalMaterial({ color, roughnes
 function fur(mesh, { len = 0.05, layers = 12, density = 46, wind = 1 } = {}) {
   const src = mesh.material, mat = src.clone(); mat.normalMap = null;
   mat.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uTime: U.uTime, uWind: furWind });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime,uWind; varying vec3 vO; varying float vS;')
+    Object.assign(s.uniforms, { uTime: U.uTime, uWind: furWind, uFur: { value: new THREE.Vector4(len, layers, density, wind) } });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uTime,uWind; uniform vec4 uFur; varying vec3 vO; varying float vS;')
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vO=position; vS=(float(gl_InstanceID)+1.)/${layers.toFixed(1)};
-        vec3 comb=vec3(0.,-.42,.0)+vec3(sin(uTime*9.+position.y*7.)*.10,sin(uTime*7.+position.x*9.)*.12,-.75-.15*sin(uTime*13.+position.x*6.))*uWind*${wind.toFixed(2)};
-        transformed+=normalize(normal+comb*vS*.75)*vS*${len.toFixed(4)};`);
+        vO=position; vS=(float(gl_InstanceID)+1.)/uFur.y;
+        vec3 comb=vec3(0.,-.42,.0)+vec3(sin(uTime*9.+position.y*7.)*.10,sin(uTime*7.+position.x*9.)*.12,-.75-.15*sin(uTime*13.+position.x*6.))*uWind*uFur.w;
+        transformed+=normalize(normal+comb*vS*.75)*vS*uFur.x;`);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vO; varying float vS; float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }`)
+      uniform vec4 uFur; varying vec3 vO; varying float vS; float h3(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-        { vec3 q=vO*${density.toFixed(1)}; vec3 c=floor(q); float r=h3(c), d=length(fract(q)-.5); if(r<vS*.86||d>.72*(1.05-vS*.62)) discard; diffuseColor.rgb*=mix(.70,1.12,vS)*(.93+.14*r); }`);
+        { vec3 q=vO*uFur.z; vec3 c=floor(q); float r=h3(c), d=length(fract(q)-.5); if(r<vS*.86||d>.72*(1.05-vS*.62)) discard; diffuseColor.rgb*=mix(.70,1.12,vS)*(.93+.14*r); }`);
   };
-  mat.customProgramCacheKey = () => `fur${len}${layers}${density}${wind}`;
+  mat.customProgramCacheKey = () => 'fur'; // one program for every pile: the measurements travel in uFur
   const shells = new THREE.InstancedMesh(mesh.geometry, mat, layers), I = new THREE.Matrix4(); for (let i = 0; i < layers; i++) shells.setMatrixAt(i, I);
   shells.receiveShadow = true; shells.frustumCulled = false; mesh.add(shells); return mesh;
 }
@@ -53,11 +53,27 @@ function stitches(pts, color, n, r = 0.011, len = 0.6) {
   for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; m.setMatrixAt(i, M.compose(c.getPointAt(t), Q.setFromUnitVectors(V3(0, 1, 0), c.getTangentAt(t)), V3(1, 1, 1))); } m.frustumCulled = false; return m;
 }
 
+export { felt, fur, stitches }; // the rest of the crew is cut from the same cloth
+
+export const HEAD = V3(0.63, 0.57, 0.55); // radii of every plush head
+/** Drop the part of a hair shell buried under the skin. Left in, its pile pokes through the face as a rash of dots. */
+export function bareFace(geometry) {
+  const p = geometry.attributes.position, hid = (i) => p.getZ(i) > 0 && Math.hypot(p.getX(i) / HEAD.x, p.getY(i) / HEAD.y, p.getZ(i) / HEAD.z) < 0.985, old = geometry.index.array, keep = [];
+  for (let i = 0; i < old.length; i += 3) if (!(hid(old[i]) && hid(old[i + 1]) && hid(old[i + 2]))) keep.push(old[i], old[i + 1], old[i + 2]);
+  geometry.setIndex(keep); return geometry;
+}
+
+/** A small matte dot for an eye: no white, no highlight. */
+export function dotEye() {
+  const g = new THREE.SphereGeometry(1, 24, 16); g.scale(0.046, 0.05, 0.022);
+  const e = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: '#0b1226', roughness: 1 })); e.receiveShadow = true; return e;
+}
+
 /** The old sailor as a plush toy. Faces +Z, feet at the origin, about 3 units tall. */
 export function createCaptain() {
   const root = new THREE.Group(), body = new THREE.Group(), head = new THREE.Group();
   const M = (g, mat, parent = body) => { const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; parent.add(m); return m; };
-  const white = felt(K.white), blue = felt(K.blue), skin = felt(K.skin, { normalScale: new THREE.Vector2(0.28, 0.28) }), gold = new THREE.MeshStandardMaterial({ color: K.gold, metalness: 0.55, roughness: 0.32 });
+  const white = felt(K.white), blue = felt(K.blue), skin = felt(K.skin, { normalMap: null }), gold = new THREE.MeshStandardMaterial({ color: K.gold, metalness: 0.55, roughness: 0.32 });
   const ball = (rx, ry, rz, x, y, z, s = 32) => { const g = new THREE.SphereGeometry(1, s, Math.round(s * 0.7)); g.scale(rx, ry, rz); g.translate(x, y, z); return g; };
   root.add(body); body.add(head);
 
@@ -111,7 +127,7 @@ export function createCaptain() {
       const r = 0.93 + k * (0.185 + 0.09 * low + 0.02 * Math.sin(x * 9 + y * 7) * Math.sin(y * 11 + z * 5));
       p.setXYZ(i, x * 0.63 * r, y * 0.57 * r - 0.05 * low * k, z * 0.55 * r + 0.03 * low * k * (z > 0 ? 1 : 0));
     }
-    g.computeVertexNormals(); fur(M(g, felt(K.white), head), { len: 0.062, layers: 15, density: 44 });
+    g.computeVertexNormals(); fur(M(bareFace(g), felt(K.white), head), { len: 0.062, layers: 15, density: 44 });
   }
   // moustache, brows, eyes, cheeks, mouth
   const mg = mergeGeometries([-1, 1].map((s) => { const c = new THREE.CapsuleGeometry(0.088, 0.17, 10, 20); c.rotateZ(Math.PI / 2 + s * 0.10); c.scale(1, 1, 0.82); c.rotateY(s * 0.28); c.translate(s * 0.115, -0.075, 0.585); return c; }));
@@ -122,9 +138,9 @@ export function createCaptain() {
     const g = tube(Array.from({ length: 7 }, (_, i) => { const t = i / 6 - 0.5; return V3(t * 0.27, 0.055 * Math.cos(t * 3) - 0.045, -Math.abs(t * 0.27 + s * 0.05) * 0.32); }), 0.05, 18, 12); const e1 = ball(0.05, 0.05, 0.05, -0.135, -0.041, -0.03 - (s < 0 ? 0.03 : 0), 14), e2 = ball(0.05, 0.05, 0.05, 0.135, -0.041, -0.03 - (s > 0 ? 0.03 : 0), 14);
     fur(M(mergeGeometries([g, e1, e2]), felt(K.white), b), { len: 0.03, layers: 9, density: 62, wind: 0.3 });
   }
-  const eyeM = new THREE.MeshPhysicalMaterial({ color: K.navy, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05 }), eyes = [];
-  for (const s of [-1, 1]) { const e = M(ball(0.062, 0.066, 0.04, 0, 0, 0, 24), eyeM, head); e.position.set(s * 0.2, 0.085, 0.522); e.rotation.y = s * 0.32; eyes.push(e); const gl = M(ball(0.015, 0.015, 0.01, -0.02, 0.026, 0.036, 10), new THREE.MeshBasicMaterial({ color: '#ffffff' }), e); gl.castShadow = false; }
-  for (const s of [-1, 1]) { const c = M(ball(0.095, 0.066, 0.03, 0, 0, 0, 24), felt(K.cheek), head); c.position.set(s * 0.335, -0.03, 0.452); c.rotation.y = s * 0.6; }
+  const eyes = [];
+  for (const s of [-1, 1]) { const e = dotEye(); e.position.set(s * 0.2, 0.085, 0.522); e.rotation.y = s * 0.32; head.add(e); eyes.push(e); }
+  for (const s of [-1, 1]) { const c = M(ball(0.095, 0.066, 0.03, 0, 0, 0, 24), felt(K.cheek, { normalMap: null }), head); c.position.set(s * 0.335, -0.03, 0.452); c.rotation.y = s * 0.6; }
   { const g = new THREE.SphereGeometry(0.09, 24, 14, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2); g.scale(1, 1.0, 0.45); g.translate(0, -0.135, 0.548); M(g, felt(K.red), head); }
   { const g = ball(0.07, 0.055, 0.05, 0, 0.02, 0.56, 20); M(g, skin, head); }
 
@@ -155,22 +171,28 @@ export function createCaptain() {
   root.traverse((o) => { o.layers.enable(1); });
 
   // ---------------------------------------------- acting
+  return { root, head, legs, ...puppet({ body, head, arms: [armL, armR], eyes, face(t, mood, talk) {
+    hat.position.y = 0.37 + (furWind.value > 0.4 ? Math.sin(t * 21) * 0.004 : 0); mous.scale.set(1, 1 + talk * 0.16, 1); mous.position.y = talk * 0.012;
+    brows.forEach((b, i) => { b.position.y = 0.215 + (mood === 'cheer' || mood === 'wave' ? 0.045 : 0) + talk * 0.012; b.rotation.z = (i ? -1 : 1) * (mood === 'hold' ? -0.35 : 0.02); });
+  } }) };
+}
+
+/** Acting shared by everyone who flies. arms: left then right. reach: how far a wave lifts the arm. face(t, mood, talk) moves whatever else the character has. */
+export function puppet({ body, head, arms: [armL, armR], eyes, face, reach = 2.35 }) {
   let mood = 'fly', until = 0, blink = 2, steer = 0, pitch = 0;
   const L = (o, x, y, z, k) => { o.rotation.x += (x - o.rotation.x) * k; o.rotation.y += (y - o.rotation.y) * k; o.rotation.z += (z - o.rotation.z) * k; };
   return {
-    root, head, legs,
     say(m, t, d = 3) { mood = m; until = t + d; },
     update(t, dt, s = {}) {
       const k = 1 - Math.exp(-dt * 7); steer += ((s.roll || 0) - steer) * k; pitch += ((s.pitch || 0) - pitch) * k; if (t > until && mood !== 'stand') mood = s.stand ? 'stand' : 'fly'; if (!s.stand && mood === 'stand') mood = 'fly';
       const bob = Math.sin(t * 2.1) * 0.02, talk = s.talking ? Math.abs(Math.sin(t * 13)) : 0;
-      if (mood === 'cheer') { const w = Math.sin(t * 13) * 0.25; L(armL, 0, 0, 2.5 + w, k); L(armR, 0, 0, -2.5 + w, k); }
-      else if (mood === 'wave' || mood === 'stand') { const w = Math.sin(t * 7) * 0.35; L(armL, 0, 0, mood === 'wave' || Math.sin(t * 0.45) > 0.1 ? 2.35 + w : 0.42, k); L(armR, 0, 0, -0.42, k); }
+      if (mood === 'cheer') { const w = Math.sin(t * 13) * 0.25; L(armL, 0, 0, reach + 0.15 + w, k); L(armR, 0, 0, -reach - 0.15 + w, k); }
+      else if (mood === 'wave' || mood === 'stand') { const w = Math.sin(t * 7) * 0.35; L(armL, 0, 0, mood === 'wave' || Math.sin(t * 0.45) > 0.1 ? reach + w : 0.42, k); L(armR, 0, 0, -0.42, k); }
       else if (mood === 'hold') { L(armL, -2.6, 0, 0.35, k); L(armR, -1.15, 0, 0.3, k); }
       else { L(armL, -1.12 + steer * 0.32, 0, -0.32, k); L(armR, -1.12 - steer * 0.32, 0, 0.32, k); }
       const cheer = mood === 'cheer' ? Math.sin(t * 13) * 0.07 : 0;
       L(head, -pitch * 0.28 + bob + (mood === 'cheer' ? -0.12 : 0), steer * -0.42 + (mood === 'stand' ? Math.sin(t * 0.6) * 0.3 : 0), steer * 0.2 + Math.sin(t * 1.3) * 0.02 + cheer, k);
-      body.scale.set(1 + bob * 0.25, 1 - bob * 0.25, 1 + bob * 0.25); hat.position.y = 0.37 + (furWind.value > 0.4 ? Math.sin(t * 21) * 0.004 : 0); mous.scale.set(1, 1 + talk * 0.16, 1); mous.position.y = talk * 0.012;
-      brows.forEach((b, i) => { b.position.y = 0.215 + (mood === 'cheer' || mood === 'wave' ? 0.045 : 0) + talk * 0.012; b.rotation.z = (i ? -1 : 1) * (mood === 'hold' ? -0.35 : 0.02); });
+      body.scale.set(1 + bob * 0.25, 1 - bob * 0.25, 1 + bob * 0.25); face(t, mood, talk);
       blink -= dt; const c = blink < 0.12 ? 0.12 : 1; if (blink < 0) blink = 1.8 + Math.random() * 3.4; eyes.forEach((e) => (e.scale.y = c));
     },
   };

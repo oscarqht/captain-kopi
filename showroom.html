@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Captain Kopi: character showroom</title>
+  <meta name="description" content="Compare three proposed characters with the original Captain Kopi." />
+  <meta name="theme-color" content="#a9ccd8" />
+</head>
+<body>
+  <canvas id="view" aria-hidden="true"></canvas>
+  <header>
+    <h1>Character showroom</h1>
+    <p id="hint">Drag to turn all four together. Pick a name for a closer look.</p>
+  </header>
+  <main id="stage" tabindex="0" role="slider" aria-label="Turn the characters" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"></main>
+  <nav aria-label="View">
+    <div role="group" aria-label="Angle"><button data-yaw="0">Front</button><button data-yaw="-90">Side</button><button data-yaw="180">Back</button></div>
+    <button id="still" aria-pressed="false">Hold still</button>
+    <button id="all" hidden>Show all four</button>
+  </nav>
+  <script type="module" src="/src/showroom/main.js"></script>
+</body>
+</html>

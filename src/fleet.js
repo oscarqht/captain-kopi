@@ -46,6 +46,8 @@ export function createFleet(scene, captain, { fly, fx, smoke, weather, uJet }) {
       captain.root.removeFromParent(); if (ride) scene.remove(ride.root); def = d; ride = made[d.id] ??= build(d); scene.add(ride.root);
       fly.rig = d.rig; weather.grip = d.grip; fx.trail(d.trail); smoke.clear(); return true;
     },
+    /** Change who flies. Call seat or wait afterwards to put them in place. */
+    board(rider) { captain.root.removeFromParent(); captain = rider; },
     seat() { seatRider(ride, captain); },
     /** Waiting in the bay: the captain stands on the plane's float, and sits ready in everything else. */
     wait() { this.seat(); if (def.id !== 'plane') return; ride.root.add(captain.root); captain.root.position.set(2.5, -0.2, -0.85); captain.legs.visible = true; },
