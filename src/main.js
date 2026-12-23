@@ -12,7 +12,8 @@ import { createDetail, createStreets } from './detail.js';
 import { createLandmarks, SIGHTS } from './landmarks.js';
 import { createFleet, FLEET } from './fleet.js';
 import { PLUME } from './vehicles/common.js';
-import { createCaptain, furWind } from './captain.js';
+import { furWind } from './captain.js';
+import { CREW } from './crew.js';
 import { createPost } from './post.js';
 import { createFlight, createInput } from './flight.js';
 import { createGates, createEffects, ROUTE, FINISH } from './rounds.js';
@@ -38,19 +39,20 @@ async function boot() {
   await progress(0.68, 'Watering the rain trees'); const trees = await createTrees(); scene.add(trees.group);
   await progress(0.76, 'Opening the bridges'); const roads = createRoads(vec); scene.add(roads.group); const streets = createStreets(vec, carGeometry, carMaterial); scene.add(streets.group); const harbour = createHarbour(); scene.add(harbour.group);
   await progress(0.84, 'Polishing the durians'); const marks = createLandmarks(roads.helix, detail); scene.add(marks.group); detail.build(); scene.add(detail.group);
-  await progress(0.92, 'Fluffing the captain');
-  const captain = createCaptain(), gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(gates.group, fx.group, glints.mesh, smoke.mesh);
+  await progress(0.92, 'Fluffing the crew');
+  const cast = Object.fromEntries(CREW.map((d) => [d.id, d.make()])); let who = CREW.find((d) => d.id === store.get('crew', 'captain')) || CREW[0], captain = cast[who.id]; // captain: whoever is flying
+  const gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(gates.group, fx.group, glints.mesh, smoke.mesh);
   const post = createPost(renderer), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = createAudio(), fly = createFlight(), input = createInput(canvas), fleet = createFleet(scene, captain, { fly, fx, smoke, weather, uJet: SNOW.uJet });
 
   // where snow can settle
-  snowify(captain.root, { plane: true, amount: 0.72 });
+  for (const c of Object.values(cast)) snowify(c.root, { plane: true, amount: 0.72 });
   snowify(city.group); snowify(marks.group); snowify(detail.group); snowify(trees.group, { amount: 0.86 }); snowify(roads.group, { amount: 0.62 }); snowify(streets.group, { moving: true, amount: 0.8 }); snowify(harbour.group, { moving: true });
 
   const S = { mode: 'title', kind: 'free', paused: false, time: 0, clock: 0, gate: 0, cam: 0, stamps: new Set(store.get('stamps', [])), hint: 0, done: false, away: 0, warned: 0, wheel: 0 };
 
   // ---------------------------------------------------------------- captain's chatter
   let speechT = 0, actT = 0, armW = 1, queue = null; const talkTo = $('speech');
-  const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); actT = mood === 'fly' ? 0 : Math.min(speechT, 2.6); audio.speak(text.split(' ').length); };
+  const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); actT = mood === 'fly' ? 0 : Math.min(speechT, 2.6); audio.speak(text.split(' ').length, who.voice); };
   const any = (a) => a[(Math.random() * a.length) | 0];
 
   const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); };
@@ -61,7 +63,7 @@ async function boot() {
   const setSky = (n, now) => { weather.set(n, now); sky.value = weather.name; for (const b of pauseSkies.children) b.setAttribute('aria-pressed', String(b.dataset.w === weather.name)); };
   for (const n of WEATHER_ORDER) { sky.add(new Option(WEATHERS[n], n)); const b = document.createElement('button'); b.textContent = WEATHERS[n]; b.dataset.w = n; b.onclick = () => setSky(n); pauseSkies.append(b); }
   sky.onchange = () => setSky(sky.value); setSky('clear'); post.setWeather(weather);
-  const skyTalk = { clear: 'Blue sky at last. Somebody wring out my beard.', light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', snow: 'Snow? In Singapore? Who left the freezer open?', front: 'Smell that? Rain on the way.' };
+  const skyTalk = { light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', snow: 'Snow? In Singapore? Who left the freezer open?', front: 'Smell that? Rain on the way.' };
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
   const showBest = () => { const b = store.get('best', 0); $('best').textContent = [b ? `Best rounds ${fmt(b)}` : '', S.stamps.size ? `${S.stamps.size} of ${SIGHTS.length} postcards` : ''].filter(Boolean).join(', '); };
 
@@ -70,6 +72,10 @@ async function boot() {
   const setRide = (id) => { const fresh = fleet.pick(id); store.set('ride', fleet.id); ride.value = fleet.id; $('by').textContent = fleet.def.by; if (fresh && S.mode === 'title') { fly.pos.y = fleet.def.rig.float; greet(); } };
   FLEET.forEach((d) => ride.add(new Option(d.name, d.id))); ride.onchange = () => setRide(ride.value);
   FLEET.forEach((d, i) => input.on(`Digit${i + 1}`, () => document.body.dataset.screen === 'title' && setRide(d.id)));
+
+  // ---------------------------------------------------------------- choosing who flies
+  const crew = $('crew'), setCrew = (id) => { const d = CREW.find((c) => c.id === id) || CREW[0], fresh = d !== who; who = d; crew.value = d.id; $('with').textContent = d.by; if (fresh) { fleet.board(captain = cast[d.id]); if (S.mode === 'title') greet(); else fleet.seat(); } };
+  CREW.forEach((d) => crew.add(new Option(d.name, d.id))); crew.onchange = () => { setCrew(crew.value); store.set('crew', who.id); };
 
   const BAY = V(-292, 0, -118), BAY_PREVIEW_ANGLE = Math.PI / 6;
   // The title camera is west of the bay. Show the nose and the captain’s side of the float.
@@ -83,7 +89,7 @@ async function boot() {
   function pause(on, result) { if (S.mode !== 'play') return; S.paused = on; $('pauseTitle').textContent = result ? result.title : 'Paused'; $('result').hidden = !result; $('result').textContent = result?.text || ''; $('resume').textContent = result ? 'Fly on' : 'Keep flying'; setScreen(on ? 'pause' : 'play'); if (on) $('resume').focus(); else document.activeElement?.blur?.(); }
   function finish() {
     S.done = true; gates.group.visible = false; const t = S.clock, best = store.get('best', 0), rec = !best || t < best; if (rec) store.set('best', t); const medal = t < 180 ? 'Gold anchor' : t < 230 ? 'Silver anchor' : t < 330 ? 'Bronze anchor' : 'Home and dry';
-    audio.bell(); say('Home, dry, and not one stitch loose. Kopi time!', 'cheer', 5); setTimeout(() => S.mode === 'play' && S.done && !S.paused && pause(true, { title: medal, text: `${fmt(t)}${rec && best ? ', a new best' : ''}. The captain owes you a kopi.` }), 4200);
+    audio.bell(); say('Home, dry, and not one stitch loose. Kopi time!', 'cheer', 5); setTimeout(() => S.mode === 'play' && S.done && !S.paused && pause(true, { title: medal, text: `${fmt(t)}${rec && best ? ', a new best' : ''}. ${who.owes}` }), 4200);
   }
 
   $('goTour').onclick = () => start('tour'); $('goFree').onclick = () => start('free'); $('resume').onclick = () => pause(false); $('restart').onclick = () => start(S.kind); $('quit').onclick = title; $('menuBtn').onclick = () => pause(true);
@@ -91,7 +97,7 @@ async function boot() {
   const playing = () => S.mode === 'play' && !S.paused; const CAMS = ['Chase', 'Captain', 'Wing', 'Cockpit'];
   const nextCam = () => { if (playing()) { S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
   input.on('KeyC', nextCam); $('tCam').onclick = nextCam; input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { S.smoke = !S.smoke; }); input.on('KeyM', () => audio.toggle()); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => S.mode === 'play' && pause(!S.paused)); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
-  const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n], n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
+  const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n] || who.clear, n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
   input.on('KeyG', nextSky); input.on('KeyR', () => { if (playing()) nextSky(); });
   input.on('KeyB', () => { if (playing()) { fly.rescue(); snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
   addEventListener('visibilitychange', () => document.hidden && playing() && pause(true));
@@ -171,7 +177,7 @@ async function boot() {
     else if ((ev === 'bump' || ev === 'skip' || ev === 'hop') && S.time - lastBump > 5) { lastBump = S.time; shake = 0.7; say(any(fleet.def.bump), 'hold'); }
     if (fly.water && fly.speed > 6 && fly.rig.wake) fx.wake(fly.pos, fly.heading, fly.speed, dt, fly.rig.wake);
     if (S.kind === 'tour' && !S.done) { S.clock += dt; if (S.gate < ROUTE.length && gates.passed(S.gate, fly.pos, dt)) { S.gate++; audio.chime(S.gate); fx.confetti(fly.pos, fly.fwd, fly.speed); const l = { 1: 'One down. Straight between the towers!', 4: 'Lovely flying. Nobody spill the kopi.', 7: 'Up we go, over the boat on the roof!', 10: 'Mind the skyscrapers. They never give way.', [ROUTE.length]: 'That\'s the lot! Set her down in Marina Bay.' }[S.gate]; if (l) say(l, 'cheer'); else captain.say('cheer', S.time, 1.3); } gates.focus(S.gate); }
-    for (const s of SIGHTS) if (!S.stamps.has(s.id) && Math.hypot(s.x - fly.pos.x, (s.y - fly.pos.y) * 0.7, s.z - fly.pos.z) < s.r) { S.stamps.add(s.id); store.set('stamps', [...S.stamps]); card.lastElementChild.textContent = s.name; card.classList.add('on'); cardT = 4.2; audio.stamp(); say(s.line, 'wave'); break; }
+    for (const s of SIGHTS) if (!S.stamps.has(s.id) && Math.hypot(s.x - fly.pos.x, (s.y - fly.pos.y) * 0.7, s.z - fly.pos.z) < s.r) { S.stamps.add(s.id); store.set('stamps', [...S.stamps]); card.lastElementChild.textContent = s.name; card.classList.add('on'); cardT = 4.2; audio.stamp(); say(who.sights[s.id] || s.line, 'wave'); break; }
     { const dx = fly.pos.x - 515, dz = fly.pos.z + 653, side = dx * 0.613 + dz * 0.79; if (side * S.wheel < 0 && Math.abs(side) < 30 && Math.hypot(dx * 0.79 - dz * 0.613, fly.pos.y - 90) < 71) { audio.bell(); fx.confetti(fly.pos, fly.fwd, fly.speed); say('Through the wheel! Don\'t tell the harbour master.', 'cheer'); } S.wheel = side; }
     if (cardT > 0 && (cardT -= dt) <= 0) card.classList.remove('on');
   }
@@ -195,7 +201,7 @@ async function boot() {
     furWind.value = lerp(furWind.value, S.mode === 'title' ? 0.12 : clamp(fly.speed / 95, 0.1, 1.1), 0.08); if (speechT > 0 && (speechT -= dt) <= 0) talkTo.classList.remove('on');
     if (!S.paused) captain.update(S.time, dt, { roll: S.mode === 'title' ? 0 : fly.ix, pitch: fly.iy, talking: speechT > 0.6, stand: S.mode === 'title' && fleet.id === 'plane' }); if (!S.paused) { actT -= dt; armW = lerp(armW, actT > 0 ? 0 : 1, 1 - Math.exp(-dt * 6)); fleet.arms(S.time, armW); }
     roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
-    if (weather.name !== 'snow') S.iced = false; else if (!S.iced && playing() && weather.glass.frost > 0.45) { S.iced = true; say('Lens is icing over. My moustache too.', 'hold'); }
+    if (weather.name !== 'snow') S.iced = false; else if (!S.iced && playing() && weather.glass.frost > 0.45) { S.iced = true; say(who.iced, 'hold'); }
     post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
     audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
   }
@@ -204,9 +210,10 @@ async function boot() {
   // Build and draw each preview behind the loading screen so switching only swaps cached models.
   const savedRide = FLEET.find((d) => d.id === store.get('ride', 'plane')) || FLEET[0];
   const warmup = [...FLEET.filter((d) => d !== savedRide), savedRide];
+  const savedCrew = who, understudies = [...CREW.filter((d) => d !== savedCrew), savedCrew];
   gates.group.visible = false;
   for (const [i, d] of warmup.entries()) {
-    await progress(0.94 + i * 0.015, `Preparing the fleet (${i + 1}/${warmup.length})`);
+    await progress(0.94 + i * 0.008, `Preparing the fleet (${i + 1}/${warmup.length})`);
     fleet.pick(d.id);
     fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true);
     greet();
@@ -214,9 +221,13 @@ async function boot() {
     if (i === 0) await renderer.compileAsync(scene, camera);
     render(0.016);
   }
+  for (const [i, d] of understudies.entries()) {
+    await progress(0.972 + i * 0.007, `Dressing the crew (${i + 1}/${understudies.length})`);
+    setCrew(d.id); update(0.016); render(0.016);
+  }
   setRide(savedRide.id); showBest();
   await progress(1); setScreen('title'); requestAnimationFrame(loop);
-  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, captain, fleet, setRide, audio, FLEET, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
+  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, FLEET, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
 }
 
 boot().catch((e) => { console.error(e); $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });
