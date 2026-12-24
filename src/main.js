@@ -26,11 +26,13 @@ import { createStreet } from './street/index.js';
 import { AREA } from './street/map.js';
 import { loadStreetAssets } from './street/assets.js';
 import { readyExtras } from './street/extras.js';
+import { createTrailer } from './trailer.js';
 
 const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const canvas = $('view'), progress = (p, t) => { $('loadBar').style.width = `${Math.round(p * 100)}%`; if (t) $('loadText').textContent = t; return new Promise((r) => setTimeout(r, 0)); };
 const CARD = [480, 360], STILL = matchMedia('(prefers-reduced-motion: reduce)'); // CARD: how large the pictures on the flight page's buttons are drawn; they are kept at half that
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(`kopi.${k}`)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(`kopi.${k}`, JSON.stringify(v)); } catch { /* private mode */ } } };
+const trailer = createTrailer(); // before anything heavy, to play while the rest loads
 
 async function boot() {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', reversedDepthBuffer: true });
@@ -47,7 +49,7 @@ async function boot() {
   await progress(0.92, 'Fluffing the crew');
   const cast = Object.fromEntries(CREW.map((d) => [d.id, d.make()])); let who = CREW.find((d) => d.id === store.get('crew', 'captain')) || CREW[0], captain = cast[who.id]; // captain: whoever is flying
   const gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(gates.group, fx.group, glints.mesh, smoke.mesh);
-  const post = createPost(renderer), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = createAudio(), fly = createFlight(), input = createInput(canvas), fleet = createFleet(scene, captain, { fly, fx, smoke, weather, uJet: SNOW.uJet });
+  const post = createPost(renderer), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = trailer.sound = createAudio(), fly = createFlight(), input = createInput(canvas), fleet = createFleet(scene, captain, { fly, fx, smoke, weather, uJet: SNOW.uJet });
 
   // where snow can settle
   for (const c of Object.values(cast)) snowify(c.root, { plane: true, amount: 0.72 });
@@ -62,7 +64,7 @@ async function boot() {
 
   const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
   let seen = 0, pressed, clicked = -1e3; // when the screen now up was first drawn, when a finger or a mouse button last went down on it, and when that last did something
-  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
+  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); trailer.home(n === 'title'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
   // A tap meant for the last screen must not press what the new one puts under it: one made before the new screen was there to see, or the rest of a double tap.
   addEventListener('pointerdown', (e) => { pressed = e.timeStamp; }, true);
   addEventListener('click', (e) => { if (!e.detail) return; const at = pressed ?? e.timeStamp; if (seen >= clicked && at < Math.max(seen, clicked + 350)) { e.preventDefault(); e.stopPropagation(); } else clicked = at; }, true); // no detail: it came from a key
@@ -258,7 +260,7 @@ async function boot() {
     post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
     audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
   }
-  let last = 0; const loop = (now) => { requestAnimationFrame(loop); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (S.manual) return; adapt(raw); update(Math.min(raw, 0.05)); render(raw); };
+  let last = 0; const loop = (now) => { requestAnimationFrame(loop); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (S.manual || (trailer.open && S.time > 1)) return; adapt(raw); update(Math.min(raw, 0.05)); render(raw); }; // behind the trailer the home screen holds still, once it has been drawn
 
   // Build and draw everything there is to choose from behind the loading screen, so switching only swaps cached models. What is drawn is the picture for its button.
   const shoot = (button, [away, above, aim], fov) => {
@@ -287,7 +289,7 @@ async function boot() {
   fleet.ride.root.visible = true; fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true); greet(); resize(); update(0.016); render(1);
   await progress(0.985, 'Sweeping the pavements');
   const remote = [], farShadows = (on) => remote.forEach((o) => { o.castShadow = on; }); // ships and landmarks stand too far off to throw a shadow into the quarter
-  street = createStreet({ renderer, assets: (await Promise.all([kit, readyExtras()]))[0], scene, env, camera, view: post.view, size: post.uniforms.uRes, chart: ground.chart, city, trees, streets, roads, harbour, detail, marks, crew: CREW, cast, audio, input, store, screen: setScreen,
+  street = await createStreet({ step: (p) => progress(0.985 + p * 0.007), renderer, assets: (await Promise.all([kit, readyExtras()]))[0], scene, env, camera, view: post.view, size: post.uniforms.uRes, chart: ground.chart, city, trees, streets, roads, harbour, detail, marks, crew: CREW, cast, audio, input, store, screen: setScreen,
     onEnter() { env.setStreet(true); land(true); farShadows(false); S.mode = 'street'; S.paused = S.done = false; setSmoke(false); gates.group.visible = false; fleet.ride.root.visible = false; trees.setRange(170, 1900); detail.setRange(620); speechT = 0; talkTo.classList.remove('on'); smoke.clear(); }, onHome() { land(false); farShadows(true); fleet.ride.root.visible = true; env.setLift(1); env.setStreet(false); post.warm = 0; trees.setRange(560, 5200); detail.setRange(1500); title(); $('goStreet').focus(); } });
   post.loose = street.effects.scene; hideStreet = [...hideRefl, street.effects.group, street.ground, ...street.places.minor, street.crowd.group, ...Object.values(street.dolls).map((d) => d.root), ...[...street.cars, ...street.traffic.list].map((c) => c.root)]; // the deck hides them from the water
   for (const g of [harbour.group, marks.group, roads.group]) g.traverse((o) => o.castShadow && remote.push(o));

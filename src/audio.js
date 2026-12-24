@@ -39,6 +39,8 @@ export function createAudio() {
     step(v = 0.5) { if (!ctx) return; const t = ctx.currentTime, g = G(0, out), n = noise(); n.connect(Fl('lowpass', 620 + Math.random() * 260, 0.7, g)); g.gain.setValueAtTime(0.10 * v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.09); n.stop(t + 0.1); },
     door() { if (!ctx) return; const t = ctx.currentTime, g = G(0, out), n = noise(); n.connect(Fl('lowpass', 420, 1.4, g)); g.gain.setValueAtTime(0.42, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16); n.stop(t + 0.2); note(92, t, 0.16, 0.14, 'sine', out); },
     honk() { if (!ctx) return; const t = ctx.currentTime; for (const f of [392, 494]) { const o = ctx.createOscillator(), g = G(0, out); o.type = 'square'; o.frequency.value = f; o.connect(Fl('lowpass', 1500, 0.8, g)); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05, t + 0.02); g.gain.setValueAtTime(0.05, t + 0.24); g.gain.linearRampToValueAtTime(0, t + 0.3); o.start(t); o.stop(t + 0.34); } },
+    /** Silence while something else has the floor, and on again from the same bar. */
+    rest(on) { if (ctx) on ? ctx.suspend() : ctx.resume(); },
     get on() { return on; }, toggle() { on = !on; if (ctx) { out.gain.setTargetAtTime(on ? 0.85 : 0, ctx.currentTime, 0.05); next = Math.max(next, ctx.currentTime + 0.1); } return on; },
   };
 }

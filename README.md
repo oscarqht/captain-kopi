@@ -1,15 +1,23 @@
 # GTA Singapore
 
-![Captain Kopi flying over Singapore at golden hour](docs/cover.jpg)
+<p>
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/cover.jpg">
+    <source type="image/avif" srcset="docs/cover.avif">
+    <img src="docs/cover.jpg" alt="The trailer: a seaplane crosses Marina Bay, four of the crew are introduced, and three cups of kopi are rushed through the streets of Singapore">
+  </picture>
+</p>
 
-The home screen has two big buttons, and each opens a page to choose from before anything starts.
+**The Kopi Job**, the trailer: three kopi, three minutes. It plays here without sound; [download it](https://github.com/oscarqht/captain-kopi/raw/main/public/trailer.mp4) (21 MB) to hear the music.
+
+Walk, drive and fly around Singapore's Marina Bay with a plush sailor and friends. The home screen has two big buttons, and each opens a page to choose from before anything starts. The trailer is there too, with its sound, and can be watched while the game loads.
 
 - **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, or follow the lifebuoy route in **Fly the rounds**.
 - **Street Mode**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
 
 Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character or plane.
 
-**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it.
+**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. The trailer is two video files next to them, and without those the home screen just leaves it out.
 To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
 
 ### Street Mode
@@ -80,7 +88,7 @@ traffic and port, `src/overlap.js` which building stands in front where the map 
 parked cars and cranes, `src/landmarks.js` the hand-built sights and captain's lines, `src/captain.js` the plush captain and the acting everyone shares,
 `src/characters.js` the pirate and the two young sailors, `src/crew.js` the choice of character and what each one says,
 `src/plane.js` the seaplane, `src/fleet.js` the choice of vehicles, how each one handles water and weather and how it poses for its picture on the flight page (the pictures are taken from the models while the game loads),
-`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/rounds.js` the lifebuoy route, `src/lights.js` city lights and smoke, `src/post.js`
+`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/trailer.js` the trailer on the home screen, `src/rounds.js` the lifebuoy route, `src/lights.js` city lights and smoke, `src/post.js`
 clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightning, air temperature and the weather dial,
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.
@@ -108,6 +116,8 @@ To refresh the map: run `tools/fetch_map.py` and `tools/fetch_detail.py` in an e
 
 The loading screen is the home screen over a still of its first frame: `src/data/loading-home.webp` (2.2 to 1) and `src/data/loading-home-portrait.webp` (3 to 4). Shoot them again when the view over the bay changes.
 
+The trailer and the cover of this page are cut from `outputs/promo/the-kopi-job-landscape.mp4`. After a new edit of the film, run `tools/bake_trailer.sh`; it picks the button's silent teaser and the cover's still by frame number, so check that the teaser still falls between the titles and the still on the title card. GitHub does not play video files in a README, so the cover is an animated picture, `docs/cover.avif`. `docs/cover.jpg` takes its place in browsers that cannot show it, and for anyone who has asked for less motion.
+
 ## Credits
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Street Play textures, furniture and plants: [Poly Haven](https://polyhaven.com/), CC0. Satellite imagery: [Sentinel-2 cloudless 2016 by EOX](https://s2maps.eu/) (contains modified Copernicus Sentinel data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data and imagery were processed for the game.
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Street Play textures, furniture and plants: [Poly Haven](https://polyhaven.com/), CC0. Satellite imagery: [Sentinel-2 cloudless 2016 by EOX](https://s2maps.eu/) (contains modified Copernicus Sentinel data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data and imagery were processed for the game. Music in the trailer: "Uprising" by Scott Buckley, released under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), [www.scottbuckley.com.au](https://www.scottbuckley.com.au).

@@ -24,9 +24,12 @@
       <p id="loadText">Unrolling the charts</p>
       <div class="bar" aria-hidden="true"><i id="loadBar"></i></div>
     </div>
-    <div class="modes" inert>
-      <button id="goFlight"><b>Flight Mode</b><span>See the whole island by seaplane, flying car, magic carpet or banana.</span></button>
-      <button id="goStreet"><b>Street Mode</b><span>Walk and drive around the Merlion, Marina Bay and Raffles Place.</span></button>
+    <div class="start">
+      <div class="modes" inert>
+        <button id="goFlight"><b>Flight Mode</b><span>See the whole island by seaplane, flying car, magic carpet or banana.</span></button>
+        <button id="goStreet"><b>Street Mode</b><span>Walk and drive around the Merlion, Marina Bay and Raffles Place.</span></button>
+      </div>
+      <button id="watch"><img src="/src/data/trailer.jpg" alt="" /><video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z" /></svg>Watch the trailer</span></button>
     </div>
     <p class="credit"><a href="showroom.html">Character showroom</a> <span>Map © OpenStreetMap contributors</span></p>
   </section>
@@ -146,6 +149,12 @@
       <tr><th><kbd>T</kbd> <kbd>G</kbd></th><td>Change hour, change weather</td><th><kbd>M</kbd> <kbd>H</kbd></th><td>Sound, hide display</td></tr>
     </table>
   </section>
+
+  <dialog id="film" aria-label="Trailer">
+    <button>Close</button>
+    <video controls playsinline autofocus></video>
+    <p hidden>The trailer did not load. Check your connection and try again.</p>
+  </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
