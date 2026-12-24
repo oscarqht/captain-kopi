@@ -25,7 +25,7 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `Shift`, `Space` | run; jump, or handbrake in a car |
 | `E` | get in or out of a car, start a job |
 | `R` | recover if you or the car are stuck |
-| Mouse | turn whoever is walking, and the view with them; look around from a car |
+| Mouse | turn the character and the view; in a car, look around |
 | Drag, `C` | look around without turning, camera distance |
 | `Q`, `Esc` | horn, pause |
 
@@ -35,7 +35,7 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 |---|---|
 | `W` `S` / arrows | climb and dive (can be inverted in the pause menu) |
 | `A` `D` / arrows | bank and turn |
-| Mouse | point the plane where to go (the pause menu's inversion counts here too) |
+| Mouse | point the plane where to go (inverts with `W` `S`) |
 | `E` `Q` | more or less power |
 | `Shift`, `Space` | boost, barrel roll |
 | `C`, drag | change view, look around |
@@ -49,9 +49,9 @@ Gamepads are supported in flight. To land, ease off the power and settle onto op
 
 ### Mouse
 
-The game takes the cursor when you start to play and gives it back when you pause; `Esc` does both. A ring marks where the plane is heading. Keys and mouse work together, and to drag is to move the mouse with a button held.
+Playing hides the cursor; `Esc` pauses and brings it back. In flight the mouse moves a ring and the plane turns towards it. Keys work alongside, and holding a button while moving the mouse (a drag) only looks around.
 
-Where the browser will not hand over the cursor, as in some embedded previews, it stays on screen. The plane then flies towards it, and level while it is in the middle. In the street the view turns as it moves, and goes on turning at the sides.
+Some embedded previews do not let a page hide the cursor. There the plane flies towards it, and level while it is in the middle; in the street the view turns as it moves and goes on turning near the left and right edges.
 
 ### Touch
 

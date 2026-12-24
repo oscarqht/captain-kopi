@@ -119,7 +119,7 @@ async function boot() {
   const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n] || who.clear, n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
   input.on('KeyG', nextSky); input.on('KeyR', () => { if (playing()) nextSky(); });
   input.on('KeyB', () => { if (playing()) { fly.rescue(); input.aim.on = false; snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
-  addEventListener('visibilitychange', () => document.hidden && playing() && pause(true)); input.mouse.lost = () => (S.mode === 'street' ? street : { pause }).pause(true); // the browser keeps Esc to itself while the cursor is put away
+  addEventListener('visibilitychange', () => document.hidden && playing() && pause(true)); input.mouse.lost = () => { if (S.mode === 'street') street.pause(true); else pause(true); }; // while the cursor is put away, browsers keep Esc to themselves
 
   // ---------------------------------------------------------------- minimap
   const map = $('map').getContext('2d'), chart = document.createElement('canvas'); chart.width = 1024; chart.height = 768;
