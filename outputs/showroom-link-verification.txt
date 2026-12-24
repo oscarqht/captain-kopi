@@ -1,0 +1,55 @@
+diff --git a/index.html b/index.html
+index 1b1cab0..c502785 100644
+--- a/index.html
++++ b/index.html
+@@ -31,7 +31,7 @@
+       </div>
+       <button id="watch"><img src="/src/data/trailer.jpg" alt="" /><video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z" /></svg>Watch the trailer</span></button>
+     </div>
+-    <p class="credit"><a href="showroom.html">Character showroom</a> <span>Map © OpenStreetMap contributors</span></p>
++    <p class="credit"><span>Map © OpenStreetMap contributors</span></p>
+   </section>
+ 
+   <section id="flightPick" aria-labelledby="fpTitle">
+
+added 3 packages, and audited 4 packages in 741ms
+
+2 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+> captain-kopi@1.0.0 build
+> vite build
+
+sh: vite: command not found
+
+added 20 packages, and audited 21 packages in 778ms
+
+10 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+npm warn install-scripts 1 package has install scripts not yet covered by allowScripts:
+npm warn install-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn install-scripts
+npm warn install-scripts Run `npm install-scripts ls` to review, or `npm install-scripts approve <pkg>` to allow.
+
+> captain-kopi@1.0.0 build
+> vite build
+
+[36mvite v8.4.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 90 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-sB1ns4DG.js
+[plugin vite:singlefile] Inlining: style-CPDML9XP.css
+computing gzip size...
+dist/index.html  15,057.53 kB │ gzip: 10,172.68 kB
+
+[32m✓ built in 667ms[39m
+PASS: exact before/after source comparison; only showroom anchor and separator removed.
+[ 390, 'Map © OpenStreetMap contributors', true, 0, true ]
+PASS: 390×844 mobile production homepage, map credit in viewport, showroom link absent, trailer control present.
