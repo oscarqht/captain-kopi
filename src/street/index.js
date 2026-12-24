@@ -32,10 +32,11 @@ const LINES = {
 };
 
 /** The Street Play mode: a walkable, drivable quarter that exists only while someone is in it. */
-export function createStreet({ renderer, assets, scene, env, camera, view, size, chart, city, trees, streets, roads, harbour, detail, marks, crew: CREW, cast, audio, input, store, screen, onEnter, onHome }) {
+export async function createStreet({ step, renderer, assets, scene, env, camera, view, size, chart, city, trees, streets, roads, harbour, detail, marks, crew: CREW, cast, audio, input, store, screen, onEnter, onHome }) {
   useSurfaces(assets); const people = [...CREW, ...LOCALS], dolls = { ...cast }, rnd = random(97), any = (a) => a[(Math.random() * a.length) | 0];
   for (const d of LOCALS) { dolls[d.id] = d.make(); snowify(dolls[d.id].root, { plane: true, amount: 0.72 }); }
   const plots = sortPlots(city.plots), M = createMap(plots.solid), near = (x, z, pad) => M.within(x, z) && M.at(M.play, x, z) > -pad;
+  await step(0.2); // a pause after each big piece, so that the home screen can answer a click while the street goes up
 
   // ------------------------------------------------ what the flight city hides while the street is open
   const stash = [], spots = [], done = new Set();
@@ -56,12 +57,15 @@ export function createStreet({ renderer, assets, scene, env, camera, view, size,
   const solids = (x, z, r) => { const out = []; for (let i = Math.floor((x - r) / HASH); i <= Math.floor((x + r) / HASH); i++) for (let j = Math.floor((z - r) / HASH); j <= Math.floor((z + r) / HASH); j++) { const l = grid.get(`${i},${j}`); if (l) for (const s of l) if (!out.includes(s) && Math.hypot(s.x - x, s.z - z) < s.r + r) out.push(s); } return out; };
   const canWalk = M.flood(M.foot, SPAWN[0], SPAWN[1], BODY), canDrive = M.flood(M.wheel, -519, -292, 1.05), clearOf = (x, z, r) => !solids(x, z, r).length;
   const QUAY = LAND.slice(0, 58);
+  await step(0.4);
   // of the far city, only what shows above the towers from wherever the camera is. The bay looks too, upside down
   const lookouts = [[-420.8, -381.7, DECK + 11]]; for (let z = AREA.z + 16; z < AREA.z + AREA.h; z += 34) for (let x = AREA.x + 16; x < AREA.x + AREA.w; x += 34) if (canWalk(x, z) || canDrive(x, z)) lookouts.push([x, z, M.height(x, z) + 11]); else if (M.at(M.shore, x, z) < -4 && M.at(M.shore, x, z) > -70 && near(x, z, 70)) lookouts.push([x, z, 1]);
   const outlook = createOutlook([city, trees, streets, detail, roads, harbour, marks].map((q) => q.group), lookouts, [AREA.x + AREA.w / 2, AREA.z + AREA.h / 2, 340]); let whole = true; // whole: draw everything, for the fixed shadow picture and for flight
+  await step(0.7);
   const cars = BAYS.map(([type, road, s, paint]) => { const c = createCar(type, ...kerbside(road, s), paint); group.add(c.root); return c; });
   const lapFlag = (() => { const [x, z] = kerbside(0, 30, -2.9); return M.clear(M.foot, x, z, 0.9, (a, b) => clearOf(a, b, 1)) || { x, z }; })();
   const traffic = createTraffic(M, group, CROSSINGS, places.signal, rnd), crowd = createCrowd(M, DELIVERY.stops.slice(1).map((s, i) => ({ x: s.x, z: s.z, kind: ['auntie', 'office', 'turban'][i], top: ['#d8322c', '#f0b02e', '#2b4a8a'][i] })), rnd, (x, z, r) => M.at(M.foot, x, z) > r && canWalk(x, z) && clearOf(x, z, r * 0.6));
+  await step(1);
   group.add(ground.group, places.group, crowd.group); snowify(ground.group, { amount: 0.7 }); snowify(places.group, { amount: 0.86 }); for (const c of [...cars, ...traffic.list]) snowify(c.root, { moving: true, amount: 0.8 });
   for (const m of places.mirrors) mirrors.add(m); const probe = createProbe(renderer, scene, mirrors);
   const world = { M, solids, get cars() { return live; } }, live = [...cars, ...traffic.list];

@@ -21,11 +21,20 @@ button.primary { background: var(--red); color: #fff; } button.primary:hover { b
 #title > * { pointer-events: auto; }
 h1 { font: 400 min(clamp(54px, 11.5vmin, 138px), 13.8vw)/.9 'Bowlby One', Impact, sans-serif; color: #fff; text-shadow: 0 .045em 0 var(--blue), 0 .3em .7em rgba(8, 24, 60, .35); } h1 span { display: block; }
 #title .credit { position: absolute; right: calc(var(--pad) * 1.6); top: var(--pad); font-size: 14px; text-shadow: 0 1px 6px rgba(8, 24, 60, .8); }
-.modes { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 2.4vmin, 24px); width: min(900px, 100%); margin: auto auto 0; } /* the name at the top, a way into each mode at the bottom, and the captain in between */
-.modes button { display: grid; align-content: center; gap: clamp(6px, 1.2vmin, 12px); min-height: clamp(92px, 14.5vmin, 150px); padding: clamp(10px, 1.6vmin, 18px) clamp(12px, 2.4vmin, 24px); border-radius: 12px; background: var(--face); color: #fff; box-shadow: 0 6px 0 var(--edge), 0 16px 34px rgba(6, 20, 50, .42); transition: transform .12s, box-shadow .12s, filter .15s; }
-.modes button:hover { filter: brightness(1.12); } .modes button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge), 0 8px 20px rgba(6, 20, 50, .42); }
+.start { --tile: clamp(92px, 14.5vmin, 150px); display: flex; justify-content: center; gap: clamp(14px, 2.4vmin, 24px); width: 100%; margin-top: auto; } /* the name at the top, a way into each mode and the trailer at the bottom, and the captain in between */
+.start button { border-radius: 12px; color: #fff; box-shadow: 0 6px 0 var(--edge), 0 16px 34px rgba(6, 20, 50, .42); transition: transform .12s, box-shadow .12s, filter .15s; }
+.start button:hover { filter: brightness(1.12); } .start button:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge), 0 8px 20px rgba(6, 20, 50, .42); }
+.modes { flex: 0 1 900px; min-width: 0; display: grid; grid-template-columns: 1fr 1fr; gap: inherit; }
+.modes button { display: grid; align-content: center; gap: clamp(6px, 1.2vmin, 12px); min-height: var(--tile); padding: clamp(10px, 1.6vmin, 18px) clamp(12px, 2.4vmin, 24px); background: var(--face); }
 #goFlight { --face: var(--blue); --edge: #083f93; } #goStreet { --face: var(--red); --edge: #a02019; }
 .modes b { font: 400 clamp(25px, 4.8vmin, 46px)/1 'Bowlby One', Impact, sans-serif; } .modes span { justify-self: center; max-width: 19em; font-size: clamp(16px, 2.1vmin, 20px); line-height: 1.25; text-wrap: balance; }
+
+/* The trailer (src/trailer.js): a framed picture as tall as the two buttons, then the film by itself. It is so wide that there is always room above it for the way out. */
+#watch { --edge: #cdbf9c; position: relative; flex: none; width: calc(var(--tile) * 2.39); min-height: var(--tile); padding: 0; border: 4px solid var(--cream); background: var(--ink); } [data-screen=loading] #title #watch { pointer-events: auto; }
+#watch img, #watch video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; } #watch video { opacity: 0; transition: opacity .4s; } #watch.live video { opacity: 1; }
+#watch span { position: absolute; left: 6px; bottom: 6px; display: flex; align-items: center; gap: 7px; padding: 7px 11px 7px 9px; border-radius: 6px; background: rgba(12, 35, 80, .9); font-size: clamp(15px, 2.1vmin, 19px); } #watch svg { width: .85em; fill: var(--gold); }
+#film { width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: #060b16; color: var(--cream); } #film[open] { display: grid; grid-template: auto minmax(0, 1fr) / 100%; }
+#film button { justify-self: end; margin: 10px; padding: 13px 18px; font-size: 18px; } #film video { width: 100%; height: 100%; object-fit: contain; outline-offset: -3px; } #film p:not([hidden]) { position: absolute; inset: 0; display: grid; place-content: center; padding: var(--pad); font-size: 20px; text-align: center; pointer-events: none; }
 
 /* The flight page: pictures to pick from, and the vehicle moored in whatever space the panel leaves (makeRoom in main.js). The panel itself is the street page's (street/style.css). */
 #flightPick .sp-panel { width: min(470px, 100%); } #flightPick #fpBy { font-size: 18px; }
@@ -60,16 +69,18 @@ h1 { font: 400 min(clamp(54px, 11.5vmin, 138px), 13.8vw)/.9 'Bowlby One', Impact
 table { border-spacing: 14px 9px; } th { text-align: right; font-weight: 600; white-space: nowrap; } td { padding-right: 18px; } kbd { font: 600 15px 'Barlow Semi Condensed', sans-serif; background: var(--cream); color: var(--ink); border-radius: 4px; padding: 3px 8px; }
 label { display: flex; gap: 9px; align-items: center; cursor: pointer; } input { width: 19px; height: 19px; accent-color: var(--red); } .credits { font-size: 14px; max-width: 46em; text-align: center; }
 
-@media (orientation: portrait) { .load-status { margin: auto auto 0; } .modes { margin-top: 0; } .modes button { min-height: clamp(92px, 13.5vh, 150px); } }
+@media (orientation: portrait), (max-width: 899px) and (min-height: 481px) { .start { flex-direction: column-reverse; } .modes { flex: none; } #watch { align-self: flex-end; } } /* no room beside the buttons: the trailer goes above them */
+@media (orientation: portrait) { .start { --tile: clamp(92px, 13.5vh, 150px); align-items: center; } .modes { width: min(900px, 100%); } #watch { align-self: auto; width: min(440px, 100%); min-height: 0; height: clamp(52px, 27vh - 88px, 184px); } }
+@media (max-height: 600px) { .load-status { gap: 4px; padding-block: 5px; } } /* off the captain's face */
 @media (max-width: 600px) and (orientation: portrait) { .modes { grid-template-columns: 1fr; } .modes b { font-size: clamp(26px, 8.4vw, 46px); } }
 @media (max-width: 760px), (orientation: portrait) { #flightPick .sp-panel { width: min(600px, 100%); margin-inline: auto; justify-content: flex-end; } .cards button { font-size: 14px; } }
 @media (max-width: 760px), (max-height: 480px) and (orientation: landscape) { .sky { position: absolute; inset: var(--pad) var(--pad) auto; } } /* on a phone the weather and the hour sit up in the sky, so the panel leaves more of the view */
 @media (max-width: 600px) { #fpBy { display: none; } .sky label { gap: 6px; padding: 4px 4px 4px 8px; font-size: 16px; } .sky select { padding: 4px 0 4px 4px; } }
 @media (max-width: 360px) { #flightPick .sp-jobs b { font-size: 18px; } }
 @media (max-width: 760px) and (max-height: 600px) and (orientation: portrait) { #fpTitle { display: none; } .cards canvas { aspect-ratio: 8 / 5; } }
-@media (max-height: 480px) and (orientation: landscape) { .modes button { min-height: 68px; } .modes b { font-size: 28px; } .modes span { display: none; } #flightPick .sp-panel { width: min(520px, 62%); margin: 0; justify-content: safe center; } #fpTitle, #fpBy { display: none; } .cards button { gap: 4px; padding-bottom: 6px; } .cards canvas { aspect-ratio: 11 / 4; } .sky { inset: 10px 14px auto auto; width: 190px; grid-template-columns: 1fr; gap: 5px; } }
+@media (max-height: 480px) and (orientation: landscape) { .start { --tile: 68px; } .modes b { font-size: min(28px, 3.6vw); } .modes span { display: none; } #flightPick .sp-panel { width: min(520px, 62%); margin: 0; justify-content: safe center; } #fpTitle, #fpBy { display: none; } .cards button { gap: 4px; padding-bottom: 6px; } .cards canvas { aspect-ratio: 11 / 4; } .sky { inset: 10px 14px auto auto; width: 190px; grid-template-columns: 1fr; gap: 5px; } }
 @media (max-width: 760px) { .hours button { font-size: 14px !important; padding: 11px 9px !important; } #gauges { bottom: auto; top: calc(var(--pad) + 74px); left: var(--pad); transform: none; gap: 14px; } .thr { display: none; } #stamps { top: calc(var(--pad) + 52px); right: var(--pad); } #speech { max-width: 46vw; font-size: 16px; } #task { max-width: 62vw; } table { font-size: 15px; border-spacing: 8px 6px; } }
-@media (prefers-reduced-motion: reduce) { section, .load-status, #speech, #postcard, button, .modes button, #stick * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { section, .load-status, #speech, #postcard, button, .start button, #stick * { transition: none; } }
 
 /* Touch (src/touch.js): a stick for the left thumb, buttons for the right, and a display that makes room for both hands. */
 section:not(#loading), #touch { border: 0 solid transparent; border-width: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); } #pointer, #sPoint { position: fixed; } /* clear of notches and the home bar */
