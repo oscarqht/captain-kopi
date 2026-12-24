@@ -25,7 +25,8 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `Shift`, `Space` | run; jump, or handbrake in a car |
 | `E` | get in or out of a car, start a job |
 | `R` | recover if you or the car are stuck |
-| Drag, `C` | look around, camera distance |
+| Mouse | turn whoever is walking, and the view with them; look around from a car |
+| Drag, `C` | look around without turning, camera distance |
 | `Q`, `Esc` | horn, pause |
 
 ### Flight Mode
@@ -34,6 +35,7 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 |---|---|
 | `W` `S` / arrows | climb and dive (can be inverted in the pause menu) |
 | `A` `D` / arrows | bank and turn |
+| Mouse | point the plane where to go (the pause menu's inversion counts here too) |
 | `E` `Q` | more or less power |
 | `Shift`, `Space` | boost, barrel roll |
 | `C`, drag | change view, look around |
@@ -44,6 +46,12 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `M`, `H` | sound, hide the display |
 
 Gamepads are supported in flight. To land, ease off the power and settle onto open water.
+
+### Mouse
+
+The game takes the cursor when you start to play and gives it back when you pause; `Esc` does both. A ring marks where the plane is heading. Keys and mouse work together, and to drag is to move the mouse with a button held.
+
+Where the browser will not hand over the cursor, as in some embedded previews, it stays on screen. The plane then flies towards it, and level while it is in the middle. In the street the view turns as it moves, and goes on turning at the sides.
 
 ### Touch
 
@@ -72,7 +80,7 @@ traffic and port, `src/overlap.js` which building stands in front where the map 
 parked cars and cranes, `src/landmarks.js` the hand-built sights and captain's lines, `src/captain.js` the plush captain and the acting everyone shares,
 `src/characters.js` the pirate and the two young sailors, `src/crew.js` the choice of character and what each one says,
 `src/plane.js` the seaplane, `src/fleet.js` the choice of vehicles, how each one handles water and weather and how it poses for its picture on the flight page (the pictures are taken from the models while the game loads),
-`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/rounds.js` the lifebuoy route, `src/lights.js` city lights and smoke, `src/post.js`
+`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/rounds.js` the lifebuoy route, `src/lights.js` city lights and smoke, `src/post.js`
 clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightning, air temperature and the weather dial,
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.
