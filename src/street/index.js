@@ -25,7 +25,7 @@ const FLIGHT_NEAR = 0.6; // the camera's near plane outside Street Play
 const SIZE = 0.6, BODY = 0.42, SPAWN = [-468.5, -345.5, 1.9]; // metres per plush unit, a walker's elbow room, and where a stroll begins
 const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`, text = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 const SPOTS = [['The Fullerton Hotel', -590, -285, 62], ['Cavenagh Bridge', -672, -300, 45], ['The Waterboat House', -560, -385, 48], ['Clifford Pier', -555, -48, 48], ['Customs House', -562, 100, 50], ['Raffles Place', -835, -90, 90]];
-const HINTS = { foot: ['W A S D  walk\nShift  run\nSpace  jump\nDrag  look\nEsc  pause', 'Left thumb: walk, push further to run\nRight thumb: drag to look around'], car: ['W S  drive\nA D  steer\nSpace  handbrake\nR  recover\nEsc  pause', 'Left thumb: steer\nRight thumb: Gas and Brake'] }; // with keys, with thumbs
+const HINTS = { foot: ['W A S D  walk\nMouse  turn\nShift  run\nSpace  jump\nEsc  pause', 'Left thumb: walk, push further to run\nRight thumb: drag to look around'], car: ['W S  drive\nA D  steer\nMouse  look\nSpace  handbrake\nR  recover\nEsc  pause', 'Left thumb: steer\nRight thumb: Gas and Brake'] }; // with keys, with thumbs
 const LINES = {
   hello: ['Lovely evening for a walk.', 'Which way to the kopi?', 'Smell that? Sea, rain and toast.'], in: ['Seat belt. Mirrors. Kopi in the holder.', 'Mind the paint!', 'Keep left, keep calm.'], out: ['Legs. Forgot I had those.', 'Parked. Nobody look at the kerb.'],
   bump: ['Sorry! Sorry, ah!', 'That wall came out of nowhere.', 'It will buff out.'], hop: ['Sorry! Coming through!', 'Wah, good reflexes!'], back: ['There. Good as new.', 'Dusted off. Off we go.'], lost: ['Cold kopi. Nobody wants that.', 'Out of time! One more go?'],
@@ -80,9 +80,9 @@ export function createStreet({ renderer, assets, scene, env, camera, view, size,
 
   // ------------------------------------------------ state
   const gait = createGait(), missions = createMissions(store), keys = new Set(), eye = V3(), look = V3(), focus = V3(SPAWN[0], DECK, SPAWN[1]), dir = { x: 0, z: 0 };
-  const you = { x: SPAWN[0], z: SPAWN[1], y: DECK, yaw: SPAWN[2], vx: 0, vz: 0, vy: 0, aloft: false, speed: 0, car: null, turn: 0 };
+  const you = { x: SPAWN[0], z: SPAWN[1], y: DECK, yaw: SPAWN[2], vx: 0, vz: 0, vy: 0, aloft: false, speed: 0, car: null, turn: 0, pivot: 0 }; // pivot: how fast the feet go when turning on the spot
   const cam = { yaw: SPAWN[2], pitch: 0.10, dist: 4, rest: 9, far: 0, snap: true }; let who = people.find((p) => p.id === store.get('stroller', 'captain')) || people[0], doll = dolls[who.id];
-  let mode = 'off', paused = false, time = 0, talk = 0, act = 0, quiet = 0, stuck = 0, buried = 0, hint = 0, hinted = '', place = '', safe = [SPAWN[0], SPAWN[1]], after = 0, hudT = 0, tidy = 1, nudge = '', waterfront = true;
+  let mode = 'off', paused = false, time = 0, talk = 0, act = 0, quiet = 0, stuck = 0, buried = 0, hint = 0, hinted = '', place = '', safe = [SPAWN[0], SPAWN[1]], after = 0, hudT = 0, tidy = 1, nudge = '', waterfront = true, face = null; // face: which way the mouse has them stand, until they walk off
 
   const say = (line, mood = 'fly', loud = false) => { if (!loud && quiet > 0) return; $('sSpeech').textContent = line; $('sSpeech').classList.add('on'); talk = 1.8 + line.length * 0.05; quiet = 5; act = mood === 'fly' ? 0 : Math.min(talk, 2.2); doll.say(mood, time, act); audio.speak(line.split(' ').length, who.voice); };
   const wear = () => { group.add(doll.root); doll.root.visible = true; gait.take(doll); doll.root.scale.setScalar(SIZE); doll.say('fly', time, 0); if (you.car) sit(you.car); };
@@ -92,7 +92,7 @@ export function createStreet({ renderer, assets, scene, env, camera, view, size,
   // ------------------------------------------------ getting in, getting out, getting unstuck
   function sit(car) { const [x, y, z, big] = car.seat; if (!doll.tall) { doll.root.removeFromParent(); doll.root.scale.setScalar(1); doll.root.position.set(0, 0, 0); doll.root.rotation.set(0, 0, 0); doll.root.updateMatrixWorld(true); doll.tall = new THREE.Box3().setFromObject(doll.root.children[0]).max.y; } const s = Math.min(big, car.type === 'cabrio' ? 9 : (car.roof - 0.09 - y) / (doll.tall - 0.62)); // hats stay under the roof
     car.body.add(doll.root); doll.root.position.set(x, y - 0.62 * s, z); doll.root.rotation.set(0, 0, 0); doll.root.scale.setScalar(s); doll.legs.visible = false; }
-  const enter = (car) => { you.car = car; you.vx = you.vz = you.vy = 0; you.aloft = false; sit(car); cam.rest = 9; stuck = 0; audio.door(); };
+  const enter = (car) => { you.car = car; you.vx = you.vz = you.vy = 0; you.aloft = false; face = null; sit(car); cam.rest = 9; stuck = 0; audio.door(); };
   const free = (x, z) => canWalk(x, z) && clearOf(x, z, BODY + 0.08) && !live.some((c) => Math.hypot(c.x - x, c.z - z) < 4 && c.spots().some(([a, b]) => Math.hypot(a - x, b - z) < 1.42));
   function exit(quietly) {
     const c = you.car; if (!c) return; const rx = -Math.cos(c.yaw), rz = Math.sin(c.yaw), fx = Math.sin(c.yaw), fz = Math.cos(c.yaw), tries = [[rx * 1.7, rz * 1.7], [-rx * 1.7, -rz * 1.7], [-fx * 3.2, -fz * 3.2], [fx * 3.2, fz * 3.2]].map(([x, z]) => ({ x: c.x + x, z: c.z + z })).find((p) => M.at(M.foot, p.x, p.z) > BODY + 0.1 && free(p.x, p.z));
@@ -105,7 +105,7 @@ export function createStreet({ renderer, assets, scene, env, camera, view, size,
 
   // ------------------------------------------------ starting, stopping, changing screens
   const show = (n) => { screen(n); $('street').setAttribute('aria-hidden', String(n !== 'street')); };
-  function stand(x, z, yaw) { if (you.car) exit(true); Object.assign(you, { x, z, y: M.height(x, z), yaw, vx: 0, vz: 0, vy: 0, aloft: false, speed: 0 }); safe = [x, z]; cam.yaw = yaw; cam.pitch = 0.10; cam.snap = true; cam.rest = 9; }
+  function stand(x, z, yaw) { if (you.car) exit(true); Object.assign(you, { x, z, y: M.height(x, z), yaw, vx: 0, vz: 0, vy: 0, aloft: false, speed: 0 }); face = null; safe = [x, z]; cam.yaw = yaw; cam.pitch = 0.10; cam.snap = true; cam.rest = 9; }
   /** The home screen's Street Mode button lands here: pick somebody, pick something to do. Nothing starts yet. */
   function open() { if (mode === 'off') { onEnter(); swap(true); group.visible = true; light.open(); whole = false; hourLit = env.time; } missions.stop(); if (you.car) exit(true); keys.clear(); mode = 'pick'; paused = false; act = 0; wear(); choose(who.id); $('sSpeech').classList.remove('on'); talk = 0; const b = missions.best; text($('spDelivery'), b.delivery ? `Best: ${fmt(b.delivery)} to spare` : 'No deliveries yet'); text($('spLap'), b.lap ? `Best lap ${fmt(b.lap)}` : 'No laps yet'); show('street-pick'); $('spFree').focus(); }
   function begin(kind) {
@@ -158,7 +158,7 @@ export function createStreet({ renderer, assets, scene, env, camera, view, size,
       for (const s of solids(you.x, you.z, BODY)) shove(s.x, s.z, s.r + BODY); for (const c of live) if (Math.hypot(c.x - you.x, c.z - you.z) < 4) for (const [x, z] of c.spots()) shove(x, z, 1.02 + BODY * 0.8);
     }
     const g = M.height(you.x, you.z); if (you.aloft) { you.vy -= 15.5 * dt; you.y += you.vy * dt; if (you.y <= g && you.vy < 0) { you.y = g; you.aloft = false; audio.step(1); } } else you.y += (g - you.y) * ease(20, dt);
-    you.speed = Math.hypot(you.vx, you.vz); if (l > 0.05) { const want = Math.atan2(mx, mz), d = turnTo(you.yaw, want); you.yaw += d * ease(11, dt); you.turn = clamp(-d, -1, 1); } else you.turn = 0;
+    you.speed = Math.hypot(you.vx, you.vz); if (l > 0.05) face = null; const want = l > 0.05 ? Math.atan2(mx, mz) : face, d = want === null ? 0 : turnTo(you.yaw, want); you.yaw += d * ease(11, dt); you.turn = clamp(-d, -1, 1); you.pivot = l > 0.05 ? 0 : Math.min(1.1, Math.abs(d) * 4);
   }
 
   // ------------------------------------------------ camera
@@ -166,9 +166,9 @@ export function createStreet({ renderer, assets, scene, env, camera, view, size,
   /** Whatever moves by itself near the camera, so the picture can follow it from frame to frame. */
   const movers = () => { const e = camera.position, l = live.map((c, i) => ({ id: `c${i}`, x: c.x, y: c.root.position.y, z: c.z, yaw: c.yaw, half: [1.05, 2.1, 2.55] })); if (!you.car) { const p = doll.root.position; l.push({ id: 'you', x: p.x, y: p.y, z: p.z, yaw: doll.root.rotation.y, half: [0.62, 1.7, 0.62] }); } crowd.folk.forEach((f, i) => { if (f.man.root.visible) l.push({ id: `f${i}`, x: f.x, y: f.man.root.position.y, z: f.z, yaw: f.yaw, half: [0.6, 1.5, 0.6] }); }); for (const o of l) o.far = Math.hypot(o.x - e.x, o.z - e.z); return l.filter((o) => o.far < 110).sort((a, b) => a.far - b.far); };
   function follow(dt) {
-    const car = you.car, L = input.look, tall = clamp(1 - camera.aspect, 0, 0.55); // tall: an upright phone sees little to either side, so stand back, open the lens and keep whoever it is near the middle
-    if (Math.abs(L.x) + Math.abs(L.y) > 1e-5) { cam.yaw += L.x; cam.pitch = clamp(cam.pitch + L.y * 0.8, -0.32, 1.1); L.x = L.y = 0; cam.rest = 0; } else if (!L.drag) cam.rest += dt;
-    const v = car ? car.speed : you.speed; if (cam.rest > (car ? 0.9 : 1.6) && Math.abs(v) > 0.6) { const back = car && v < -1.2, goal = car ? car.yaw + (back ? Math.PI : 0) : you.yaw, d = turnTo(cam.yaw, goal), rate = car ? 3.4 : 1.35 * Math.abs(Math.sin(d)) + 0.1; if (!(car && back)) cam.yaw += d * ease(rate, dt); cam.pitch += ((car ? 0.13 : 0.10) - cam.pitch) * ease(1.6, dt); }
+    const car = you.car, L = input.look, m = input.mouse.take(dt), tall = clamp(1 - camera.aspect, 0, 0.55); // tall: an upright phone sees little to either side, so stand back, open the lens and keep whoever it is near the middle
+    L.x -= m.x * 0.0025; L.y += m.y * 0.0025; if (Math.abs(L.x) + Math.abs(L.y) > 1e-5) { cam.yaw += L.x; cam.pitch = clamp(cam.pitch + L.y * 0.8, -0.32, 1.1); L.x = L.y = 0; cam.rest = 0; if (m.x && !car) face = cam.yaw; } else if (!L.drag) cam.rest += dt;
+    const v = car ? car.speed : you.speed; if (cam.rest > (car ? 0.9 : input.mouse.still < 5 ? 5 : 1.6) && Math.abs(v) > 0.6) { const back = car && v < -1.2, goal = car ? car.yaw + (back ? Math.PI : 0) : you.yaw, d = turnTo(cam.yaw, goal), rate = car ? 3.4 : 1.35 * Math.abs(Math.sin(d)) + 0.1; if (!(car && back)) cam.yaw += d * ease(rate, dt); cam.pitch += ((car ? 0.13 : 0.10) - cam.pitch) * ease(1.6, dt); }
     const f = V3(Math.sin(cam.yaw) * Math.cos(cam.pitch), -Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)), want = VIEWS[cam.far][car ? 1 : 0] * (1 + tall * 0.6) + (car ? clamp(Math.abs(v) - 8, 0, 20) * 0.09 : 0), tx = car ? car.x : you.x, tz = car ? car.z : you.z, ty = (car ? car.y + 1.25 : you.y + 1.42), side = car ? 0 : 0.42 * (1 - tall), sx = -Math.cos(cam.yaw) * side, sz = Math.sin(cam.yaw) * side;
     let room = want; for (let d = 0.4; d <= want; d += 0.3) { const x = tx + sx - f.x * d, y = ty - f.y * d, z = tz + sz - f.z * d; if (M.within(x, z) && M.at(M.bld, x, z) < 0.34 && y < M.at(M.roof, x, z) + 1) { room = Math.max(car ? 2.5 : 1.1, d - 0.35); break; } } cam.dist = cam.snap ? room : room < cam.dist ? lerp(cam.dist, room, ease(18, dt)) : lerp(cam.dist, room, ease(3.2, dt));
     doll.root.visible = !!car || cam.dist > 1.35; // backed against a wall, look past whoever is walking instead of into their fur
@@ -217,7 +217,7 @@ export function createStreet({ renderer, assets, scene, env, camera, view, size,
     else if (ev) { after = 1.9; if (ev === 'won') { audio.bell(); say(run.id === 'lap' ? 'Round the bay and home again!' : DELIVERY.stops[3].done, 'cheer', true); if (run.id === 'delivery') crowd.cheer(2); } else say(any(LINES.lost), 'hold', true); }
     if (after > 0 && (after -= dt) <= 0 && run) { const lap = run.id === 'lap', best = missions.best[run.id]; pause(true, run.state === 'won' ? { title: run.medal, text: lap ? `Lap time ${fmt(run.clock)}${run.record ? ', a new best' : best < run.clock ? `. Your best is ${fmt(best)}` : ''}.` : `All three delivered with ${fmt(run.left)} to spare${run.record ? ', a new best' : ''}.` } : { title: 'Out of time', text: lap ? `You reached ${run.step} of ${missions.total} checkpoints. Brake before the corners and keep left.` : `${Math.max(0, run.step - 1)} of 3 kopi delivered. A car makes the trip to Raffles Place much quicker.` }); }
 
-    act -= dt; doll.update(t, dt, { talking: talk > 0.6 }); const bob = gait.pose(doll, t, dt, { speed: you.speed, aloft: you.aloft, seated: !!car, steer: car?.steer || 0, turn: you.turn, acting: act > 0 && !car }); if (!car) { doll.root.position.set(you.x, you.y + bob, you.z); doll.root.rotation.set(0, you.yaw, 0); if (gait.step) audio.step(you.speed > 4 ? 0.9 : 0.5); }
+    act -= dt; doll.update(t, dt, { talking: talk > 0.6 }); const bob = gait.pose(doll, t, dt, { speed: Math.max(you.speed, you.pivot), aloft: you.aloft, seated: !!car, steer: car?.steer || 0, turn: you.turn, acting: act > 0 && !car }); if (!car) { doll.root.position.set(you.x, you.y + bob, you.z); doll.root.rotation.set(0, you.yaw, 0); if (gait.step) audio.step(you.speed > 4 ? 0.9 : 0.5); }
     audio.street(car ? { speed: you.speed, top: car.def.top, gas: Math.abs(up), slip: car.slip } : null); furWind.value = lerp(furWind.value, clamp(you.speed / (car ? 26 : 9), 0.12, 0.9), 0.08); focus.set(you.x, you.y, you.z); doll.root.updateWorldMatrix(true, false); SNOW.uSnowInv.value.copy(doll.root.matrixWorld).invert(); marks3(t); follow(dt); hud(dt); fx.update(dt, t, { eye: camera.position, camera, car, hand: !!down('Space'), threats: [{ x: you.x, z: you.z, r: car ? 7.5 : 3.4 }, ...traffic.list.map((c) => ({ x: c.x, z: c.z, r: 3.6 }))] });
   }
   /** Refresh what paint and glass reflect, a face at a time, whenever the surroundings have changed enough. */

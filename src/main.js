@@ -62,7 +62,7 @@ async function boot() {
 
   const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
   let seen = 0, pressed, clicked = -1e3; // when the screen now up was first drawn, when a finger or a mouse button last went down on it, and when that last did something
-  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); input.touch.letGo(); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
+  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
   // A tap meant for the last screen must not press what the new one puts under it: one made before the new screen was there to see, or the rest of a double tap.
   addEventListener('pointerdown', (e) => { pressed = e.timeStamp; }, true);
   addEventListener('click', (e) => { if (!e.detail) return; const at = pressed ?? e.timeStamp; if (seen >= clicked && at < Math.max(seen, clicked + 350)) { e.preventDefault(); e.stopPropagation(); } else clicked = at; }, true); // no detail: it came from a key
@@ -118,8 +118,8 @@ async function boot() {
   input.on('KeyC', nextCam); input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') setSmoke(!S.smoke); }); input.on('KeyM', () => setSound(audio.toggle())); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => { if (S.mode === 'play') pause(!S.paused); else if (S.mode === 'title' && S.choosing) home(); }); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
   const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n] || who.clear, n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
   input.on('KeyG', nextSky); input.on('KeyR', () => { if (playing()) nextSky(); });
-  input.on('KeyB', () => { if (playing()) { fly.rescue(); snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
-  addEventListener('visibilitychange', () => document.hidden && playing() && pause(true));
+  input.on('KeyB', () => { if (playing()) { fly.rescue(); input.aim.on = false; snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
+  addEventListener('visibilitychange', () => document.hidden && playing() && pause(true)); input.mouse.lost = () => (S.mode === 'street' ? street : { pause }).pause(true); // the browser keeps Esc to itself while the cursor is put away
 
   // ---------------------------------------------------------------- minimap
   const map = $('map').getContext('2d'), chart = document.createElement('canvas'); chart.width = 1024; chart.height = 768;
@@ -132,7 +132,7 @@ async function boot() {
   };
 
   // ---------------------------------------------------------------- cameras
-  const camPos = V(0, 0, 0), camTo = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0), q = new THREE.Quaternion(); let snap = true, camRoll = 0, shake = 0;
+  const camPos = V(0, 0, 0), camTo = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0), q = new THREE.Quaternion(); let snap = true, camRoll = 0, shake = 0; const lean = { x: 0, y: 0 }; // lean: how far the view turns ahead of the plane, towards where the mouse points it
   let aside = 0, middle = 0; // aside: how far the view has slid from the home screen's to the flight page's, 0..1. middle: what it is centred on there, see FLEET
   /** What the flight page's panel leaves free, in pixels: the space beside it, or above it on anything upright. */
   const clearing = () => {
@@ -158,7 +158,8 @@ async function boot() {
       }
       camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(camTo); camera.fov = lerp(narrow ? 62 : 47, 47, aside); return;
     }
-    const L = input.look, sp = fly.speed, chase = S.cam === 0, tall = clamp(1 - camera.aspect, 0, 0.55); let fov = 56; // tall: an upright phone sees little to either side, so stand back and open the lens
+    const { look, aim } = input, lag = snap ? 1 : 1 - Math.exp(-dt * 9); lean.x = lerp(lean.x, aim.on ? (aim.yaw - fly.heading) / 2 : 0, lag); lean.y = lerp(lean.y, aim.on ? (aim.pitch - fly.pitch) / 2 : 0, lag);
+    const L = S.cam % 3 ? look : { x: look.x - lean.x, y: look.y - lean.y }, sp = fly.speed, chase = S.cam === 0, tall = clamp(1 - camera.aspect, 0, 0.55); let fov = 56; // tall: an upright phone sees little to either side, so stand back and open the lens
     if (chase) {
       yawPitch.set(clamp(fly.pitch * 0.55, -0.5, 0.5) - L.y, -fly.heading + L.x, 0); q.setFromEuler(yawPitch);
       // Above the towers, open up the view of the island; keep the tour and low passes tight.
@@ -190,9 +191,11 @@ async function boot() {
   const adapt = (dt) => { if (fixed || document.hidden) return; acc += dt; frames++; if (acc < 1.6) return; const ms = (acc / frames) * 1000; acc = frames = 0; if (S.mode === 'street') { adaptStreet(ms); return; } if (ms > 23 && scale > 0.62) { scale = Math.max(0.6, scale * (ms > 34 ? 0.76 : 0.88)); hold = 14; resize(); } else if (ms < 13.5 && scale < Math.min(cap, 1.5) && --hold < 0) { scale = Math.min(cap, 1.5, scale * 1.1); hold = 6; resize(); } };
 
   // ---------------------------------------------------------------- HUD
-  const pointer = $('pointer'), sp = V(0, 0, 0), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']; let hudT = 0;
+  const pointer = $('pointer'), sight = $('aim'), sp = V(0, 0, 0), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']; let hudT = 0;
   const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   function hud(dt) {
+    { const { aim, mouse } = input; let on = aim.on && !S.paused && S.cam % 3 === 0 && (mouse.still < 2.5 || Math.hypot(aim.yaw - fly.heading, aim.pitch - fly.pitch) > 0.06); // gone once the plane has come round
+      if (on) { sp.set(Math.sin(aim.yaw) * Math.cos(aim.pitch), Math.sin(aim.pitch), -Math.cos(aim.yaw) * Math.cos(aim.pitch)); on = sp.dot(camera.getWorldDirection(b)) > 0.1; sp.multiplyScalar(900).add(fly.pos).project(camera); sight.style.transform = `translate(${((clamp(sp.x, -0.94, 0.94) * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((0.5 - clamp(sp.y, -0.9, 0.9) * 0.5) * innerHeight).toFixed(1)}px)`; } sight.classList.toggle('on', on); }
     if (S.kind === 'tour' && !S.done && S.mode === 'play') {
       const g = ROUTE[S.gate] || FINISH; sp.set(g[0], g[1], g[2]); const dist = sp.distanceTo(fly.pos); sp.project(camera); const behind = sp.z < 0 ? false : a.set(g[0], g[1], g[2]).sub(camera.position).dot(camera.getWorldDirection(b)) < 0; let x = sp.x, y = sp.y; if (a.set(g[0], g[1], g[2]).sub(camera.position).dot(camera.getWorldDirection(b)) < 0) { x = -x; y = -y; const m = Math.max(Math.abs(x), Math.abs(y), 0.01); x /= m; y /= m; }
       const off = Math.max(Math.abs(x) / 0.86, Math.abs(y) / 0.72) > 1 || behind; pointer.style.display = 'block'; const m = off ? Math.max(Math.abs(x) / 0.86, Math.abs(y) / 0.72) : 1, X = (x / m * 0.5 + 0.5) * innerWidth, Y = (-y / m * 0.5 + 0.5) * innerHeight - (off ? 0 : 58); pointer.style.transform = `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`; pointer.firstElementChild.style.transform = `rotate(${off ? Math.atan2(x, y) : Math.PI}rad)`; if (hudT <= 0) setText(pointer.lastElementChild, dist > 950 ? `${(dist / 1000).toFixed(1)} km` : `${Math.round(dist / 10) * 10} m`);
@@ -208,12 +211,12 @@ async function boot() {
   // ---------------------------------------------------------------- simulation
   const card = $('postcard'); let cardT = 0, lastBump = -9;
   function simulate(dt) {
-    const inp = S.auto ? S.auto(fly) : input.read(dt);
+    const inp = S.auto ? S.auto(fly) : input.read(dt, fly);
     if (S.mode === 'title') { fly.pos.y = fly.rig.float + Math.sin(S.time * 1.1) * 0.07; fly.pitch = Math.sin(S.time * 0.9) * 0.012; fly.bank = Math.sin(S.time * 0.75) * 0.018; fly.apply(); return; }
-    const away = Math.hypot(fly.pos.x + 400, fly.pos.z) - 9000; if (away > 0) { const home = Math.atan2(-400 - fly.pos.x, fly.pos.z), d = Math.atan2(Math.sin(home - fly.heading), Math.cos(home - fly.heading)); if (Math.abs(d) > 0.35) inp.x = lerp(inp.x, Math.sign(d), clamp(away / 700, 0, 1)); if (S.time - S.warned > 22) { S.warned = S.time; say('Too far, too far! My kopi is back that way.', 'hold'); } }
+    const away = Math.hypot(fly.pos.x + 400, fly.pos.z) - 9000; if (away > 0) { const home = Math.atan2(-400 - fly.pos.x, fly.pos.z), d = Math.atan2(Math.sin(home - fly.heading), Math.cos(home - fly.heading)); if (Math.abs(d) > 0.35) { const k = clamp(away / 700, 0, 1); inp.x = lerp(inp.x, Math.sign(d), k); input.aim.yaw = lerp(input.aim.yaw, fly.ahead(), k); } if (S.time - S.warned > 22) { S.warned = S.time; say('Too far, too far! My kopi is back that way.', 'hold'); } }
     if (weather.state.storm > 0 && !fly.water) { const k = weather.state.storm, t = S.time; inp.x += k * (0.10 * Math.sin(t * 1.7) + 0.09 * Math.sin(t * 4.3 + 1)); inp.y += k * (0.07 * Math.sin(t * 2.3 + 2) + 0.07 * Math.sin(t * 5.1)); shake = Math.max(shake, k * 0.07); } // squalls buffet the plane
     const ev = fly.step(dt, inp);
-    if (ev === 'crash') { fx.puff(fly.pos); audio.puff(); shake = 1.6; fly.rescue(); snap = true; post.uniforms.uFlash.value = 0.9; say(any(['Soft landing! Mostly because I am soft.', 'That building came out of nowhere. In 1972.', 'Good thing I\'m full of stuffing.']), 'hold'); }
+    if (ev === 'crash') { fx.puff(fly.pos); audio.puff(); shake = 1.6; fly.rescue(); input.aim.on = false; snap = true; post.uniforms.uFlash.value = 0.9; say(any(['Soft landing! Mostly because I am soft.', 'That building came out of nowhere. In 1972.', 'Good thing I\'m full of stuffing.']), 'hold'); }
     else if (ev === 'touchdown' || ev === 'splash') { fx.splash(fly.pos, ev === 'splash' ? 60 : 34); audio.puff(ev === 'splash' ? 0.4 : 0.2); shake = 0.35; const inBay = fly.pos.x > -470 && fly.pos.x < -20 && fly.pos.z > -460 && fly.pos.z < 330; if (S.kind === 'tour' && S.gate >= ROUTE.length && !S.done) { if (inBay) finish(); else say('Lovely, but wrong puddle. Marina Bay, please.', 'fly'); } else say(any(fleet.def.land), 'cheer'); }
     else if (ev === 'takeoff') say(any(['Up she goes!', 'Goodbye, puddle!']), 'cheer', 2);
     else if ((ev === 'bump' || ev === 'skip' || ev === 'hop') && S.time - lastBump > 5) { lastBump = S.time; shake = 0.7; say(any(fleet.def.bump), 'hold'); }
