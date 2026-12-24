@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
-  <title>Alpha Flight</title>
+  <title>GTA Singapore</title>
   <meta name="description" content="Walk, drive and fly around Singapore's Marina Bay with a plush sailor and friends." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='%23d8322c' stroke-width='8'/%3E%3Ccircle cx='16' cy='16' r='12' fill='none' stroke='white' stroke-width='8' stroke-dasharray='9.4'/%3E%3C/svg%3E" />
   <meta name="theme-color" content="#0b57c9" />
@@ -16,37 +16,34 @@
       <source media="(orientation: portrait)" srcset="/src/data/loading-home-portrait.webp" />
       <img src="/src/data/loading-home.webp" alt="" fetchpriority="high" />
     </picture>
+  </section>
+
+  <section id="title">
+    <h1><span>GTA</span> <span>Singapore</span></h1>
     <div class="load-status" role="status">
       <p id="loadText">Unrolling the charts</p>
       <div class="bar" aria-hidden="true"><i id="loadBar"></i></div>
     </div>
-  </section>
-
-  <section id="title">
-    <h1><span>Alpha</span> <span>Flight</span></h1>
-    <p class="lede">Singapore by <span id="by">seaplane</span>, with <span id="with">a very old, very soft sailor</span>.</p>
-    <div class="home-controls">
-      <div class="home-modes">
-        <div class="street-first">
-          <button id="goStreet" class="primary">Street Play</button>
-          <p>Walk, drive and run kopi around the Merlion, Marina Bay and Raffles Place.</p>
-          <p class="touch-note">Street Play needs a keyboard for now. Both flights work with touch.</p>
-        </div>
-        <h2>Or take to the air</h2>
-        <div class="actions">
-          <button id="goTour">Fly the rounds</button>
-          <button id="goFree">Free flight</button>
-        </div>
-        <p class="best" id="best"></p>
-      </div>
-      <div class="pick">
-        <label for="crew">Pilot</label><select id="crew"></select>
-        <label for="rides">Plane</label><select id="rides"></select>
-        <label for="skies">Weather</label><select id="skies"></select>
-        <label for="hours">Time of day</label><select id="hours"></select>
-      </div>
+    <div class="modes" inert>
+      <button id="goFlight"><b>Flight Mode</b><span>See the whole island by seaplane, flying car, magic carpet or banana.</span></button>
+      <button id="goStreet"><b>Street Mode</b><span>Walk and drive around the Merlion, Marina Bay and Raffles Place.</span></button>
     </div>
     <p class="credit"><a href="showroom.html">Character showroom</a> <span>Map © OpenStreetMap contributors</span></p>
+  </section>
+
+  <section id="flightPick" aria-labelledby="fpTitle">
+    <div class="sp-panel">
+      <h2 id="fpTitle">Flight Mode</h2>
+      <div id="crew" class="cards" role="group" aria-label="Who is flying"></div>
+      <div id="rides" class="cards" role="group" aria-label="What to fly"></div>
+      <p id="fpBy" aria-live="polite">Singapore by <span id="by">seaplane</span>, with <span id="with">a very old, very soft sailor</span>.</p>
+      <div class="sky"><label>Weather <select data-set="sky"></select></label><label>Time <select data-set="hour"></select></label></div>
+      <div class="sp-jobs">
+        <button id="goFree" class="primary"><b>Free flight</b><span>Go anywhere</span><small id="fpFree"></small></button>
+        <button id="goTour"><b>Fly the rounds</b><span>Lifebuoy route</span><small id="fpTour"></small></button>
+      </div>
+      <button id="fpBack" class="quiet">Back to the home screen</button>
+    </div>
   </section>
 
   <section id="hud" aria-hidden="true">
@@ -64,17 +61,31 @@
     <canvas id="map" width="360" height="360" aria-label="Map"></canvas>
     <p id="stamps"></p>
     <div id="postcard"><small>Postcard</small><b></b></div>
-    <button id="menuBtn" aria-label="Pause">II</button>
+    <button id="menuBtn" data-key="Escape" aria-label="Pause">II</button>
   </section>
 
-  <div id="touch" aria-hidden="true"><div id="stick"><i></i></div><button id="tUp">Power +</button><button id="tDown">Power −</button><button id="tCam">View</button></div>
+  <div id="touch" aria-hidden="true">
+    <div id="stick"><div><i></i></div></div>
+    <button id="tView" data-key="KeyC">View</button>
+    <div class="pad fly"><button data-key="KeyE">Power +</button><button data-key="Space">Roll</button><button data-key="KeyQ">Power −</button><button data-key="ShiftLeft" class="big">Boost</button></div>
+    <div class="pad foot"><button data-key="Space" class="big">Jump</button></div>
+    <div class="pad car"><button data-key="Space">Drift</button><button data-key="KeyQ">Horn</button><button data-key="KeyS">Brake</button><button data-key="KeyW" class="big">Gas</button></div>
+  </div>
 
   <section id="pause" role="dialog" aria-modal="true" aria-labelledby="pauseTitle">
     <h2 id="pauseTitle">Paused</h2>
     <div id="result" hidden></div>
-    <div class="actions"><button id="resume" class="primary">Keep flying</button><button id="restart">Start again</button><button id="quit">Back to the bay</button></div>
+    <div class="actions"><button id="resume" class="primary">Keep flying</button><button id="restart">Start again</button></div>
+    <div class="actions minor"><button id="change">Change character or plane</button><button id="quit">Home screen</button></div>
     <div class="hours" role="group" aria-label="Weather" id="skies2"></div>
-    <table>
+    <div class="actions minor by-thumb"><button id="lift">Back in the air</button><button data-tap="KeyT"></button><button data-tap="KeyF"></button><button data-tap="KeyM"></button></div>
+    <table class="by-thumb">
+      <tr><th>Stick</th><td>Climb, dive, bank and turn</td></tr>
+      <tr><th>Drag the view</th><td>Look around</td></tr>
+      <tr><th>Power + −</th><td>Hold for more or less power</td></tr>
+      <tr><th>Boost, Roll</th><td>Hold for speed, tap for a barrel roll</td></tr>
+    </table>
+    <table class="by-key">
       <tr><th><kbd>W</kbd> <kbd>S</kbd></th><td>Climb and dive</td><th><kbd>A</kbd> <kbd>D</kbd></th><td>Bank and turn</td></tr>
       <tr><th><kbd>E</kbd> <kbd>Q</kbd></th><td>More or less power</td><th><kbd>Shift</kbd></th><td>Boost</td></tr>
       <tr><th><kbd>Space</kbd></th><td>Barrel roll</td><th>Drag</th><td>Look around</td></tr>
@@ -82,15 +93,16 @@
       <tr><th><kbd>F</kbd></th><td>Smoke trail</td><th><kbd>R</kbd> <kbd>G</kbd></th><td>Cycle weather</td></tr>
       <tr><th><kbd>B</kbd></th><td>Back in the air</td><th><kbd>M</kbd> <kbd>H</kbd></th><td>Sound, hide display</td></tr>
     </table>
-    <label><input type="checkbox" id="invert" /> Pull back to climb (S climbs, W dives)</label>
+    <label><input type="checkbox" id="invert" /> <span>Pull back to climb <span class="by-key">(S climbs, W dives)</span></span></label>
     <p class="credits">Map data © OpenStreetMap contributors (ODbL). Sentinel-2 cloudless 2016 by EOX, contains modified Copernicus Sentinel data (CC BY 4.0).</p>
   </section>
 
   <section id="streetPick" aria-labelledby="spTitle">
     <div class="sp-panel">
-      <h2 id="spTitle">Street Play</h2>
+      <h2 id="spTitle">Street Mode</h2>
       <div id="spWho" role="group" aria-label="Who is walking"></div>
       <p id="spBy" aria-live="polite"></p>
+      <div class="sky"><label>Weather <select data-set="sky"></select></label><label>Time <select data-set="hour"></select></label></div>
       <button id="spFree" class="primary">Explore freely</button>
       <div class="sp-jobs">
         <button id="spGoDelivery"><b>Kopi Run</b><span>Timed delivery</span><small id="spDelivery"></small></button>
@@ -105,11 +117,11 @@
     <p id="sClock" role="timer" hidden></p>
     <div id="sPoint"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 4 34 32 20 25 6 32Z" /></svg><span></span></div>
     <p id="sSpeech"></p>
-    <p id="sPrompt"><kbd>E</kbd><span></span></p>
+    <button id="sPrompt" data-key="KeyE" tabindex="-1"><kbd>E</kbd><span></span></button>
     <p id="sSpeed" hidden><b>0</b> km/h</p>
     <p id="sKeys"></p>
     <div id="sWhere"><canvas id="sMap" width="560" height="344" aria-label="Street map"></canvas><p id="sPlace"></p></div>
-    <button id="sMenu" aria-label="Pause">II</button>
+    <button id="sMenu" data-key="Escape" aria-label="Pause">II</button>
   </section>
 
   <section id="streetPause" role="dialog" aria-modal="true" aria-labelledby="stTitle">
@@ -117,7 +129,15 @@
     <p id="stResult" hidden></p>
     <div class="actions"><button id="stRetry" hidden>Try again</button><button id="stResume" class="primary">Keep exploring</button><button id="stDrop" hidden>Drop the job</button><button id="stDelivery">Start the Kopi Run</button><button id="stLap">Start the Bay Lap</button></div>
     <div class="actions minor"><button id="stWho">Change character</button><button id="stHome">Home screen</button></div>
-    <table>
+    <div class="actions minor by-thumb"><button id="stFree">Back to the street</button><button data-tap="KeyT"></button><button data-tap="KeyG"></button><button data-tap="KeyM"></button></div>
+    <table class="by-thumb">
+      <tr><th>Stick</th><td>Walk; push further to run. Steers a car</td></tr>
+      <tr><th>Drag the view</th><td>Look around</td></tr>
+      <tr><th>Gas, Brake</th><td>Drive; hold Brake to reverse</td></tr>
+      <tr><th>Drift</th><td>Handbrake, for tight corners</td></tr>
+      <tr><th>One thumb</th><td>Push the stick up to drive, down to brake</td></tr>
+    </table>
+    <table class="by-key">
       <tr><th><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></th><td>Walk, or drive and steer</td><th><kbd>E</kbd></th><td>Get in, get out, start a job</td></tr>
       <tr><th><kbd>Shift</kbd></th><td>Run</td><th><kbd>Space</kbd></th><td>Jump, or handbrake</td></tr>
       <tr><th>Drag</th><td>Look around</td><th><kbd>C</kbd></th><td>Camera distance</td></tr>

@@ -45,12 +45,16 @@ export function createCinema({ renderer, mk, pass, HF, V, RAY, main, full, cloud
       // the frame just drawn is often smaller than the picture. Take its sample nearest this pixel, and trust it more the nearer it fell; sixteen different nudges fill in the rest
       vec2 g=vUv/uPi-uJ, i0=floor(g)+.5, o0=(g-i0)*uUp, u=vUv, u0=vUv; float fit=1.; if(uUp>1.02){ u=g*uPi; u0=i0*uPi; fit=exp(-dot(o0,o0)*2.2)*(1.+1.6*(uUp-1.)); }
       vec2 at=u; float d=texture2D(tDepth,u).r; for(int i=0;i<4;i++){ vec2 q=u+(vec2(i&1,i>>1)*2.-1.)*uPi; float e=texture2D(tDepth,q).r; if(NEARER(e,d)){ d=e; at=q; } } // an edge moves with whatever is in front
-      float away=min(rayLen(at,d),20000.); vec3 w=uEye+rayDir(at)*away, p=w;
-      if(away<116.) for(int i=0;i<${MOVERS};i++){ if(i>=uN) break; vec3 r=w-uAt[i].xyz; vec4 k=uTurn[i]; vec3 l=vec3(r.x*k.x-r.z*k.y,r.y,r.x*k.y+r.z*k.x); if(abs(l.x)<uBig[i].x&&abs(l.z)<uBig[i].z&&l.y>.03&&l.y<uBig[i].y){ p=uWas[i].xyz+vec3(l.x*k.z+l.z*k.w,l.y,l.z*k.z-l.x*k.w); break; } }
+      float away=min(rayLen(at,d),20000.), own=0., age=0.; vec3 w=uEye+rayDir(at)*away, p=w;
+      if(away<116.) for(int i=0;i<${MOVERS};i++){ if(i>=uN) break; vec3 r=w-uAt[i].xyz; vec4 k=uTurn[i]; vec3 l=vec3(r.x*k.x-r.z*k.y,r.y,r.x*k.y+r.z*k.x); if(abs(l.x)<uBig[i].x&&abs(l.z)<uBig[i].z&&l.y>.03&&l.y<uBig[i].y){ p=uWas[i].xyz+vec3(l.x*k.z+l.z*k.w,l.y,l.z*k.z-l.x*k.w); own=1.; break; } }
       vec4 a=uVP*vec4(w,1.), b=uVPWas*vec4(p,1.); vec2 v=(a.xy/a.w-b.xy/b.w)*.5, h=vUv-v; vec3 c=now(u0), m=c, s=c*c;
       for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++) if(x!=0||y!=0){ vec3 q=now(u0+vec2(x,y)*uPi); m+=q; s+=q*q; } m/=9.; s=sqrt(max(s/9.-m*m,0.));
-      float k=uKeep; if(b.w<=0.||any(greaterThan(abs(h-.5),vec2(.5)))) k=0.; if(k>0.){ vec3 o=toY(squash(before(h))), e=o-m, q=abs(e)/(s*1.25+.0015); float far=max(q.x,max(q.y,q.z)); if(far>1.) o=m+e/far; float px=length(v/uPx); k*=mix(1.,.94,clamp(px*.25,0.,1.)); c=mix(c,o,1.-(1.-k)*fit); } else if(uUp>1.02) c=now(u);
-      gl_FragColor=vec4(open(max(toC(c),0.)),1.); }`.replace('NEARER(e,d)', renderer.capabilities.reversedDepthBuffer ? 'e>d' : 'e<d'), T);
+      // age, kept in alpha: for how many frames the same thing has stood still here. After a moment each new frame only adds itself to a longer and longer average, or window frames thinner than a pixel flicker as the nudges hit and miss them
+      float k=uKeep; if(b.w<=0.||any(greaterThan(abs(h-.5),vec2(.5)))) k=0.;
+      if(k>0.){ float px=length(v/uPx); if(own<.5) age=textureLod(tWas,h,0.).a*(1.-smoothstep(.02,.25,px)); float gate=mix(1.25,2.5,clamp((age-24.)/16.,0.,1.));
+        vec3 o=toY(squash(before(h))), e=o-m, q=abs(e)/(s+.0012); float far=max(q.x,max(q.y,q.z)); if(far>gate) o=m+e*gate/far; age*=1.-smoothstep(4.,8.,far); // too far off to be the nudge: something changed, so start over
+        k=1.-1./(1./(1.-k*mix(1.,.94,clamp(px*.25,0.,1.)))+max(age-24.,0.)); c=mix(c,o,1.-(1.-k)*fit); } else if(uUp>1.02) c=now(u);
+      gl_FragColor=vec4(open(max(toC(c),0.)),min(age+1.,64.)); }`.replace('NEARER(e,d)', renderer.capabilities.reversedDepthBuffer ? 'e>d' : 'e<d'), T);
   // ------------------------------------------------ focus
   // For the portrait on the character screen: whatever lies behind whoever is standing there softens, though at night only just: the skyline is half the picture then.
   const melted = new THREE.WebGLRenderTarget(4, 4, HF), D = { ...V, tA: { value: null }, uPx: T.uPx, uFocus: { value: 4 }, uWide: { value: 12 } }, focusMat = mk(RAY + /* glsl */`uniform sampler2D tA; uniform vec2 uPx; uniform float uFocus,uWide;
@@ -92,7 +96,7 @@ export function createCinema({ renderer, mk, pass, HF, V, RAY, main, full, cloud
     /** Clouds and air, before the scene is put together. */
     before(sun, preset) { if (hour !== preset) { hour = preset; passes = strip = 0; paintSky(STRIPS); } else paintSky(1); airU.uMist.value = (preset.mist ?? 0.0014) * (1 + U.uOver.value); airU.tSunMap.value = sun.shadow.map.depthTexture; airU.uSunM.value.copy(sun.shadow._matrices[2]); airU.uSunE.value.copy(sun.color).multiplyScalar(sun.intensity); pass(airMat, air); },
     /** Blend the finished frame with its past. Returns the target that holds the result. */
-    settle(still) { T.tCur.value = full.texture; T.tWas.value = shots[on].texture; T.uKeep.value = cut ? 0 : still ? 0.95 : 0.91; pass(settleMat, shots[1 - on]); on = 1 - on; cut = false; frame++; return shots[on]; },
+    settle() { T.tCur.value = full.texture; T.tWas.value = shots[on].texture; T.uKeep.value = cut ? 0 : 0.91; pass(settleMat, shots[1 - on]); on = 1 - on; cut = false; frame++; return shots[on]; },
     /** Bright sun or lamps glow, everything else stays put. look: { meter, gain, colour, contrast, sharp, cool, warm, lift, glare }. */
     finish(look) { G.tEye.value = F.tEye.value; G.uLook.value.set(look.gain ?? 1, look.colour ?? 1, look.contrast ?? 0.2, look.sharp ?? 0.6); G.uCool.value.set(...(look.cool || [1, 1, 1])); G.uWarm.value.set(...(look.warm || [1, 1, 1])); G.uLift.value = look.lift ?? 0.3; G.uGlare.value = look.glare ?? 0.055; G.uMeter.value = look.meter ?? 0.16; pass(printMat, null); },
     /** The picture with everything but the given distance, in metres, out of focus. */

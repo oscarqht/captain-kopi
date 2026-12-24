@@ -55,7 +55,7 @@ export function createPlaces(M, plots, treeSpots, assets, bays = []) {
     for (const w of walls(ringPts)) {
       wallBox('clad', STONE, w, 0, top / 2, -0.35, w.l, top, 0.7); if (w.l < 2.4) continue;
       for (let i = 0; i < 6; i++) wallBox('conc', '#c9c1ae', w, 0, 0.85 + i * 1.08, 0.06, w.l + 0.1, 0.96, 0.18);
-      for (let s = -w.l / 2 + 0.3; s < w.l / 2; s += 0.62) { beams.box('stone', '#d8d0bd', w.x + w.ux * s + w.nx * 1.30, 22.42, w.z + w.uz * s + w.nz * 1.30, 0.32, 0.34, 0.46, w.ux, w.uz); beams.box('stone', '#d8d0bd', w.x + w.ux * s + w.nx * 0.74, 6.92, w.z + w.uz * s + w.nz * 0.74, 0.28, 0.24, 0.30, w.ux, w.uz); } // dentils under both cornices
+      for (let s = -w.l / 2 + 0.3; s < w.l / 2; s += 0.62) { beams.box('stone', '#d8d0bd', w.x + w.ux * s + w.nx * 1.30, 22.40, w.z + w.uz * s + w.nz * 1.30, 0.32, 0.34, 0.46, w.ux, w.uz); beams.box('stone', '#d8d0bd', w.x + w.ux * s + w.nx * 0.74, 6.92, w.z + w.uz * s + w.nz * 0.74, 0.28, 0.24, 0.30, w.ux, w.uz); } // dentils under both cornices
       for (let s = -w.l / 2 + 0.2, i = 0; s < w.l / 2; s += 0.34, i++) beams.box('stone', PALE, w.x + w.ux * s + w.nx * 0.62, i % 8 ? 31.20 : 31.28, w.z + w.uz * s + w.nz * 0.62, i % 8 ? 0.15 : 0.5, i % 8 ? 0.86 : 1.06, i % 8 ? 0.15 : 0.5, w.ux, w.uz); beams.box('stone', PALE, w.x + w.nx * 0.62, 31.74, w.z + w.nz * 0.62, w.l + 1.0, 0.18, 0.46, w.ux, w.uz); // a balustrade along the roof
       wallBox('stone', PALE, w, 0, 7.3, 0.35, w.l + 1.2, 0.6, 1.1); wallBox('stone', PALE, w, 0, 23.0, 0.65, w.l + 1.6, 1.5, 1.6); wallBox('stone', '#e5dfcf', w, 0, 24.0, 0.95, w.l + 2.2, 0.4, 2.2); wallBox('stone', PALE, w, 0, 30.4, 0.45, w.l + 1.2, 0.7, 1.2);
       const n = Math.max(1, Math.round(w.l / 4.8)), bw = w.l / n, grand = w.l > 14;

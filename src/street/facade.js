@@ -111,9 +111,11 @@ export function raiseTowers({ plots, group, mats, B, beams, signs, rnd, relief }
   const covered = (p, x, z) => { let top = 0; for (const q of plots) { if (q === p || q.h <= top || x < q.box.a || x > q.box.b || z < q.box.c || z > q.box.d || q.mh > 3 && q.mh > p.mh + 1) continue; if (inside(q.pts, x, z)) top = q.h; } return top; };
   let quads = 0;
   for (const p of plots) {
-    const s0 = STYLES[p.style], W = walls(p.pts), roof = p.h; hue.set(p.tone); const area = W.reduce((s, w) => s + (w.a[0] * w.b[1] - w.b[0] * w.a[1]), 0) / 2, tall = p.h - (p.mh > 3 ? p.mh : 0);
+    if (p.inner) continue; // another building swallows it, see overlap.js
+    const pts = p.lift ? outset(p.pts, p.lift) : p.pts, lid = outset(pts, -0.01); // lid: floors and roofs stop just short of the walls, or their edges flicker through them
+    const s0 = STYLES[p.style], W = walls(pts), roof = p.h + p.lift; hue.set(p.tone); const area = W.reduce((s, w) => s + (w.a[0] * w.b[1] - w.b[0] * w.a[1]), 0) / 2, tall = p.h - (p.mh > 3 ? p.mh : 0);
     W.forEach((w, i) => {
-      if (w.l < 0.5) return; const front = p.fronts?.find((q) => q.i === i), hid = Math.min(...[0.2, 0.5, 0.8].map((t) => covered(p, w.a[0] + (w.b[0] - w.a[0]) * t + w.nx * 0.4, w.a[1] + (w.b[1] - w.a[1]) * t + w.nz * 0.4))), y0 = Math.max(p.mh > 3 ? p.mh : -0.6, front ? front.y : -1, hid ? hid - 0.05 : -1); if (y0 > roof - 0.8) return;
+      if (w.l < 0.5 || p.hid?.has(i)) return; const front = p.fronts?.find((q) => q.i === i), hid = Math.min(...[0.2, 0.5, 0.8].map((t) => covered(p, w.a[0] + (w.b[0] - w.a[0]) * t + w.nx * 0.4, w.a[1] + (w.b[1] - w.a[1]) * t + w.nz * 0.4))), y0 = Math.max(p.mh > 3 ? p.mh : -0.6, front ? front.y : -1, hid ? hid - 0.05 : -1); if (y0 > roof - 0.8) return;
       const solid = w.l < 1.9 || p.style === 'blank', s = solid ? STYLES.blank : s0, n = Math.max(1, Math.round(w.l / s.bay)), nf = Math.max(1, Math.round((roof - y0) / s.floor)), bw = w.l / n, fh = (roof - y0) / nf, k = P.length / 3, st = id(solid ? 'blank' : p.style); quads++;
       for (const [q, y, u, v] of [[w.a, y0, 0, 0], [w.b, y0, n, 0], [w.b, roof, n, nf], [w.a, roof, 0, nf]]) { P.push(q[0], y, q[1]); N.push(w.nx, 0, w.nz); Cb.push(u, v, bw, fh); F.push(st, p.seed, nf, n); T.push(hue.r, hue.g, hue.b); } I.push(k, k + 2, k + 1, k, k + 3, k + 2);
       if (solid) return;
@@ -129,11 +131,11 @@ export function raiseTowers({ plots, group, mats, B, beams, signs, rnd, relief }
       // parapet and coping
       if (roof > 7) { put(metal ? 'metal' : 'stone', c, 0, roof + 0.45, -0.12, w.l + 0.16, 1.1, 0.34); put('metal', '#83898b', 0, roof + 1.03, -0.12, w.l + 0.24, 0.07, 0.46); }
     });
-    if (Math.abs(area) < 4) continue; if (p.mh > 3) B.add('conc', '#8b867a', slab(p.pts, p.mh, 0.12));
+    if (Math.abs(area) < 4) continue; if (p.mh > 3) B.add('conc', '#8b867a', slab(lid, p.mh, 0.12));
     if (p.type === 3 && p.pts.length <= 10 && Math.abs(area) < 700) { // clay tiles over the shophouses
       const eave = outset(p.pts, 0.55), rise = Math.min(3.6, Math.sqrt(Math.abs(area)) * 0.24), cx = p.pts.reduce((s, q) => s + q[0], 0) / p.pts.length, cz = p.pts.reduce((s, q) => s + q[1], 0) / p.pts.length, pos = []; eave.forEach((a, i) => { const b = eave[(i + 1) % eave.length]; pos.push(a[0], roof - 0.1, a[1], cx, roof + rise, cz, b[0], roof - 0.1, b[1]); }); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); { const m = g.attributes.normal; let up = 0; for (let i = 0; i < m.count; i++) up += m.getY(i); if (up < 0) { for (let i = 0; i < pos.length; i += 9) for (let k = 0; k < 3; k++) { const t = pos[i + k]; pos[i + k] = pos[i + 6 + k]; pos[i + 6 + k] = t; } g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.computeVertexNormals(); } } B.add('tile', ['#a4512f', '#94472b', '#b0603c'][(rnd() * 3) | 0], g); continue;
     }
-    B.add('conc', '#8d897f', slab(p.pts, roof - 0.25, 0.25));
+    B.add('conc', '#8d897f', slab(lid, roof - 0.25, 0.25));
     // what every Singapore roof collects: cooling towers, tanks, ducts, a mast
     if (Math.abs(area) > 180 && roof > 9) { const r = Math.sqrt(Math.abs(area)), long = [...W].sort((a, b) => b.l - a.l)[0], cx = (p.box.a + p.box.b) / 2, cz = (p.box.c + p.box.d) / 2, at = (u, v) => [cx + long.ux * u + long.nx * v, cz + long.uz * u + long.nz * v], put = (mat, c, u, v, y, a, h, d) => { const [x, z] = at(u, v); if (inside(p.pts, x, z)) beams.box(mat, c, x, roof + y + h / 2, z, a, h, d, long.ux, long.uz); };
       put('conc', p.tone, r * 0.05, -r * 0.05, 0, r * 0.30, 4.2, r * 0.22); put('metal', '#a3a9ab', r * 0.05, -r * 0.05, 4.2, r * 0.31, 0.2, r * 0.23); for (let j = 0; j < Math.min(8, r / 4); j++) { const u = -r * 0.34 + j * 2.7, v = r * 0.24; put('metal', '#b9bdbd', u, v, 0.3, 2.1, 1.9, 2.0); put('metal', '#5b6163', u, v, 2.2, 1.6, 0.25, 1.6); } put('metal', '#9da3a5', 0, r * 0.12, 0.5, r * 0.6, 0.5, 0.6); put('conc', '#c2bdb0', -r * 0.26, -r * 0.24, 0, 3.6, 2.6, 3.0);

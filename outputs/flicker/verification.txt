@@ -1,0 +1,31 @@
+GTA Singapore, flickering buildings in Flight Mode and Street Mode: verification
+Target: dist/index.html, production build (sha256 begins 242156768802f91c). A fresh build from the source gives the same file. The repository has no test or type-check script; these ran from throwaway scripts outside it.
+Compared with: the build from before this work (sha256 begins 623417eb94471482).
+Browser: headless Chrome 159 on Apple M1 Pro unless noted. Firefox and Safari's engine (WebKit on macOS) were checked separately, off screen.
+Pictures could not be opened for viewing in this session. They were judged from brightness, exact positions and pictures drawn as text.
+
+What caused it
+1. Both modes: the map draws some buildings twice or lets two share a wall or a roof, so two surfaces sat in exactly the same place and took turns to show.
+2. Street Mode: walls worked out which way they face from neighbouring pixels. Rounding tilted that slightly and slid stone, joints and shop interiors by metres, another way every frame.
+3. Street Mode: frames are blended to smooth edges, but details thinner than a pixel, such as far window frames, were thrown out of the blend and let back in again and again, even with the camera still.
+
+1. Surfaces in the same place, counted in pixels where the two look different
+   Flight, 120 views: 64,029 before, 250 after. Street, 200 views: 611,802 before, 2,825 after.
+   Ten flight views with the camera creeping, shared pixels that visibly flicker: 49,867 before, 507 after. Firefox, which has a coarser depth buffer: 19,095 before, 718 after.
+2. Street Mode standing still, share of building pixels that keep swinging by more than 10 of 255 brightness levels, five places
+   Golden hour 15.6% before, 1.4% after. Night 10.3% before, 0.5% after.
+   Firefox, two places: 18.4% before, 1.5% after. Safari's engine, share of the whole picture: Battery Road 17.5% before, 1.3% after; Raffles Place 6.6% before, 0.3% after.
+3. Street Mode walking, following each spot on walls within 60 m from frame to frame: changing by more than 8 levels 3.2% before, 1.6% after; by more than 20 levels 1.1% before, 0.2% after.
+4. Texture on walls within 20 m, typical jump between neighbouring pixels: 1.2 to 2.7 m before, about 1 cm or less after.
+5. Nothing went missing: in 237 views, every spot where the new build sees further was traced. All were trim, roof plant or shop fronts of a hidden duplicate, or edges a hair apart. No visible wall or roof was lost.
+6. Nothing else moved: trees, lamps, parked cars, look-outs and the map that flying into buildings is checked against are identical. Of 623,450 small parts on buildings, 4,109 inside other buildings are left out and the rest are where they were or a few centimetres away. In the street, six posts that belonged to hidden shop fronts are gone.
+7. Same overall look: brightness within 1.3 levels at every place and hour tried. The picture changes most at Battery Road, where two towers shared a wall, and in the shop windows, which now show the room behind the glass instead of noise.
+8. Things that move do not smear noticeably more: average error just behind people and cars is within 1 level of before by day, on the character page and on a rainy night. The one exception found was a car 81 m away, which smears a few dozen pixels longer.
+9. Play-through with real clicks and keys: 14 passed, 0 failed. Both modes open, flying, walking, driving, both jobs, back home, no console errors. Flying into three towers gives the same crash at the same moment in both builds.
+10. Time to draw a frame is unchanged: flight 16.5 ms before, 16.2 after; street 15.6 and 12.6 ms, both before and after.
+11. The development server loads the game and Street Mode without errors.
+
+Limits
+- The thinnest window frames on far towers can still sparkle a little, mostly while moving.
+- Swaying leaves look slightly softer (3 to 7%) when you stand still, because they no longer shimmer.
+- Not tried on a real phone or tablet.

@@ -12,8 +12,10 @@ export const SURFACE_GLSL = 'precision highp sampler2DArray; uniform sampler2DAr
 /** Chains another edit onto a material's shader without losing earlier ones. */
 export function extend(m, key, edit) { const was = m.onBeforeCompile, old = m.customProgramCacheKey(); m.onBeforeCompile = function (s, r) { was.call(this, s, r); edit(s); }; m.customProgramCacheKey = () => `${old}|${key}`; return m; }
 const PLACE = (s) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSP;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvSP=(modelMatrix*q).xyz; }'); };
-/** Facing of the flat face under this pixel and the way its texture runs. Works for walls at any angle. */
-const FACE = `vec3 sN=normalize(cross(dFdx(vSP),dFdy(vSP))); if(dot(sN,cameraPosition-vSP)<0.) sN=-sN; bool sUp=abs(sN.y)>.62; vec3 sT=sUp?vec3(1.,0.,0.):normalize(vec3(sN.z,0.,-sN.x)+1e-6), sB=sUp?vec3(0.,0.,-1.):vec3(0.,1.,0.); vec2 sUV=vec2(dot(vSP,sT),-dot(vSP,sB));`;
+/** Which way the model faces here. Never work this out from neighbouring pixels: rounding tilts the answer by a hair, and hundreds of metres from the map's centre a hair slides the texture by metres, another way every frame. */
+export const FACING = 'normalize((vec4(vNormal,0.)*viewMatrix).xyz)';
+/** Facing of the face under this pixel and the way its texture runs. Works for walls at any angle; round things count as sixteen flat sides. */
+const FACE = `vec3 sN=${FACING}; if(dot(sN,cameraPosition-vSP)<0.) sN=-sN; bool sUp=abs(sN.y)>.62; vec2 sF=normalize(sN.xz+1e-6), sW=fwidth(sF); if(sW.x+sW.y>1e-4){ float a=floor(atan(sF.y,sF.x)*2.546479+.5)*.392699; sF=vec2(cos(a),sin(a)); } vec3 sT=sUp?vec3(1.,0.,0.):vec3(sF.y,0.,-sF.x), sB=sUp?vec3(0.,0.,-1.):vec3(0.,1.,0.); vec2 sUV=vec2(dot(vSP,sT),-dot(vSP,sB));`;
 
 /** Gives a plain coloured material the grain, bumps and weathering of a photographed surface, laid out in real metres. */
 export function surfaced(m, name, { bump = 1, keep = 1, grime = 1, scale = 1, blocks = null } = {}) { // blocks: joints between stones or panels, [width, height] in metres
@@ -38,7 +40,7 @@ export function glazed(m, { shop = false } = {}) {
   return extend(m, `glazed ${shop}`, (s) => {
     Object.assign(s.uniforms, { uNight: U.uNight }); PLACE(s);
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE_GLSL} varying vec3 vSP; uniform float uNight;
-      vec3 room(vec3 V,vec3 N,vec3 T,vec2 at){ vec3 d=vec3(dot(V,T),V.y,max(-dot(V,N),.02)); vec2 C=${shop ? 'vec2(5.6,3.5)' : 'vec2(3.4,3.6)'}; vec2 id=floor(at/C), q=at-id*C; float D=${shop ? '5.5' : '4.2'}, h=hash21(id+floor(N.xz*9.)*3.7), k=hash21(id*1.7+4.3);
+      vec3 room(vec3 V,vec3 N,vec3 T,vec2 at){ vec3 d=vec3(dot(V,T),V.y,max(-dot(V,N),.02)); vec2 C=${shop ? 'vec2(5.6,3.5)' : 'vec2(3.4,3.6)'}; vec2 id=floor(at/C), q=at-id*C; float D=${shop ? '5.5' : '4.2'}, h=hash21(id+floor(N.xz*9.+.001)*3.7), k=hash21(id*1.7+4.3);
         vec3 inv=1./(abs(d)+1e-4)*sign(d+1e-6), t3=vec3(((d.x>0.?C.x:0.)-q.x)*inv.x,((d.y>0.?C.y:0.)-q.y)*inv.y,D/d.z); float t=min(t3.x,min(t3.y,t3.z)); vec3 p=vec3(q,0.)+d*t, wall=mix(vec3(.62,.56,.47),vec3(.40,.44,.47),k)*mix(.55,1.,h), c;
         float fall=1./(1.+p.z*p.z*.09);
         if(t==t3.y){ if(d.y>0.){ vec2 g=abs(fract(vec2(p.x/1.4,p.z/1.6))-.5); c=vec3(.52)+vec3(1.,.90,.74)*2.6*step(g.x,.13)*step(g.y,.36); } else c=mix(vec3(.30,.24,.18),vec3(.42,.41,.39),step(.5,k))*(.75+.25*step(.5,fract(p.x*1.25)))*.9; }

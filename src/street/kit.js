@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { U } from '../env.js';
 import { Buf } from '../world.js';
-import { extend, glazed, surfaced } from './surface.js';
+import { extend, FACING, glazed, surfaced } from './surface.js';
 
 const lin = new Map(), rgb = (c) => { if (Array.isArray(c)) return c; if (!lin.has(c)) { const k = new THREE.Color(c); lin.set(c, [k.r, k.g, k.b]); } return lin.get(c); };
 const BOX = (() => { const g = new THREE.BoxGeometry(1, 1, 1); return { p: g.attributes.position.array, n: g.attributes.normal.array, i: g.index.array }; })();
@@ -21,7 +21,7 @@ export function materials() {
     leaf: std({ roughness: 0.92, side: THREE.DoubleSide }),
     // clay pantiles: ridges run down the slope, courses across it
     tile: extend(surfaced(std({ roughness: 0.82, side: THREE.DoubleSide }), 'plaster', { bump: 0.6, keep: 0.5 }), 'pantile', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-      { vec3 N=normalize(cross(dFdx(vSP),dFdy(vSP))); if(dot(N,cameraPosition-vSP)<0.) N=-N; vec3 D=normalize(vec3(N.x,-(N.x*N.x+N.z*N.z)/max(N.y,.05),N.z)+1e-5), A=normalize(cross(N,D)); float a=dot(vSP,A)/.21, c=dot(vSP,D)/.32, w=fwidth(a), k=1.-smoothstep(.2,.6,w), r=fract(a)-.5, e=fract(c);
+      { vec3 N=${FACING}; if(dot(N,cameraPosition-vSP)<0.) N=-N; vec3 D=normalize(vec3(N.x,-(N.x*N.x+N.z*N.z)/max(N.y,.05),N.z)+1e-5), A=normalize(cross(N,D)); float a=dot(vSP,A)/.21, c=dot(vSP,D)/.32, w=fwidth(a), k=1.-smoothstep(.2,.6,w), r=fract(a)-.5, e=fract(c);
         diffuseColor.rgb*=mix(1.,(.62+.55*sqrt(max(0.,1.-r*r*4.)))*(1.-.45*smoothstep(.88,1.,e)),k)*(.84+.30*hash21(vec2(floor(a),floor(c)))); normal=normalize(normal+(viewMatrix*vec4(A*r*1.5*k,0.)).xyz); }`); }),
   };
 }

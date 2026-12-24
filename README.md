@@ -1,16 +1,18 @@
-# Alpha Flight
+# GTA Singapore
 
 ![Captain Kopi flying over Singapore at golden hour](docs/cover.jpg)
 
-Start with **Street Play**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
-Or take to the air with Captain Kopi at the helm: follow the lifebuoy route in **Fly the rounds**, or explore at your own pace in **Free flight**.
-Use the **Pilot**, **Plane**, **Weather**, and **Time of day** dropdowns before take-off; the weather and the hour carry over to the street. Fly as Captain Kopi, the pirate, the sailor girl
-or the sailor boy. Pick a 1930s-style floatplane, an open-top hover roadster,
-a magic carpet or a flying banana with the Plane dropdown or `1` to `4` when no dropdown is focused.
+The home screen has two big buttons, and each opens a page to choose from before anything starts.
 
-**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent desktop browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it.
+- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, or follow the lifebuoy route in **Fly the rounds**.
+- **Street Mode**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
 
-### Street Play
+Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character or plane.
+
+**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it.
+To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
+
+### Street Mode
 
 Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or one of five locals: Ravi, Mei, Nurul, Uncle Lim and Zuri), then explore freely or take a job. Jobs also start in the street, at the kopi cart and the chequered flag.
 
@@ -26,9 +28,7 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | Drag, `C` | look around, camera distance |
 | `Q`, `Esc` | horn, pause |
 
-Street Play needs a keyboard for now.
-
-### Flight
+### Flight Mode
 
 | Keys | |
 |---|---|
@@ -43,7 +43,23 @@ Street Play needs a keyboard for now.
 | `B`, `Esc` | back in the air, pause |
 | `M`, `H` | sound, hide the display |
 
-Gamepads and touch are supported in flight. To land, ease off the power and settle onto open water.
+Gamepads are supported in flight. To land, ease off the power and settle onto open water.
+
+### Touch
+
+Phones and tablets get controls on the screen, upright or on their side. On a laptop with a touch screen they appear with the first touch and step aside for the keyboard or mouse.
+
+| Touch | |
+|---|---|
+| Stick, on foot | walk; push further to run |
+| Stick, in a car | steer; push mostly up or down to drive and brake with one thumb |
+| Stick, in flight | climb, dive, bank and turn |
+| **Gas**, **Brake**, **Drift**, **Horn** | drive; hold Brake to reverse |
+| **Jump** | jump |
+| Yellow button | get in or out of a car, start a job, get unstuck |
+| **Power +**, **Power −**, **Boost**, **Roll** | hold for power or speed, tap for a barrel roll |
+| Drag the view, **View** | look around, camera |
+| **II** | pause; also the hour, weather, sound and smoke trail |
 
 ## Develop
 
@@ -52,16 +68,16 @@ Gamepads and touch are supported in flight. To land, ease off the power and sett
     npm run build    # writes dist/index.html
 
 `src/env.js` holds the light and colour of each hour, `src/ground.js` land and water, `src/city.js` buildings, trees,
-traffic and port, `src/detail.js` balconies, fins, signs, roof plant, lamps, lane paint,
+traffic and port, `src/overlap.js` which building stands in front where the map draws two in one place, `src/detail.js` balconies, fins, signs, roof plant, lamps, lane paint,
 parked cars and cranes, `src/landmarks.js` the hand-built sights and captain's lines, `src/captain.js` the plush captain and the acting everyone shares,
 `src/characters.js` the pirate and the two young sailors, `src/crew.js` the choice of character and what each one says,
-`src/plane.js` the seaplane, `src/fleet.js` the choice of vehicles and how each one handles water and weather,
-`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/rounds.js` the lifebuoy route, `src/lights.js` city lights and smoke, `src/post.js`
+`src/plane.js` the seaplane, `src/fleet.js` the choice of vehicles, how each one handles water and weather and how it poses for its picture on the flight page (the pictures are taken from the models while the game loads),
+`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/rounds.js` the lifebuoy route, `src/lights.js` city lights and smoke, `src/post.js`
 clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightning, air temperature and the weather dial,
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.
 
-Street Play lives in `src/street/` and only runs while someone is in it. `map.js` has the streets, the edge of the quarter and the distance fields that everything walks, drives and collides on,
+Street Mode, or Street Play as the code calls it, lives in `src/street/` and only runs while someone is in it. `map.js` has the streets, the edge of the quarter and the distance fields that everything walks, drives and collides on,
 `ground.js` roads, kerbs, steps and paint, `places.js` the landmarks and where everything goes, `facade.js` the towers' windows, ledges and fins, `fronts.js` their shops and lobbies, `roadside.js` and `kerbside.js` what stands along the streets, `furniture.js` hedges, benches and cafe tables, `bits.js` the small parts it is all made of, `art.js` posters, maps and screens, `merlion.js` and `flora.js` the statue and the trees, `kit.js` shared materials and signs, `surface.js` photographed surfaces and shop windows, `probe.js` street reflections, `assets.js` loads the lot. [docs/street-assets.md](docs/street-assets.md) lists where the props and textures come from and how to rebuild them,
 `people.js` the list of five locals, `locals.js` how each is sewn, `wardrobe.js` the hair, hats, clothes and bags they share, `extras.js` the plush passers-by (one light mesh each, dyed to order), `gait.js` how everybody walks, runs and sits, `body.js` car bodies, `cars.js` handling and traffic, `crowd.js` passers-by, `missions.js` the rules of both jobs and
 `index.js` controls, camera, display and the hand-over to and from flight.
@@ -81,6 +97,8 @@ Run `build:showroom` after `build`, which empties `dist` first. Drag or use the 
 name (or press `1` to `4`) for a closer look, and press `Esc` to see all four again.
 
 To refresh the map: run `tools/fetch_map.py` and `tools/fetch_detail.py` in an empty folder, then `tools/bake_map.py <that folder> src/data`.
+
+The loading screen is the home screen over a still of its first frame: `src/data/loading-home.webp` (2.2 to 1) and `src/data/loading-home-portrait.webp` (3 to 4). Shoot them again when the view over the bay changes.
 
 ## Credits
 

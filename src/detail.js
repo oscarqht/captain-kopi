@@ -16,17 +16,17 @@ const CH = 420, scale = (c, k) => [c[0] * k, c[1] * k, c[2] * k];
 export function createDetail() {
   const tiles = new Map(); let total = 0;
   /** ux,uz is the unit vector along the box's width. glow: 0 none, 1 sign, 2 red beacon, 3 warm lamp. */
-  const box = (x, y, z, ux, uz, w, h, d, c, glow = 0) => {
+  const add = (x, y, z, ux, uz, w, h, d, c, glow = 0) => {
     const k = `${Math.floor(x / CH)},${Math.floor(z / CH)}`; let t = tiles.get(k);
     if (!t) tiles.set(k, (t = { x: (Math.floor(x / CH) + 0.5) * CH, z: (Math.floor(z / CH) + 0.5) * CH, m: new Buf(Float32Array), c: new Buf(Float32Array), g: new Buf(Float32Array) }));
     t.m.push(ux * w, 0, uz * w, 0, 0, h, 0, 0, -uz * d, 0, ux * d, 0, x, y, z, 1); t.c.push(c[0], c[1], c[2]); t.g.push(glow); total++;
   };
-  /** Dress one building. pts wind so that the outward normal of an edge (dx,dz) is (dz,-dx). */
-  const dress = ({ pts, type, h, gy, floating, sd, cx, cz, area, col }) => {
-    const base = scale(col.map((v) => v / 255), 1), top = gy + h, E = []; let long = null, per = 0;
-    pts.forEach((a, i) => { const q = pts[(i + 1) % pts.length], dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz); if (l < 1.2) return; const e = { x: (a[0] + q[0]) / 2, z: (a[1] + q[1]) / 2, ux: dx / l, uz: dz / l, l }; per += l; E.push(e); if (!long || l > long.l) long = e; });
+  /** Dress one building. pts wind so that the outward normal of an edge (dx,dz) is (dz,-dx). inner, hid, lift: how it shares its place with others, see overlap.js. */
+  const dress = ({ pts, type, h, gy, floating, sd, cx, cz, area, col, inner, hid, lift }) => {
+    const box = inner ? () => {} : add, base = scale(col.map((v) => v / 255), 1), top = gy + h, E = []; let long = null, per = 0;
+    pts.forEach((a, i) => { const q = pts[(i + 1) % pts.length], dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz); if (l < 1.2) return; const e = { x: (a[0] + q[0]) / 2, z: (a[1] + q[1]) / 2, ux: dx / l, uz: dz / l, l, hid: hid?.has(i) }; per += l; E.push(e); if (!long || l > long.l) long = e; });
     if (!long) return;
-    const at = (e, s, out) => [e.x + e.ux * s + e.uz * out, e.z + e.uz * s - e.ux * out], put = (e, s, y, out, w, hh, d, c, g) => { const [x, z] = at(e, s, out); box(x, y, z, e.ux, e.uz, w, hh, d, c, g); };
+    const at = (e, s, out) => [e.x + e.ux * s + e.uz * (out + lift), e.z + e.uz * s - e.ux * (out + lift)], put = (e, s, y, out, w, hh, d, c, g) => { if (e.hid) return; const [x, z] = at(e, s, out); box(x, y, z, e.ux, e.uz, w, hh, d, c, g); };
     const style = (sd / 255 * 11) % 1, tint = scale(base, 1.06);
     if (h > 7 && type !== 3) for (const e of E) if (e.l > 2.4) put(e, 0, top + 0.4, -0.05, e.l + 0.3, 1.5, 0.5, type === 0 ? GREY : tint);
     if (type === 1 && h > 16) { // housing blocks: access corridors, or service bays with little balconies
@@ -44,7 +44,7 @@ export function createDetail() {
       if (h > 90) { const sc = 3 + style * 5; for (const e of E) if (e.l > 4) put(e, 0, top + sc / 2, -1.4, e.l - 2, sc, 0.35, DARK); }
     } else if (type === 3 && !floating) { // shophouses: five-foot-way awnings and blade signs
       const e = E.filter((q) => q.l > 3.4 && q.l < 11).sort((p, q) => q.l - p.l)[0] || long;
-      if (rnd() < 0.7) put(e, 0, gy + 3.35, 0.95, Math.min(e.l, 9) - 0.3, 0.2, 1.9, pick(AWN)); if (rnd() < 0.3) { const [x, z] = at(e, e.l * 0.35, 0.8); box(x, gy + 5.6, z, e.uz, -e.ux, 1.1, 2.3, 0.2, pick(SIGN), 1); }
+      if (rnd() < 0.7) put(e, 0, gy + 3.35, 0.95, Math.min(e.l, 9) - 0.3, 0.2, 1.9, pick(AWN)); if (rnd() < 0.3) { const [x, z] = at(e, e.l * 0.35, 0.8), c = pick(SIGN); if (!e.hid) box(x, gy + 5.6, z, e.uz, -e.ux, 1.1, 2.3, 0.2, c, 1); }
     } else if (type === 4 && !floating && h > 6 && long.l > 9) {
       put(long, 0, gy + 4.5, 1.6, long.l * 0.8, 0.35, 3.2, PALE); if (area > 260) { for (const e of E) if (e.l > 14 && rnd() < 0.6) put(e, (rnd() - 0.5) * e.l * 0.4, top - 2.2, 0.25, Math.min(e.l * 0.42, 15), 2.1, 0.35, pick(SIGN), 1); }
       if (h > 13) for (const e of E) if (e.l > 10) for (let y = 7.2; y < h - 3; y += 3.4) put(e, 0, gy + y, 0.3, e.l, 0.28, 0.7, tint);
@@ -68,7 +68,7 @@ export function createDetail() {
   };
   const group = new THREE.Group(); let list = [], range = 1500;
   return {
-    box, dress, group, get total() { return total; }, setRange(r) { range = r; },
+    box: add, dress, group, get total() { return total; }, setRange(r) { range = r; },
     build() {
       for (const t of tiles.values()) {
         const n = t.g.length, g = new THREE.BoxGeometry(1, 1, 1); g.deleteAttribute('uv'); g.setAttribute('aGlow', new THREE.InstancedBufferAttribute(t.g.done(), 1));
