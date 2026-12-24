@@ -1,0 +1,20 @@
+GTA Singapore, home screen with two buttons and the new flight page: verification
+Target: dist/index.html, production build (sha256 begins 623417eb94471482). The repository has no test or type-check script; these ran from throwaway scripts outside it.
+Browser: headless Chrome 159 on Apple M1 Pro, with real mouse, keyboard and finger events. Safari's engine (WebKit on macOS) was checked separately, off screen. All of it ran on the file as delivered: 531 checks, 0 failures.
+Pictures could not be opened for viewing in this session. They were judged from exact positions, silhouettes and brightness drawn as text, and on-device text recognition.
+
+1. The new screens with mouse and keyboard: 58 passed. Two equal buttons on the home screen; Flight Mode opens the flight page; every character and vehicle picked by its picture and by keys 1 to 4; weather and time in step on both pages; Free flight and Fly the rounds start with what was picked; pause, change, home; Street Mode opens the nine characters and three things to do; choices and records survive a reload.
+2. Every menu on eleven phones and tablets: 77 passed. Seven menus each: every control can be reached, is not covered and is not cut off. Smallest 320x500 and 640x304.
+3. Text stays on its lines at eighteen window sizes from 320x568 to 2560x1300: 18 passed.
+4. Edge cases: 16 passed. Double and triple taps, going in and out quickly, turning the phone on the flight page, storm, snow and night behind it, resizing the window while the pictures are being taken.
+5. Nothing else changed: flight by touch 25 upright and 25 on its side, Street Mode by touch 40 and 40, layout in play 84, turning the phone in play 7, desktop street play 31, both jobs won on desktop 10.
+6. Safari's engine: 60 for the new screens at three sizes, 40 for playing by touch.
+7. The home screen's background is the same view as before: identical camera, 0.5% average difference between the two builds, which is moving water and traffic.
+
+Fixed along the way
+- A double tap on Street Mode on an upright phone started the job that appeared under the thumb. Taps meant for the previous screen are now ignored.
+- Opening a page or pausing never moved the keyboard focus to its main button, because the page was still hidden for an instant. It does now, so Enter works straight away.
+
+Limits
+- Not tried on a real phone or tablet.
+- On a 320x500 screen, or a desktop window about 700x620, the feet of whoever is picked go behind the panel.

@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { U, NOISE_GLSL } from './env.js';
 import { CORE, groundHeight, field, Buf } from './world.js';
+import { settle } from './overlap.js';
+import { outset } from './street/kit.js';
 
 import buildingData from './data/buildings.bin?inline';
 import treeData from './data/trees.bin?inline';
@@ -149,9 +151,10 @@ export function facadeMaterial() {
 export async function createBuildings(tick, detail, keep) {
   const buf = await load(buildingData), dv = new DataView(buf), n = dv.getUint32(0, true);
   const CH = 1100, chunks = new Map(); let o = 4;
+  const blank = () => ({ p: new Buf(Float32Array), n: new Buf(Int8Array), c: new Buf(Uint8Array), i: new Buf(Uint8Array), w: new Buf(Float32Array), x: new Buf(Uint32Array) });
   const chunk = (x, z) => {
     const k = `${Math.floor(x / CH)},${Math.floor(z / CH)}`; let c = chunks.get(k);
-    if (!c) chunks.set(k, (c = { p: new Buf(Float32Array), n: new Buf(Int8Array), c: new Buf(Uint8Array), i: new Buf(Uint8Array), w: new Buf(Float32Array), x: new Buf(Uint32Array) })); return c;
+    if (!c) chunks.set(k, (c = blank())); return c;
   };
   const quad = (C, a, b, y0, y1, nx, nz, u0, u1, v0, v1, col, info) => {
     const k = C.p.length / 3;
@@ -167,7 +170,7 @@ export async function createBuildings(tick, detail, keep) {
       if (cr < 0) C.x.push(k + a, k + b, k + c); else C.x.push(k + a, k + c, k + b);
     }
   };
-  let last = performance.now(); const spots = [], plots = [];
+  const all = [];
   for (let b = 0; b < n; b++) {
     const np = dv.getUint8(o), type = dv.getUint8(o + 1), h = dv.getUint16(o + 2, true) / 10, mh = dv.getUint16(o + 4, true) / 10; o += 6;
     const pts = []; let cx = 0, cz = 0, area = 0;
@@ -175,28 +178,33 @@ export async function createBuildings(tick, detail, keep) {
     cx /= np; cz /= np;
     for (let i = 0; i < np; i++) { const p = pts[i], q = pts[(i + 1) % np]; area += p[0] * q[1] - q[0] * p[1]; }
     if (area < 0) { pts.reverse(); area = -area; } // consistent winding: outward normal is (dz, -dx)
-    area /= 2;
-    const C = chunk(cx, cz), sd = (rnd() * 255) | 0, col = pick(PAL[type]), gy = groundHeight(cx, cz), y1 = gy + h, y0 = mh > 0.5 ? gy + mh : gy - 6;
+    const gy = groundHeight(cx, cz); all.push({ np, type, h, mh, pts, cx, cz, area: area / 2, gy, foot: mh > 0.5 ? gy + mh : gy, y0: mh > 0.5 ? gy + mh : gy - 6, y1: gy + h });
+  }
+  settle(all);
+  let last = performance.now(); const spots = [], plots = [], buried = blank(); // buried: buildings that others swallow go here and are never drawn. They still use up their random numbers, so the rest of the city stays as it was
+  for (const [b, block] of all.entries()) {
+    const { np, type, h, mh, pts, cx, cz, area, y0, inner, hid, lift } = block, ring = lift ? outset(pts, lift) : pts, gy = block.gy + lift, y1 = gy + h; // ring: where its walls stand once it has made room for its neighbours
+    const C = inner ? buried : chunk(cx, cz), sd = (rnd() * 255) | 0, col = pick(PAL[type]);
     if (rnd() < (Math.abs(cx) > 5100 ? 0.75 : 0.4)) spots.push([cx, cz]);
     const info = [type, sd, Math.min(255, h / 2)]; let u = 0;
     for (let i = 0; i < np; i++) {
-      const a = pts[i], q = pts[(i + 1) % np], dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz);
+      const a = ring[i], q = ring[(i + 1) % np], dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz);
       if (l < 0.05) continue;
-      quad(C, a, q, y0, y1, dz / l, -dx / l, u, u + l, y0 - gy, h, col, info); u += l;
+      if (!hid?.has(i)) quad(C, a, q, y0, y1, dz / l, -dx / l, u, u + l, y0 - gy, h, col, info); u += l;
     }
     const core = cx > CORE.x && cx < -CORE.x && cz > CORE.z && cz < -CORE.z;
-    if (keep && cx > keep.x - 60 && cx < keep.x + keep.w + 60 && cz > keep.z - 60 && cz < keep.z + keep.h + 60) plots.push({ pts, h, mh, type });
-    if (core) detail.dress({ pts, type, h, gy, floating: mh > 0.5, sd, cx, cz, area, col });
+    if (keep && cx > keep.x - 60 && cx < keep.x + keep.w + 60 && cz > keep.z - 60 && cz < keep.z + keep.h + 60) plots.push({ pts, h, mh, type, inner, hid, lift });
+    if (core) detail.dress({ pts, type, h, gy, floating: mh > 0.5, sd, cx, cz, area, col, inner, hid, lift });
     if (core && type === 3 && np <= 8 && area < 700) { // terracotta hipped roof
       const t = pick(TILE), rise = Math.min(4, Math.sqrt(area) * 0.22);
       for (let i = 0; i < np; i++) {
-        const a = pts[i], q = pts[(i + 1) % np], k = C.p.length / 3, dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz) || 1;
+        const a = ring[i], q = ring[(i + 1) % np], k = C.p.length / 3, dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz) || 1;
         C.p.push(a[0], y1, a[1], q[0], y1, q[1], cx, y1 + rise, cz);
         for (let j = 0; j < 3; j++) { C.n.push((dz / l) * 62, 110, (-dx / l) * 62, 0); C.c.push(t[0], t[1], t[2], 255); C.i.push(...info, 255); C.w.push(0, 0); }
         C.x.push(k, k + 2, k + 1);
       }
     } else {
-      top(C, pts, y1, pick(FLAT), info);
+      top(C, ring, y1, pick(FLAT), info);
       if (area > 180 && h > 16 && core) { // plant rooms and lift cores
         const s = Math.sqrt(area), m = h > 60 ? 2 : 1 + ((rnd() * 2) | 0), ex = pts[1][0] - pts[0][0], ez = pts[1][1] - pts[0][1], l = Math.hypot(ex, ez) || 1, ax = ex / l, az = ez / l;
         for (let j = 0; j < m; j++) {
@@ -214,7 +222,7 @@ export async function createBuildings(tick, detail, keep) {
       for (let z = z0 + 1; z <= z1; z += field.G) for (let x = x0 + 1; x <= x1; x += field.G) {
         let inside = false;
         for (let i = 0, j = np - 1; i < np; j = i++) { const a = pts[i], q = pts[j]; if (a[1] > z !== q[1] > z && x < ((q[0] - a[0]) * (z - a[1])) / (q[1] - a[1]) + a[0]) inside = !inside; }
-        if (inside) field.stamp(x, z, y1);
+        if (inside) field.stamp(x, z, block.y1);
       }
     }
     if (performance.now() - last > 60) { tick(b / n); await new Promise((r) => setTimeout(r)); last = performance.now(); }
@@ -329,16 +337,18 @@ export function createRoads(V) {
       q([a[0], y0 - t, a[1], b[0], y1 - t, b[1], d[0], y1 - t, d[1], c[0], y0 - t, c[1]], [0, -1, 0]);
     }
   };
-  const helix = [];
+  const helix = [], spans = [];
   for (const b of V.bridges) {
     const P = []; for (let i = 0; i < b.p.length; i += 2) P.push(new THREE.Vector2(b.p[i], b.p[i + 1]));
     let len = 0; const D = [0]; for (let i = 1; i < P.length; i++) D.push((len += P[i].distanceTo(P[i - 1]))); if (len < 6) continue;
     const n = Math.max(2, Math.ceil(len / 9)), L = [], R = [], y = [], H = b.l * 6 + (b.k[0] === 'f' ? -1 : 0), ramp = Math.min(70, len * 0.48); let k = 0;
+    // where decks at one height merge or cross, each sits a hair above the others, or their lane paint flickers
+    const X = P.map((p) => p.x), Z = P.map((p) => p.y), x0 = Math.min(...X) - b.w / 2, x1 = Math.max(...X) + b.w / 2, z0 = Math.min(...Z) - b.w / 2, z1 = Math.max(...Z) + b.w / 2, met = new Set(spans.filter((s) => s.x0 < x1 && s.x1 > x0 && s.z0 < z1 && s.z1 > z0).map((s) => s.step)); let step = 0; while (met.has(step)) step++; spans.push({ x0, x1, z0, z1, step });
     for (let i = 0; i <= n; i++) {
       const s = (i / n) * len; while (k < D.length - 2 && D[k + 1] < s) k++;
       const t = Math.min(1, (s - D[k]) / (D[k + 1] - D[k] || 1)), p = P[k].clone().lerp(P[k + 1], t), d = P[k + 1].clone().sub(P[k]).normalize(), w = b.w / 2;
       let e = 1; if (!b.a) e = Math.min(e, s / ramp); if (!b.b) e = Math.min(e, (len - s) / ramp); e = e * e * (3 - 2 * e);
-      const Y = groundHeight(p.x, p.y) + 0.35 + H * e; L.push([p.x + d.y * w, p.y - d.x * w]); R.push([p.x - d.y * w, p.y + d.x * w]); y.push(Y);
+      const Y = groundHeight(p.x, p.y) + 0.35 + step * 0.03 + H * e; L.push([p.x + d.y * w, p.y - d.x * w]); R.push([p.x - d.y * w, p.y + d.x * w]); y.push(Y);
       if (i % 4 === 2 && Y > 4) piers.push([p.x, p.y, Y - 1.1, Math.min(b.w * 0.16, 1.7)]);
       if (/helix/i.test(b.n)) helix.push(new THREE.Vector3(p.x, Y, p.y));
     }

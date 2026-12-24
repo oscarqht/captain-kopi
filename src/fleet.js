@@ -13,19 +13,21 @@ const VAPOUR = [1.15, 1.15, 1.15];
  * Everything the game needs to know about each vehicle beyond its looks.
  * float: height of the centre of mass on the water. tips: where the trails start. smoke: where airshow smoke leaves. wake: half the width of the wake, 0 for none.
  * grip: how much snow it can hold. shed: points that drip or shed powder snow. snow: options for snowify.
+ * card: how it poses for its button on the flight page. turn: how far from head on. from: how far off the camera stands, how high above it, and the height it looks at.
+ * middle: where the middle of it is, whoever flies it included, when it is moored in the bay: metres to the right of its centre of mass.
  */
 export const FLEET = [
   { id: 'plane', name: 'Floatplane', by: 'seaplane', make: () => { const p = createPlane(); return { ...p, id: 'plane', hot: [p.prop], seat: { parent: p.cockpit, position: V3(0, -0.74, 0.06), legs: 'hide' } }; },
-    rig: { float: 2.45, tips: [6.6, -0.05, -0.3], smoke: [0, -0.5, 6.4], wake: 1.95 }, grip: 1, trail: VAPOUR, snow: { lift: 0.075 }, shed: [[-5, 0.8, 0.6], [5, 0.8, 0.6], [-1.95, -2.3, 2.4], [1.95, -2.3, 2.4]],
+    card: { turn: -0.8, from: [16.6, 7.5, -0.3] }, middle: -0.2, rig: { float: 2.45, tips: [6.6, -0.05, -0.3], smoke: [0, -0.5, 6.4], wake: 1.95 }, grip: 1, trail: VAPOUR, snow: { lift: 0.075 }, shed: [[-5, 0.8, 0.6], [5, 0.8, 0.6], [-1.95, -2.3, 2.4], [1.95, -2.3, 2.4]],
     hello: 'Good old girl. Floats down, scarf on.', land: ['Smooth as kaya on toast.', 'Floats down. Textbook!', 'Now this is how a sailor lands.'], bump: ['Oi! We are a boat, not a bus.', "Up, up! Floats don't like tarmac."] },
   { id: 'roadster', name: 'Hover Roadster', by: 'flying car', make: createRoadster,
-    rig: { float: 2.3, tips: [1.05, 0.12, 4.75], smoke: [0, -0.2, 5.4], wake: 0 }, grip: 0.8, trail: [2.6, 0.16, 0.1], snow: { lift: 0.05, lamps: true, glow: true }, shed: [[-0.8, 0.55, 4.5], [0.8, 0.55, 4.5]],
+    card: { turn: -0.9, from: [13.6, 6.5, -0.2] }, middle: 1.1, rig: { float: 2.3, tips: [1.05, 0.12, 4.75], smoke: [0, -0.2, 5.4], wake: 0 }, grip: 0.8, trail: [2.6, 0.16, 0.1], snow: { lift: 0.05, lamps: true, glow: true }, shed: [[-0.8, 0.55, 4.5], [0.8, 0.55, 4.5]],
     hello: 'No roof, no road, no ERP. I like it!', land: ['Parked! On the sea. Is there a coupon for that?', 'Hovering nicely. Mind the paint.', 'Smooth as kaya on toast.'], bump: ['Up, up! Roads are for the other cars.', 'Oi! That was nearly a speed hump.'] },
   { id: 'carpet', name: 'Magic Carpet', by: 'magic carpet', make: createCarpet,
-    rig: { float: 1.45, tips: [1.65, 0, 2.5], smoke: [0, -0.1, 3.2], wake: 0 }, grip: 0.5, trail: VAPOUR, snow: { lift: 0.03 }, shed: [[-1.6, -0.15, 2.6], [1.6, -0.15, 2.6], [0, -0.15, 2.9]],
+    card: { turn: -0.8, from: [10.6, 5.8, -0.1] }, middle: 0.6, rig: { float: 1.45, tips: [1.65, 0, 2.5], smoke: [0, -0.1, 3.2], wake: 0 }, grip: 0.5, trail: VAPOUR, snow: { lift: 0.03 }, shed: [[-1.6, -0.15, 2.6], [1.6, -0.15, 2.6], [0, -0.15, 2.9]],
     hello: 'Hand-knotted. No seat belt. Do not wipe your feet.', land: ['Softest landing in the Straits.', 'Careful, dry-clean only!', 'Smooth as kaya on toast.'], bump: ['Mind the pile! This is an antique.', 'Up, up! Nobody vacuums out here.'] },
   { id: 'banana', name: 'Flying Banana', by: 'banana', make: createBanana,
-    rig: { float: 1.2, tips: [0.9, 0.5, 3.2], smoke: [0, 0.4, 3.6], wake: 0.6 }, grip: 0.65, trail: VAPOUR, snow: { lift: 0.04, lamps: true }, shed: [[-0.6, 0, 2.6], [0.6, 0, 2.6], [0, -0.3, 0.4]],
+    card: { turn: -1.1, from: [11.2, 5, 0.5] }, middle: 0.3, rig: { float: 1.2, tips: [0.9, 0.5, 3.2], smoke: [0, 0.4, 3.6], wake: 0.6 }, grip: 0.65, trail: VAPOUR, snow: { lift: 0.04, lamps: true }, shed: [[-0.6, 0, 2.6], [0.6, 0, 2.6], [0, -0.3, 0.4]],
     hello: 'Potassium power! Nobody take a bite.', land: ['Ripe on time.', 'It floats! I had my doubts.', 'Smooth as kaya on toast.'], bump: ['Careful, it bruises!', 'Up, up! Somebody will slip on us.'] },
 ];
 

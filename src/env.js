@@ -74,14 +74,14 @@ vec3 skyBase(vec3 d){
 
 function createAtmosphere(renderer) {
   const rt = new THREE.WebGLRenderTarget(256, 192, { type: THREE.HalfFloatType, depthBuffer: false, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter });
-  const u = { s: { value: new THREE.Vector3() }, turb: { value: 1 }, E: { value: 1 } }, probe = new THREE.WebGLRenderTarget(4, 1, { type: THREE.FloatType, depthBuffer: false });
+  const u = { s: { value: new THREE.Vector3() }, turb: { value: 1 }, E: { value: 1 } }, whole = renderer.extensions.has('EXT_color_buffer_float'), probe = new THREE.WebGLRenderTarget(4, 1, { type: whole ? THREE.FloatType : THREE.HalfFloatType, depthBuffer: false }); // some phones can only draw to half floats
   const mk = (body) => new THREE.ShaderMaterial({ uniforms: u, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=vec4(position.xy*2.,0.,1.); }', fragmentShader: `${ATMO} varying vec2 vUv; uniform vec3 s; uniform float turb,E; void main(){ ${body} }` });
   const lut = mk('float a=vUv.x*3.14159265,q=vUv.y*2.-1.,e=sign(q)*q*q*1.5707963; vec2 h=normalize(s.xz+1e-6); vec2 dh=cos(a)*h+sin(a)*vec2(-h.y,h.x); gl_FragColor=vec4(scatter(normalize(vec3(dh.x*cos(e),sin(e),dh.y*cos(e))),s,turb)*E,1.);');
   // sunlight at ground level, then zenith, mean and horizon sky, read back once for the lights
   const read = mk(`vec3 c; float x=gl_FragCoord.x; if(x<1.) c=sunT(vec3(0.,RG+.15,0.),s,turb); else if(x<2.) c=scatter(vec3(0.,1.,0.),s,turb);
     else if(x<3.){ c=vec3(0.); for(int i=0;i<8;i++){ float a=float(i)*.7853982; c+=scatter(normalize(vec3(cos(a),.75,sin(a))),s,turb)/8.; } } else c=scatter(normalize(vec3(-s.x,.05,-s.z)),s,turb); gl_FragColor=vec4(c*E,1.);`);
-  const scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1)), cam = new THREE.OrthographicCamera(); quad.frustumCulled = false; scene.add(quad); U.tSky.value = rt.texture; const px = new Float32Array(16);
-  return (t) => { u.s.value.copy(t.sun); u.turb.value = t.turb; u.E.value = t.E; quad.material = lut; renderer.setRenderTarget(rt); renderer.render(scene, cam); quad.material = read; renderer.setRenderTarget(probe); renderer.render(scene, cam); renderer.readRenderTargetPixels(probe, 0, 0, 4, 1, px); renderer.setRenderTarget(null); const c = (i) => new THREE.Color(px[i * 4], px[i * 4 + 1], px[i * 4 + 2]); return { sun: c(0), zenith: c(1), sky: c(2), horizon: c(3) }; };
+  const scene = new THREE.Scene(), quad = new THREE.Mesh(new THREE.PlaneGeometry(1, 1)), cam = new THREE.OrthographicCamera(); quad.frustumCulled = false; scene.add(quad); U.tSky.value = rt.texture; const px = whole ? new Float32Array(16) : new Uint16Array(16), num = whole ? (v) => v : THREE.DataUtils.fromHalfFloat;
+  return (t) => { u.s.value.copy(t.sun); u.turb.value = t.turb; u.E.value = t.E; quad.material = lut; renderer.setRenderTarget(rt); renderer.render(scene, cam); quad.material = read; renderer.setRenderTarget(probe); renderer.render(scene, cam); renderer.readRenderTargetPixels(probe, 0, 0, 4, 1, px); renderer.setRenderTarget(null); const c = (i) => new THREE.Color(num(px[i * 4]), num(px[i * 4 + 1]), num(px[i * 4 + 2])); return { sun: c(0), zenith: c(1), sky: c(2), horizon: c(3) }; };
 }
 
 // Street Play's sun is a disc, not a point: a shadow is crisp where it touches whatever casts it and softens with distance.

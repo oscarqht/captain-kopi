@@ -2,7 +2,7 @@ import { createCaptain } from './captain.js';
 import { createPirate, createSailorGirl, createSailorBoy } from './characters.js';
 
 /**
- * Who can fly. by: how the home screen introduces them. voice: pitch of the mumble, 1 is the captain's.
+ * Who can fly. by: how the pages behind the home screen introduce them. voice: pitch of the mumble, 1 is the captain's.
  * clear, iced, owes: what they say when the sky clears, when the lens freezes and at the end of the route. sights: their own words for a postcard, by sight id.
  */
 export const CREW = [

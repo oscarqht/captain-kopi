@@ -29,6 +29,7 @@ import { readyExtras } from './street/extras.js';
 
 const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const canvas = $('view'), progress = (p, t) => { $('loadBar').style.width = `${Math.round(p * 100)}%`; if (t) $('loadText').textContent = t; return new Promise((r) => setTimeout(r, 0)); };
+const CARD = [480, 360], STILL = matchMedia('(prefers-reduced-motion: reduce)'); // CARD: how large the pictures on the flight page's buttons are drawn; they are kept at half that
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(`kopi.${k}`)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(`kopi.${k}`, JSON.stringify(v)); } catch { /* private mode */ } } };
 
 async function boot() {
@@ -52,7 +53,7 @@ async function boot() {
   for (const c of Object.values(cast)) snowify(c.root, { plane: true, amount: 0.72 });
   snowify(city.group); snowify(marks.group); snowify(detail.group); snowify(trees.group, { amount: 0.86 }); snowify(roads.group, { amount: 0.62 }); snowify(streets.group, { moving: true, amount: 0.8 }); snowify(harbour.group, { moving: true });
 
-  const S = { mode: 'title', kind: 'free', paused: false, time: 0, clock: 0, gate: 0, cam: 0, stamps: new Set(store.get('stamps', [])), hint: 0, done: false, away: 0, warned: 0, wheel: 0 };
+  const S = { mode: 'title', choosing: false, kind: 'free', paused: false, time: 0, clock: 0, gate: 0, cam: 0, stamps: new Set(store.get('stamps', [])), hint: 0, done: false, away: 0, warned: 0, wheel: 0 };
 
   // ---------------------------------------------------------------- captain's chatter
   let speechT = 0, actT = 0, armW = 1, queue = null; const talkTo = $('speech');
@@ -60,48 +61,61 @@ async function boot() {
   const any = (a) => a[(Math.random() * a.length) | 0];
 
   const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
-  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); };
-  const hour = $('hours'), sky = $('skies'), ride = $('rides'), pauseSkies = $('skies2');
-  const setHour = (n) => { env.setTime(n); hour.value = n; };
-  for (const n of TIME_ORDER) hour.add(new Option(TIMES[n].label, n));
-  hour.onchange = () => setHour(hour.value); setHour('golden');
-  const setSky = (n, now) => { weather.set(n, now); sky.value = weather.name; for (const b of pauseSkies.children) b.setAttribute('aria-pressed', String(b.dataset.w === weather.name)); };
-  for (const n of WEATHER_ORDER) { sky.add(new Option(WEATHERS[n], n)); const b = document.createElement('button'); b.textContent = WEATHERS[n]; b.dataset.w = n; b.onclick = () => setSky(n); pauseSkies.append(b); }
-  sky.onchange = () => setSky(sky.value); setSky('clear'); post.setWeather(weather);
+  let seen = 0, pressed, clicked = -1e3; // when the screen now up was first drawn, when a finger or a mouse button last went down on it, and when that last did something
+  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); input.touch.letGo(); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
+  // A tap meant for the last screen must not press what the new one puts under it: one made before the new screen was there to see, or the rest of a double tap.
+  addEventListener('pointerdown', (e) => { pressed = e.timeStamp; }, true);
+  addEventListener('click', (e) => { if (!e.detail) return; const at = pressed ?? e.timeStamp; if (seen >= clicked && at < Math.max(seen, clicked + 350)) { e.preventDefault(); e.stopPropagation(); } else clicked = at; }, true); // no detail: it came from a key
+  const tell = (code, text) => document.querySelectorAll(`[data-tap=${code}]`).forEach((b) => { b.textContent = text; }); // the pause sheets' buttons for touch say how things stand
+  /** The same dropdown on both modes' pages. Returns a way to set what they show. */
+  const dropdowns = (name, order, label, choose) => { const all = document.querySelectorAll(`[data-set=${name}]`); for (const s of all) { for (const n of order) s.add(new Option(label(n), n)); s.onchange = () => choose(s.value); } return (n) => all.forEach((s) => { s.value = n; }); };
+  const pauseSkies = $('skies2'), showHour = dropdowns('hour', TIME_ORDER, (n) => TIMES[n].label, (n) => setHour(n)), showSky = dropdowns('sky', WEATHER_ORDER, (n) => WEATHERS[n], (n) => setSky(n));
+  const setHour = (n) => { env.setTime(n); showHour(n); tell('KeyT', `Time: ${TIMES[n].label}`); };
+  setHour('golden');
+  const setSky = (n, now) => { weather.set(n, now); showSky(weather.name); tell('KeyG', `Weather: ${WEATHERS[weather.name]}`); for (const b of pauseSkies.children) b.setAttribute('aria-pressed', String(b.dataset.w === weather.name)); };
+  for (const n of WEATHER_ORDER) { const b = document.createElement('button'); b.textContent = WEATHERS[n]; b.dataset.w = n; b.onclick = () => setSky(n); pauseSkies.append(b); }
+  setSky('clear'); post.setWeather(weather);
   const skyTalk = { light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', snow: 'Snow? In Singapore? Who left the freezer open?', front: 'Smell that? Rain on the way.' };
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  const showBest = () => { const b = store.get('best', 0); $('best').textContent = [b ? `Best rounds ${fmt(b)}` : '', S.stamps.size ? `${S.stamps.size} of ${SIGHTS.length} postcards` : ''].filter(Boolean).join(', '); };
+  const showBest = () => { const b = store.get('best', 0); $('fpTour').textContent = b ? `Best rounds ${fmt(b)}` : 'No rounds yet'; $('fpFree').textContent = `${S.stamps.size} of ${SIGHTS.length} postcards`; };
+
+  /** One button with a picture for each thing to choose from. The pictures are taken while the game loads. */
+  const cards = (id, list, choose) => list.map((d) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = CARD[0] / 2; c.height = CARD[1] / 2; b.append(c, d.name); b.dataset.id = d.id; b.onclick = () => choose(d.id); $(id).append(b); return b; });
+  const mark = (list, id) => { for (const b of list) b.setAttribute('aria-pressed', String(b.dataset.id === id)); };
 
   // ---------------------------------------------------------------- choosing a vehicle
   const greet = () => { fleet.wait(); captain.say(fleet.id === 'plane' ? 'stand' : 'wave', S.time, fleet.id === 'plane' ? 1e9 : 2.6); actT = 2.6; };
-  const setRide = (id) => { const fresh = fleet.pick(id); store.set('ride', fleet.id); ride.value = fleet.id; $('by').textContent = fleet.def.by; if (fresh && S.mode === 'title') { fly.pos.y = fleet.def.rig.float; greet(); } };
-  FLEET.forEach((d) => ride.add(new Option(d.name, d.id))); ride.onchange = () => setRide(ride.value);
-  FLEET.forEach((d, i) => input.on(`Digit${i + 1}`, () => document.body.dataset.screen === 'title' && setRide(d.id)));
+  const setRide = (id) => { const fresh = fleet.pick(id); store.set('ride', fleet.id); mark(rides, fleet.id); $('by').textContent = fleet.def.by; if (fresh && S.mode === 'title') { fly.pos.y = fleet.def.rig.float; greet(); } };
+  const rides = cards('rides', FLEET, setRide);
+  FLEET.forEach((d, i) => input.on(`Digit${i + 1}`, () => S.mode === 'title' && S.choosing && setRide(d.id)));
 
   // ---------------------------------------------------------------- choosing who flies
-  const crew = $('crew'), setCrew = (id) => { const d = CREW.find((c) => c.id === id) || CREW[0], fresh = d !== who; who = d; crew.value = d.id; $('with').textContent = d.by; if (fresh) { fleet.board(captain = cast[d.id]); if (S.mode === 'title') greet(); else fleet.seat(); } };
-  CREW.forEach((d) => crew.add(new Option(d.name, d.id))); crew.onchange = () => { setCrew(crew.value); store.set('crew', who.id); };
+  const setCrew = (id) => { const d = CREW.find((c) => c.id === id) || CREW[0], fresh = d !== who; who = d; mark(pilots, d.id); $('with').textContent = d.by; if (fresh) { fleet.board(captain = cast[d.id]); if (S.mode === 'title') greet(); else fleet.seat(); } };
+  const pilots = cards('crew', CREW, (id) => { setCrew(id); store.set('crew', who.id); });
 
   const BAY = V(-292, 0, -118), BAY_PREVIEW_ANGLE = Math.PI / 6;
   // The title camera is west of the bay. Show the nose and the captain’s side of the float.
   const BAY_HEADING = -Math.PI / 2 - BAY_PREVIEW_ANGLE;
-  function title() { S.mode = 'title'; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true); greet(); talkTo.classList.remove('on'); showBest(); setScreen('title'); }
+  /** Moored in the bay: behind the home screen, and behind the flight page (choosing) once somebody picks Flight Mode. */
+  function moor(choosing) { if (S.mode !== 'title') aside = +choosing; S.mode = 'title'; S.choosing = choosing; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true); greet(); talkTo.classList.remove('on'); showBest(); setScreen(choosing ? 'flight-pick' : 'title'); }
+  const title = () => moor(false), hangar = () => { moor(true); $('goFree').focus(); }, home = () => { title(); $('goFlight').focus(); };
   function start(kind) {
     audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; fleet.seat(); captain.say('fly', 0, 0);
     if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { fly.set(-950, 230, 2350, 0.42, 70, 0.58); gates.group.visible = false; say(fleet.id === 'plane' ? 'No plan, no hurry. Best kind of flying.' : fleet.def.hello, 'wave'); }
     camPos.copy(fly.pos).addScaledVector(fly.fwd, -26).add(V(0, 9, 0)); setScreen('play'); canvas.focus?.(); document.activeElement?.blur?.();
   }
-  function pause(on, result) { if (S.mode !== 'play') return; S.paused = on; $('pauseTitle').textContent = result ? result.title : 'Paused'; $('result').hidden = !result; $('result').textContent = result?.text || ''; $('resume').textContent = result ? 'Fly on' : 'Keep flying'; setScreen(on ? 'pause' : 'play'); if (on) $('resume').focus(); else document.activeElement?.blur?.(); }
+  function pause(on, result) { if (S.mode !== 'play') return; S.paused = on; $('pauseTitle').textContent = result ? result.title : 'Paused'; $('result').hidden = !result; $('result').textContent = result?.text || ''; $('resume').textContent = result ? 'Fly on' : 'Keep flying'; setScreen(on ? 'pause' : 'play'); if (on) $('resume').focus(); else { audio.start(); document.activeElement?.blur?.(); } } // phones cut the sound when you switch apps
   function finish() {
     S.done = true; gates.group.visible = false; const t = S.clock, best = store.get('best', 0), rec = !best || t < best; if (rec) store.set('best', t); const medal = t < 180 ? 'Gold anchor' : t < 230 ? 'Silver anchor' : t < 330 ? 'Bronze anchor' : 'Home and dry';
     audio.bell(); say('Home, dry, and not one stitch loose. Kopi time!', 'cheer', 5); setTimeout(() => S.mode === 'play' && S.done && !S.paused && pause(true, { title: medal, text: `${fmt(t)}${rec && best ? ', a new best' : ''}. ${who.owes}` }), 4200);
   }
 
-  $('goStreet').onclick = () => street.open(); $('goTour').onclick = () => start('tour'); $('goFree').onclick = () => start('free'); $('resume').onclick = () => pause(false); $('restart').onclick = () => start(S.kind); $('quit').onclick = title; $('menuBtn').onclick = () => pause(true);
+  $('goFlight').onclick = $('change').onclick = hangar; $('goStreet').onclick = () => street.open(); $('fpBack').onclick = $('quit').onclick = home; $('goTour').onclick = () => start('tour'); $('goFree').onclick = () => start('free'); $('resume').onclick = () => pause(false); $('restart').onclick = () => start(S.kind); $('menuBtn').onclick = () => pause(true);
   const inv = $('invert'); inv.checked = input.invert = store.get('invert', false); inv.onchange = () => { input.invert = inv.checked; store.set('invert', inv.checked); };
   const playing = () => S.mode === 'play' && !S.paused; const CAMS = ['Chase', 'Captain', 'Wing', 'Cockpit'];
   const nextCam = () => { if (playing()) { S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
-  input.on('KeyC', nextCam); $('tCam').onclick = nextCam; input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') S.smoke = !S.smoke; }); input.on('KeyM', () => audio.toggle()); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => S.mode === 'play' && pause(!S.paused)); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
+  const setSmoke = (on) => { S.smoke = on; tell('KeyF', `Smoke: ${on ? 'on' : 'off'}`); }, setSound = (on) => tell('KeyM', `Sound: ${on ? 'on' : 'off'}`); setSmoke(false); setSound(true); $('lift').onclick = () => { pause(false); input.touch.tap('KeyB'); };
+  input.on('KeyC', nextCam); input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') setSmoke(!S.smoke); }); input.on('KeyM', () => setSound(audio.toggle())); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => { if (S.mode === 'play') pause(!S.paused); else if (S.mode === 'title' && S.choosing) home(); }); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
   const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n] || who.clear, n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
   input.on('KeyG', nextSky); input.on('KeyR', () => { if (playing()) nextSky(); });
   input.on('KeyB', () => { if (playing()) { fly.rescue(); snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
@@ -119,31 +133,45 @@ async function boot() {
 
   // ---------------------------------------------------------------- cameras
   const camPos = V(0, 0, 0), camTo = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0), q = new THREE.Quaternion(); let snap = true, camRoll = 0, shake = 0;
+  let aside = 0, middle = 0; // aside: how far the view has slid from the home screen's to the flight page's, 0..1. middle: what it is centred on there, see FLEET
+  /** What the flight page's panel leaves free, in pixels: the space beside it, or above it on anything upright. */
+  const clearing = () => {
+    const page = $('flightPick'), panel = page.firstElementChild, sky = panel.querySelector('.sky'), W = innerWidth, H = innerHeight, top = page.clientTop + (getComputedStyle(sky).position === 'absolute' ? sky.offsetTop + sky.offsetHeight : 0); // on a phone the dropdowns are up there
+    return W > H && (W > 760 || H <= 480) ? [page.clientLeft + panel.offsetLeft + panel.offsetWidth, top, W, H] : [0, top, W, page.clientTop + [...panel.children].find((e) => e.offsetHeight).offsetTop];
+  };
+  /** Stand back until the vehicle and whoever flies it fit that space, and turn so they land in the middle of it. */
+  function makeRoom(dir) {
+    const [l, t, r, b] = clearing(), lens = Math.tan(47 * Math.PI / 360), far = clamp((innerHeight * Math.max(9.6 / (r - l), 5.8 / (b - t))) / (2 * lens), 10.4, 20), eye = V(0, camPos.y - fly.pos.y, 1.2).addScaledVector(dir, far).add(fly.pos);
+    const x = (l + r) / innerWidth - 1, y = 1 - (2 * Math.max((t + b) / 2, t + (2.8 * innerHeight) / (2 * lens * far))) / innerHeight; // where they go, -1..1; heads stay on screen even if feet have to go behind the panel
+    const to = fly.pos.clone().add(V(0, 1.2, middle)).sub(eye), yaw = Math.atan2(to.x, to.z) + Math.atan(x * lens * camera.aspect), pitch = Math.asin(to.y / to.length()) - Math.atan(y * lens);
+    camPos.lerp(eye, aside); camTo.lerp(eye.add(V(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch)).multiplyScalar(10)), aside);
+  }
   const yawPitch = new THREE.Euler(0, 0, 0, 'YXZ'), off = V(0, 0, 0), seatOff = () => off.copy(fleet.base).sub(PLANE_SEAT), PLANE_SEAT = V(0, 0.18, 0.41); // the on-board cameras were framed around the captain in the plane; carry them to wherever he sits
   function cameraUpdate(dt) {
     if (S.mode === 'title') {
       const t = S.time * 0.06, narrow = innerWidth < innerHeight, dst = narrow ? 17 : 10.4; a.set(-0.94, 0, -0.10 + Math.sin(t) * 0.07).normalize(); camPos.copy(fly.pos).addScaledVector(a, dst).add(V(0, 1.5 + Math.sin(t * 1.3) * 0.25, 0)); camPos.z += 1.2;
+      camTo.copy(fly.pos).add(V(0, narrow ? -1.6 : 2.0, narrow ? 0 : -1.3)); const goal = +S.choosing, ease = STILL.matches ? 1 : 1 - Math.exp(-dt * 5); middle = lerp(middle, fleet.def.middle, aside ? ease : 1); aside = Math.abs(goal - aside) < 0.002 ? goal : lerp(aside, goal, ease); if (aside) makeRoom(a);
       if (fleet.id === 'plane') {
         // On the float, Kopi is off-centre, so use his own sightline to the camera.
         b.copy(camPos).sub(captain.root.getWorldPosition(a));
         captain.root.rotation.set(0, Math.atan2(b.x, b.z) + fly.heading + BAY_PREVIEW_ANGLE, 0);
       }
-      camTo.copy(fly.pos).add(V(0, narrow ? 0 : 2.0, narrow ? 0 : -1.3)); camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(camTo); camera.fov = narrow ? 62 : 47; return;
+      camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(camTo); camera.fov = lerp(narrow ? 62 : 47, 47, aside); return;
     }
-    const L = input.look, sp = fly.speed, chase = S.cam === 0; let fov = 56;
+    const L = input.look, sp = fly.speed, chase = S.cam === 0, tall = clamp(1 - camera.aspect, 0, 0.55); let fov = 56; // tall: an upright phone sees little to either side, so stand back and open the lens
     if (chase) {
       yawPitch.set(clamp(fly.pitch * 0.55, -0.5, 0.5) - L.y, -fly.heading + L.x, 0); q.setFromEuler(yawPitch);
       // Above the towers, open up the view of the island; keep the tour and low passes tight.
       const cruise = S.kind === 'free' ? smoothstep(fly.pos.y, 260, 680) : 0;
       const d = 15.5 + sp * 0.025 + fly.boost * 2.5 + 10.5 * cruise;
-      a.set(0, 4.6 + 13 * cruise, d).applyQuaternion(q).add(fly.pos); a.y = Math.max(a.y, 1.2);
+      a.set(0, 4.6 + 13 * cruise, d).multiplyScalar(1 + tall * 0.6).applyQuaternion(q).add(fly.pos); a.y = Math.max(a.y, 1.2);
       const k = snap ? 1 : 1 - Math.exp(-dt * (Math.abs(L.x) + Math.abs(L.y) > 0.02 ? 14 : 7.5)); if (!snap) camPos.addScaledVector(fly.fwd, sp * dt); camPos.lerp(a, k); b.set(0, 2.0 - 2.65 * cruise, -14).applyQuaternion(q).add(fly.pos); camera.position.copy(camPos); camera.up.set(0, 1, 0); camera.lookAt(b); camRoll = lerp(camRoll, -fly.bank * 0.24, 1 - Math.exp(-dt * 4)); camera.rotateZ(camRoll); fov = 54 + smoothstep(sp, 60, 160) * 16;
     } else {
       const P = S.cam === 1 ? [[2.7, 3.5, -5.6], [-0.2, 1.9, 0.6]] : S.cam === 2 ? [[-9.4, 2.6, 3.0], [1.0, 1.0, -2.5]] : [[0, 2.26, -0.64], [0, 1.5, -9]]; a.set(...P[0]).add(seatOff()); b.set(...P[1]).add(off); yawPitch.set(-L.y * 0.7, L.x, 0); q.setFromEuler(yawPitch); a.sub(V(0, 1, 0)); if (S.cam < 3) a.applyQuaternion(q); else b.sub(a).applyQuaternion(q).add(a).add(V(0, 1, 0)); a.add(V(0, 1, 0));
       a.applyQuaternion(fly.quat).add(fly.pos); b.applyQuaternion(fly.quat).add(fly.pos); a.y = Math.max(a.y, 0.8); up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(V(0, 1, 0), 0.45).normalize(); camera.position.copy(a); camera.up.copy(up); camera.lookAt(b); camPos.copy(a); fov = S.cam === 1 ? 50 : S.cam === 2 ? 58 : 64;
     }
     if (shake > 0) { shake = Math.max(0, shake - dt * 1.8); camera.position.add(V((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake, 0)); }
-    camera.fov = snap ? fov : lerp(camera.fov, fov, 1 - Math.exp(-dt * 3)); snap = false;
+    fov += tall * 22; camera.fov = snap ? fov : lerp(camera.fov, fov, 1 - Math.exp(-dt * 3)); snap = false;
   }
 
   // ---------------------------------------------------------------- resolution follows the frame rate
@@ -172,7 +200,7 @@ async function boot() {
     if ((hudT -= dt) > 0) return; hudT = 0.1;
     setText($('gSpeed'), String(Math.round(fly.speed * 3.6))); setText($('gAlt'), String(Math.max(0, Math.round(fly.pos.y - fly.rig.float)))); setText($('gTemp'), String(Math.round(weather.temp)).replace('-', '−')); setText($('gHead'), dirs[((Math.round(fly.heading / (Math.PI / 4)) % 8) + 8) % 8]); $('gThr').style.width = `${Math.round(fly.throttle * 100)}%`;
     setText($('stamps'), `${S.stamps.size} of ${SIGHTS.length} postcards`);
-    if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Rounds complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with Q and touch down gently`); }
+    if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Rounds complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with ${input.touch.on ? 'Power −' : 'Q'} and touch down gently`); }
     else { setText($('taskMain'), 'Free flight'); const nx = SIGHTS.filter((s) => !S.stamps.has(s.id)).map((s) => [Math.hypot(s.x - fly.pos.x, s.z - fly.pos.z), s]).sort((p, r) => p[0] - r[0])[0]; setText($('taskSub'), nx ? `Next postcard: ${nx[1].name}, ${(nx[0] / 1000).toFixed(1)} km` : 'Every postcard collected'); }
     drawMap();
   }
@@ -229,7 +257,11 @@ async function boot() {
   }
   let last = 0; const loop = (now) => { requestAnimationFrame(loop); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (S.manual) return; adapt(raw); update(Math.min(raw, 0.05)); render(raw); };
 
-  // Build and draw each preview behind the loading screen so switching only swaps cached models.
+  // Build and draw everything there is to choose from behind the loading screen, so switching only swaps cached models. What is drawn is the picture for its button.
+  const shoot = (button, [away, above, aim], fov) => {
+    renderer.setPixelRatio(1); renderer.setSize(...CARD, false); post.resize(...CARD); camera.aspect = CARD[0] / CARD[1]; camera.position.set(BAY.x - away, fly.pos.y + above, BAY.z); camera.up.set(0, 1, 0); camera.lookAt(BAY.x, fly.pos.y + aim, BAY.z); camera.fov = fov;
+    render(1); const c = button.firstElementChild; c.getContext('2d').drawImage(canvas, 0, 0, c.width, c.height);
+  };
   const savedRide = FLEET.find((d) => d.id === store.get('ride', 'plane')) || FLEET[0];
   const warmup = [...FLEET.filter((d) => d !== savedRide), savedRide];
   const savedCrew = who, understudies = [...CREW.filter((d) => d !== savedCrew), savedCrew];
@@ -237,26 +269,29 @@ async function boot() {
   for (const [i, d] of warmup.entries()) {
     await progress(0.94 + i * 0.008, `Preparing the fleet (${i + 1}/${warmup.length})`);
     fleet.pick(d.id);
-    fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true);
+    fly.set(BAY.x, fly.rig.float, BAY.z, d.card.turn - Math.PI / 2, 0, 0, true);
     greet();
     update(0.016);
     if (i === 0) { renderer.setRenderTarget(post.main); await renderer.compileAsync(scene, camera); } // compile for the target they are drawn to, or it all happens twice
-    render(0.016);
+    captain.root.visible = false; shoot(rides[FLEET.indexOf(d)], d.card.from, 30); captain.root.visible = true;
   }
+  fleet.ride.root.visible = false;
   for (const [i, d] of understudies.entries()) {
     await progress(0.972 + i * 0.007, `Dressing the crew (${i + 1}/${understudies.length})`);
-    setCrew(d.id); update(0.016); render(0.016);
+    setCrew(d.id); update(0.016); scene.add(captain.root); captain.root.position.copy(fly.pos); captain.root.rotation.set(0, -Math.PI / 2, 0); captain.update(9, 1, { stand: true }); captain.update(9, 0.001, { stand: true }); // arms down, eyes open
+    shoot(pilots[CREW.indexOf(d)], [5.5, 2.4, 2.2], 24);
   }
+  fleet.ride.root.visible = true; fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true); greet(); resize(); update(0.016); render(1);
   await progress(0.985, 'Sweeping the pavements');
   const remote = [], farShadows = (on) => remote.forEach((o) => { o.castShadow = on; }); // ships and landmarks stand too far off to throw a shadow into the quarter
   street = createStreet({ renderer, assets: (await Promise.all([kit, readyExtras()]))[0], scene, env, camera, view: post.view, size: post.uniforms.uRes, chart: ground.chart, city, trees, streets, roads, harbour, detail, marks, crew: CREW, cast, audio, input, store, screen: setScreen,
-    onEnter() { env.setStreet(true); land(true); farShadows(false); S.mode = 'street'; S.paused = S.done = false; S.smoke = false; gates.group.visible = false; fleet.ride.root.visible = false; trees.setRange(170, 1900); detail.setRange(620); speechT = 0; talkTo.classList.remove('on'); smoke.clear(); }, onHome() { land(false); farShadows(true); fleet.ride.root.visible = true; env.setLift(1); env.setStreet(false); post.warm = 0; trees.setRange(560, 5200); detail.setRange(1500); title(); $('goStreet').focus(); } });
+    onEnter() { env.setStreet(true); land(true); farShadows(false); S.mode = 'street'; S.paused = S.done = false; setSmoke(false); gates.group.visible = false; fleet.ride.root.visible = false; trees.setRange(170, 1900); detail.setRange(620); speechT = 0; talkTo.classList.remove('on'); smoke.clear(); }, onHome() { land(false); farShadows(true); fleet.ride.root.visible = true; env.setLift(1); env.setStreet(false); post.warm = 0; trees.setRange(560, 5200); detail.setRange(1500); title(); $('goStreet').focus(); } });
   post.loose = street.effects.scene; hideStreet = [...hideRefl, street.effects.group, street.ground, ...street.places.minor, street.crowd.group, ...Object.values(street.dolls).map((d) => d.root), ...[...street.cars, ...street.traffic.list].map((c) => c.root)]; // the deck hides them from the water
   for (const g of [harbour.group, marks.group, roads.group]) g.traverse((o) => o.castShadow && remote.push(o));
   await progress(0.992, 'Waking the neighbours'); { const was = S.mode; S.mode = 'street'; street.group.visible = true; renderer.setRenderTarget(post.main); await renderer.compileAsync(street.group, camera, scene); street.dressRehearsal(() => render(0.016)); S.mode = was; fleet.seat(); greet(); }
   setRide(savedRide.id); showBest();
-  await progress(1); setScreen('title'); requestAnimationFrame(loop);
+  await progress(1); document.querySelector('.modes').inert = false; setScreen('title'); requestAnimationFrame(loop);
   window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, street, input, FLEET, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
 }
 
-boot().catch((e) => { console.error(e); $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });
+boot().catch((e) => { console.error(e); document.querySelector('.modes').style.visibility = 'hidden'; $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });

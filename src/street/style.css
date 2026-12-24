@@ -1,18 +1,13 @@
-/* Street Play: its button on the home screen, the character picker, the street display and the pause sheet. */
-[data-screen=street-pick] #streetPick, [data-screen=street] #street, [data-screen=street-pause] #street, [data-screen=street-pause] #streetPause { visibility: visible; opacity: 1; }
-.street-first { width: fit-content; max-width: 100%; pointer-events: auto; }
-.street-first button { font-size: 27px; padding: 20px 40px; }
-.street-first p { margin-top: 9px; font-weight: 600; max-width: 25em; text-shadow: 0 1px 8px rgba(8, 24, 60, .85); }
-.home-modes h2 { font: 600 18px/1.2 'Barlow Semi Condensed', system-ui, sans-serif; margin: 18px 0 8px; text-shadow: 0 1px 8px rgba(8, 24, 60, .85); }
-.touch-note { display: none; } @media (pointer: coarse) { .touch-note { display: block; } }
+/* Street Play: the page to pick from (its panel is the flight page's too), the street display and the pause sheet. */
+[data-screen=street-pick] #streetPick, [data-screen=street] #street, [data-screen=street-pause] #street, [data-screen=street-pause] #streetPause { visibility: visible; opacity: 1; transition-property: opacity; }
 #title .credit a { color: #fff; font-weight: 600; font-size: 16px; text-underline-offset: 3px; margin-right: 14px; padding: 6px 0; }
 
-#streetPick { pointer-events: none; padding: var(--pad); overflow: auto; touch-action: pan-y; }
-.sp-panel { pointer-events: auto; width: min(400px, 100%); min-height: 100%; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; }
-#streetPick h2, #streetPause h2 { font: 400 clamp(34px, 6vmin, 58px)/1 'Bowlby One', Impact, sans-serif; color: #fff; text-shadow: 0 .05em 0 var(--blue), 0 .3em .7em rgba(8, 24, 60, .35); }
+#streetPick, #flightPick { pointer-events: none; padding: var(--pad); overflow: auto; touch-action: pan-y; }
+.sp-panel { pointer-events: auto; width: min(400px, 100%); min-height: 100%; display: flex; flex-direction: column; justify-content: safe center; gap: 14px; } .sp-panel h2 { white-space: nowrap; }
+#streetPick h2, #flightPick h2, #streetPause h2 { font: 400 clamp(34px, 6vmin, 58px)/1 'Bowlby One', Impact, sans-serif; color: #fff; text-shadow: 0 .05em 0 var(--blue), 0 .3em .7em rgba(8, 24, 60, .35); }
 #spWho { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
 #spWho button { font-size: 17px; padding: 13px 6px; background: rgba(12, 35, 80, .82); color: var(--cream); } #spWho button:hover { background: rgba(12, 35, 80, .95); } #spWho button[aria-pressed=true] { background: var(--cream); color: var(--ink); }
-#spBy { font-size: 20px; font-weight: 600; min-height: 1.35em; text-shadow: 0 1px 8px rgba(8, 24, 60, .9); }
+#spBy, #fpBy { font-size: 20px; font-weight: 600; min-height: 1.35em; text-shadow: 0 1px 8px rgba(8, 24, 60, .9); }
 #spFree { font-size: 24px; padding: 19px; }
 .sp-jobs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sp-jobs button { display: grid; gap: 5px; text-align: left; padding: 14px 16px; } .sp-jobs b { font-size: 21px; } .sp-jobs span { font-size: 16px; } .sp-jobs small { font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -33,19 +28,34 @@ button.quiet { background: none; color: var(--cream); padding: 10px 0; text-alig
 #sMenu { position: absolute; right: var(--pad); top: var(--pad); width: 40px; height: 36px; padding: 0; font-weight: 700; font-size: 14px; letter-spacing: 2px; text-shadow: none; background: rgba(0, 0, 0, .38); color: #fff; } #sMenu:hover { background: rgba(0, 0, 0, .6); }
 .bare #street > * { opacity: 0; }
 #streetPause { background: rgba(10, 30, 70, .66); padding: var(--pad); overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; }
-#streetPause .actions { justify-content: center; } #stResult { font-size: 22px; font-weight: 600; text-align: center; max-width: 26em; } #streetPause .minor button { background: rgba(247, 241, 226, .16); color: var(--cream); } #streetPause .minor button:hover { background: rgba(247, 241, 226, .28); }
+#streetPause .actions { justify-content: center; } #stResult { font-size: 22px; font-weight: 600; text-align: center; max-width: 26em; } .minor { justify-content: center; } .minor button { background: rgba(247, 241, 226, .16); color: var(--cream); } .minor button:hover { background: rgba(247, 241, 226, .28); }
 #street [hidden], #streetPause [hidden] { display: none; }
 
 @media (max-width: 760px) {
-  .street-first button { font-size: 23px; padding: 17px 30px; } #title .credit span { display: block; } #title .credit { text-align: right; } #title .credit a { margin: 0; }
+  #title .credit span { display: block; } #title .credit { text-align: right; } #title .credit a { margin: 0; }
   .sp-panel { justify-content: flex-end; gap: 10px; width: 100%; } #spWho button { font-size: 16px; padding: 11px 4px; } #spFree { font-size: 21px; padding: 15px; } .sp-jobs button { padding: 11px 13px; }
   #sKeys { display: none; } #sSpeech { bottom: calc(var(--pad) + 170px); font-size: 17px; max-width: 84vw; } #sTask { max-width: 62vw; top: calc(var(--pad) + 44px); } #sClock { left: var(--pad); transform: none; } #sPrompt { font-size: 18px; bottom: max(34%, calc(var(--pad) + 240px)); } #streetPause table { font-size: 15px; border-spacing: 7px 5px; }
 }
-@media (max-width: 520px) { #streetPause table, #streetPause tbody { display: block; } #streetPause tr { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; margin-bottom: 5px; } #streetPause td { padding: 0; } }
-@media (max-height: 640px) { #streetPause table { display: none; } }
+@media (max-width: 520px) { #streetPause .by-key, #streetPause .by-key tbody { display: block; } #streetPause .by-key tr { display: grid; grid-template-columns: auto 1fr; gap: 5px 10px; margin-bottom: 5px; } #streetPause .by-key td { padding: 0; } }
+@media (max-height: 640px) { #streetPause .by-key { display: none; } }
 #title { touch-action: pan-y; }
-@media (max-width: 760px) and (max-height: 700px) { #title .lede, #title .credit span { display: none; } #title { gap: 8px; } .home-modes h2 { margin: 10px 0 6px; } }
+@media (max-width: 760px) and (max-height: 700px) { #title .credit span { display: none; } }
+@media (max-height: 520px) { #spTitle { display: none; } }
 @media (max-height: 480px) {
-  #title { gap: 6px; } #title h1 { font-size: 38px; } #title h1 span { display: inline; } #title .lede, .street-first p { display: none; } .street-first button { font-size: 21px; padding: 13px 26px; } .home-modes h2 { margin: 9px 0 6px; }
-  .sp-panel { width: min(520px, 60%); gap: 8px; } #streetPick { padding: 10px 14px; } #spTitle { display: none; } #spWho { grid-template-columns: repeat(5, 1fr); gap: 5px; } #spWho button { font-size: 15px; padding: 8px 2px; } #spBy { font-size: 17px; } #spFree { font-size: 19px; padding: 11px; } .sp-jobs button { padding: 8px 12px; gap: 2px; } button.quiet { padding: 4px 0; }
+  #title { gap: 6px; } #title .credit { text-align: right; } #title .credit span { display: block; } #title h1 { font-size: 38px; } #title h1 span { display: inline; }
+  .sp-panel { width: min(520px, 60%); gap: 8px; } #streetPick, #flightPick { padding: 10px 14px; } #spWho { grid-template-columns: repeat(5, 1fr); gap: 5px; } #spWho button { font-size: 15px; padding: 8px 2px; } #spBy { font-size: 17px; } #spFree { font-size: 19px; padding: 11px; } .sp-jobs button { padding: 8px 12px; gap: 2px; } button.quiet { padding: 4px 0; }
+}
+
+/* Touch: the map moves up out of the left thumb's way, and the prompt becomes a button by the right one. */
+#sPrompt, #sPrompt:hover { padding: 0; border-radius: 0; background: none; color: inherit; line-height: inherit; text-shadow: inherit; } #street #sPrompt { pointer-events: none; }
+.touch #sPrompt, .touch #sPrompt:hover { left: auto; right: var(--pad); bottom: calc(var(--reach) + 16px); transform: none; visibility: hidden; min-height: 50px; padding: 0 22px; border-radius: 25px; background: var(--gold); color: #14181a; text-shadow: none; box-shadow: 0 4px 16px rgba(0, 0, 0, .4); } .touch #street #sPrompt.on { visibility: visible; pointer-events: auto; } .touch #sPrompt kbd { display: none; }
+@media (max-height: 480px) { .touch #spWho button { padding: 11px 2px; } .touch button.quiet { padding: 10px 0; } }
+.touch #sWhere { top: calc(var(--pad) + 84px); bottom: auto; } .touch #sSpeed { top: calc(var(--pad) + 50px); bottom: auto; }
+.touch #sSpeech { bottom: calc(var(--reach) + 76px); max-width: min(560px, 84vw); }
+.touch #sKeys, .touch #sSpeed:not([hidden]) + #sKeys { display: block; right: auto; left: 50%; top: 42%; bottom: auto; transform: translateX(-50%); width: max-content; max-width: 84vw; text-align: center; font-size: 18px; font-weight: 600; }
+@media (max-width: 760px) and (orientation: portrait) { .touch #sWhere { top: calc(var(--pad) + 128px); } }
+@media (max-height: 560px) { .touch #sMap { width: 138px; height: 85px; } }
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch #sWhere { top: var(--pad); } .touch #sPrompt { bottom: calc(var(--reach) + 10px); min-height: 46px; } .touch #sTask { top: var(--pad); left: calc(var(--pad) + 152px); max-width: 36vw; } .touch #sTask b { font-size: 19px; }
+  .touch #sClock { left: auto; right: calc(var(--pad) + 134px); top: calc(var(--pad) + 6px); transform: none; } .touch #sSpeech { bottom: var(--pad); max-width: calc(100% - 2 * var(--reach) - 28px); font-size: 17px; }
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { U, NOISE_GLSL } from '../env.js';
 import { Buf } from '../world.js';
-import { LAYER, SURFACE_GLSL, layerInfo, surfaceUniforms } from './surface.js';
+import { FACING, LAYER, SURFACE_GLSL, layerInfo, surfaceUniforms } from './surface.js';
 import { LIGHT } from './light.js';
 import { AREA, CELL, CROSSINGS, DECK, KERB, ROAD, ROADS, STEPS, TREAD, segment, track } from './map.js';
 
@@ -63,7 +63,7 @@ function paving(M, chart) {
       {
         vec2 p=vW.xz; vec4 F=texture2D(tF,(p-vec2(${AREA.x}.,${AREA.z}.))/vec2(${AREA.w}.,${AREA.h}.)); float road=F.r, lift=F.g, shore=F.b, wall=F.a, dist=length(vW-cameraPosition), near=1.-smoothstep(18.,70.,dist), close=1.-smoothstep(5.,18.,dist);
         float n1=fbm(p*.05), n2=vnoise(p*.7), n3=vnoise(p*7.), stain=smoothstep(.55,.85,fbm(p*.33+11.)); vec3 c=vec3(1.); float ly=0., ms=2., blend=0.; vec3 av=vec3(1.); vec2 uv=p; bool wallside=vUp<.5;
-        vec3 face=normalize(cross(dFdx(vW),dFdy(vW))); if(wallside) uv=vec2(dot(p,normalize(vec2(face.z,-face.x)+1e-5)),-vW.y);
+        vec3 face=${FACING}; if(wallside) uv=vec2(dot(p,normalize(vec2(face.z,-face.x)+1e-5)),-vW.y);
         if(road<0.&&!wallside){ // tarmac: polished wheel tracks, utility patches, sealed cracks, oil down the middle of the lane and a damp gutter
           ${use('asphalt')} c=vec3(.093,.092,.092)*(.84+.30*n1+.12*n2); float patchy=smoothstep(.655,.675,vnoise(p*.115+31.)); c=mix(c,vec3(.050,.050,.053),patchy*.55); c*=1.-.45*smoothstep(.02,.0,abs(vnoise(p*.115+31.)-.665))*near;
           float crack=1.-smoothstep(.004,.016,abs(vnoise(p*.36+7.+.35*vec2(n3,n2))-.5)); c*=1.-.55*crack*near*step(.45,vnoise(p*.07+3.)); c*=1.-.28*stain; float lane=abs(fract((-road)/3.4)-.5); c*=1.-.20*smoothstep(.16,.02,abs(lane-.27))-.16*smoothstep(.12,.0,lane); c*=1.-.34*smoothstep(-.42,-.02,road);

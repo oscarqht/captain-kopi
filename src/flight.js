@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { field, groundHeight } from './world.js';
+import { createTouch } from './touch.js';
 
 const { clamp, lerp } = THREE.MathUtils, ease = (r, dt) => 1 - Math.exp(-r * dt);
 export const FLOAT_Y = 2.45; // height of the seaplane's centre of mass when the floats are in the water
@@ -41,22 +42,19 @@ export function createFlight() {
 }
 
 export function createInput(canvas) {
-  const k = new Set(), press = new Map(), look = { x: 0, y: 0, drag: false, idle: 9 }, st = { x: 0, y: 0, id: null }, pad = { x: 0, y: 0, t: 0, b: false }, hold = { up: false, down: false }; let was = [];
+  const k = new Set(), press = new Map(), look = { x: 0, y: 0, drag: false, idle: 9 }, touch = createTouch(), pad = { x: 0, y: 0, t: 0, b: false }; let was = [];
   const used = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyE', 'KeyQ']);
   addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('select')) return; if (used.has(e.code) && !/^(BUTTON|INPUT)$/.test(e.target.tagName)) e.preventDefault(); if (!e.repeat) { k.add(e.code); press.get(e.code)?.(); } });
   addEventListener('keyup', (e) => k.delete(e.code)); addEventListener('blur', () => k.clear());
-  let px = 0, py = 0; canvas.addEventListener('pointerdown', (e) => { look.drag = true; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener('pointermove', (e) => { if (!look.drag) return; look.x -= (e.clientX - px) * 0.005; look.y = clamp(look.y + (e.clientY - py) * 0.004, -0.9, 1.1); px = e.clientX; py = e.clientY; look.idle = 0; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => (look.drag = false));
-  const el = document.getElementById('stick'), kn = el.firstElementChild, mv = (e) => { const r = el.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / (r.width / 2), y = (e.clientY - r.top - r.height / 2) / (r.height / 2); const l = Math.max(1, Math.hypot(x, y)); st.x = x / l; st.y = y / l; kn.style.transform = `translate(${st.x * 44}px,${st.y * 44}px)`; };
-  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); st.id = e.pointerId; mv(e); }); el.addEventListener('pointermove', (e) => st.id === e.pointerId && mv(e)); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { st.id = null; st.x = st.y = 0; kn.style.transform = ''; });
-  for (const [id, n] of [['tUp', 'up'], ['tDown', 'down']]) { const b = document.getElementById(id); b.addEventListener('pointerdown', () => (hold[n] = true)); for (const q of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(q, () => (hold[n] = false)); }
+  let px = 0, py = 0, by = null; canvas.addEventListener('pointerdown', (e) => { look.drag = true; by = e.pointerId; px = e.clientX; py = e.clientY; canvas.setPointerCapture(e.pointerId); }); canvas.addEventListener('pointermove', (e) => { if (!look.drag || e.pointerId !== by) return; const gain = e.pointerType === 'mouse' ? 1 : 1.3; look.x -= (e.clientX - px) * 0.005 * gain; look.y = clamp(look.y + (e.clientY - py) * 0.004 * gain, -0.9, 1.1); px = e.clientX; py = e.clientY; look.idle = 0; }); for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => { if (e.pointerId === by) look.drag = false; });
   const has = (...a) => (a.some((c) => k.has(c)) ? 1 : 0), dz = (v) => (Math.abs(v) < 0.14 ? 0 : v);
   return {
-    look, on: (c, f) => press.set(c, f), invert: false,
+    look, touch, on: (c, f) => press.set(c, f), invert: false,
     read(dt) {
       const g = [...(navigator.getGamepads?.() || [])].find(Boolean); if (g) { pad.x = dz(g.axes[0] || 0); pad.y = dz(g.axes[1] || 0); pad.t = (g.buttons[7]?.value || 0) - (g.buttons[6]?.value || 0); pad.b = g.buttons[0]?.pressed; look.x -= dz(g.axes[2] || 0) * dt * 2; if (dz(g.axes[2] || 0)) look.idle = 0; const now = g.buttons.map((b) => b.pressed); for (const [i, c] of [[1, 'Space'], [3, 'KeyC'], [9, 'Escape']]) if (now[i] && !was[i]) press.get(c)?.(); was = now; } else { pad.x = pad.y = pad.t = 0; pad.b = false; }
       look.idle += dt; if (!look.drag && look.idle > 1.3) { const e = ease(3, dt); look.x -= look.x * e; look.y -= look.y * e; }
-      const up = has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') - st.y - pad.y;
-      return { x: clamp(has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + st.x + pad.x, -1, 1), y: clamp(this.invert ? -up : up, -1, 1), t: clamp(has('KeyE') - has('KeyQ') + (hold.up ? 1 : 0) - (hold.down ? 1 : 0) + pad.t, -1, 1), boost: !!(has('ShiftLeft', 'ShiftRight') || pad.b) };
+      const up = has('KeyW', 'ArrowUp') - has('KeyS', 'ArrowDown') + touch.y - pad.y;
+      return { x: clamp(has('KeyD', 'ArrowRight') - has('KeyA', 'ArrowLeft') + touch.x + pad.x, -1, 1), y: clamp(this.invert ? -up : up, -1, 1), t: clamp(has('KeyE') - has('KeyQ') + pad.t, -1, 1), boost: !!(has('ShiftLeft', 'ShiftRight') || pad.b) };
     },
   };
 }
