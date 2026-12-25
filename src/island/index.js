@@ -37,7 +37,7 @@ function trackMaterial() {
 /** say(line): something for the captain to remark on. warm(object): gets its materials ready before it is first seen. small: a phone or tablet. */
 export function createIsland({ renderer, ground, city, trees, roads, glints, small = false, say = () => {}, warm = () => {} }) {
   const base = new URL('island/', document.baseURI), slots = SLOTS[+small], reach = REACH[+small], group = new THREE.Group(), track = trackMaterial(), beam = new THREE.MeshStandardMaterial({ color: '#a9a59c', roughness: 0.9 }), unit = new THREE.BoxGeometry(1, 1, 1); group.visible = false; group.matrixAutoUpdate = false;
-  let state = 'shut', index = null, worker = null, asked = 0, sectors = [], cells = [], grid = null, where = null, trains = null, cars = null, rail = null, chart = null, routes = null, airports = [], airliners = null, models = null, clock = Math.random() * 1800, stops = [], late = 0, told = false, next = 0, reopen = 0, turn = 0;
+  let state = 'shut', index = null, worker = null, asked = 0, sectors = [], cells = [], grid = null, where = null, trains = null, cars = null, rail = null, chart = null, routes = null, airports = [], airliners = null, models = null, clock = Math.random() * 1800, late = 0, told = false, next = 0, reopen = 0, turn = 0;
   const waiting = new Map(), chores = [], free = [], fading = new Set(), hidden = [], log = { requests: 0, bytes: 0, failed: 0, dropped: 0, ms: [] }; // log: for measuring
 
   // ---------------------------------------------------------------- the worker
@@ -71,7 +71,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
     const [bytes, tag] = index.files['rail.bin']; log.requests++;
     ask({ do: 'rail', url: url('rail.bin', tag) }, (error, out) => {
       if (error) { console.warn('The railway did not load:', error); log.failed++; setTimeout(() => railway(tries + 1), Math.min(60, 4 * 2 ** tries) * 1000); return; } log.bytes += bytes;
-      rail = out; trains = createTrains(out); group.add(trains.group); city.hide(out.hide, group.visible); chores.push(() => { trees.thin(out.strip); trees.hide(group.visible); }); stops = out.stations; routes = new Map(); for (const r of out.runs) { const p = routes.get(r.line) || routes.set(r.line, new Path2D()).get(r.line); for (let i = 0; i < r.p.length; i += 3) i ? p.lineTo(r.p[i], r.p[i + 1]) : p.moveTo(r.p[i], r.p[i + 1]); }
+      rail = out; trains = createTrains(out); group.add(trains.group); city.hide(out.hide, group.visible); chores.push(() => { trees.thin(out.strip); trees.hide(group.visible); }); routes = new Map(); for (const r of out.runs) { const p = routes.get(r.line) || routes.set(r.line, new Path2D()).get(r.line); for (let i = 0; i < r.p.length; i += 3) i ? p.lineTo(r.p[i], r.p[i + 1]) : p.moveTo(r.p[i], r.p[i + 1]); }
       for (const c of out.chunks) chores.push(() => { const o = []; if (c.track) o.push(new THREE.Mesh(attributes(c.track, TRACK), track)); if (c.hall) o.push(new THREE.Mesh(attributes(c.hall, WALLS), facadeMaterial())); if (c.piers.length) { const m = new THREE.InstancedMesh(unit, beam, 0); m.instanceMatrix = new THREE.InstancedBufferAttribute(c.piers, 16); m.count = c.piers.length / 16; m.computeBoundingSphere(); o.push(m); } for (const m of o) { solid(m); m.userData.mid = [c.x, c.z]; m.userData.rail = true; } c.meshes = o; });
       chores.push(() => { snowify(group); warm(group); });
     });
@@ -128,7 +128,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
     } where.needsUpdate = true;
   }
 
-  // ---------------------------------------------------------------- every frame, while somebody flies
+  // ---------------------------------------------------------------- every frame, while somebody flies or is about to
   const want = [], P = new THREE.Vector3(), SIZE2 = new THREE.Vector2();
   function plan(fly) {
     const now = performance.now(); P.copy(fly.pos).addScaledVector(fly.fwd, Math.min(1100, fly.speed * AHEAD)); let busy = 0; want.length = 0;
@@ -142,11 +142,15 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
     hidden.length = 0; for (const m of group.children) { const at = m.userData.mid; if (!at) { hidden.push(m); continue; } const d = Math.hypot(at[0] - eye.x, at[1] - eye.z); if (m.userData.rail) m.visible = d < 8500; if (m.userData.dry || d > 3300) hidden.push(m); }
     const [near, far] = small ? [TREES[0] * 0.7, TREES[1] * 0.75] : TREES; for (const o of sectors) if (o) for (const t of o.trees) { const d = Math.hypot(t.x - eye.x, t.z - eye.z, eye.y * 0.8); for (const [m, hi, lo] of t.sets) { m.visible = d < far; m.geometry = d < near ? hi : lo; } }
   }
-  function update(dt, fly, camera, still = false) {
-    const eye = camera.position;
-    if (state === 'shut' && performance.now() > reopen) start(); if (state !== 'open') return; const t = performance.now(); if (t > next) { next = t + 220; plan(fly); } if (turn++ % 6 === 0) sift(eye);
+  /** Keeps the map coming round the plane, or round where a flight is about to start: fly needs no more than pos, fwd and speed. False while there is no map. */
+  function supply(dt, fly) {
+    if (state === 'shut' && performance.now() > reopen) start(); if (state !== 'open') return false; const t = performance.now(); if (t > next) { next = t + 220; plan(fly); }
     do chores.shift()?.(); while (chores.length && performance.now() - t < 1.5);
     if (fading.size) { for (const o of fading) { o.fade = Math.min(1, o.fade + dt * 1.4); mask(o); if (o.fade >= 1) fading.delete(o); } }
+    return true;
+  }
+  function update(dt, fly, camera, still = false) {
+    const eye = camera.position; if (!supply(dt, fly)) return; if (turn++ % 6 === 0) sift(eye);
     for (const o of group.children) if (o.userData.lamps) o.visible = U.uNight.value > 0; if (trains) trains.update(still ? 0 : dt, eye); const dots = glints.material.uniforms.uPR.value; cars.update(still ? 0 : dt, fly, eye, camera.quaternion, dots); if (!still) clock += dt;
     if (airliners) { airliners.update(clock, eye, camera.quaternion, dots); for (const o of airports) if (o.field) o.field.update(clock, eye, (2 * Math.tan((camera.fov * Math.PI) / 360)) / renderer.getDrawingBufferSize(SIZE2).y, dots); }
     const here = under(fly.pos.x, fly.pos.z); late = here && !here.shore && here.state !== 'failed' ? late + dt : 0;
@@ -159,11 +163,12 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   function drawSectors(g, x, z, r, unit) {
     if (state !== 'open') return; for (const s of sectors) if (s?.map && !s.core && gap(x, z, s.x, s.z, grid.size) < r) g.drawImage(s.map, s.x, s.z, grid.size, grid.size); if (!routes) return;
     g.lineJoin = 'round'; for (const wide of [30, 18]) for (const [k, p] of routes) { g.strokeStyle = wide === 30 ? '#fff' : rail.lines[k].colour; g.lineWidth = wide * unit; g.stroke(p); }
-    g.fillStyle = '#fff'; g.strokeStyle = '#0c2350'; g.lineWidth = 9 * unit; for (const s of stops) if (Math.hypot(s.x - x, s.z - z) < r) { g.beginPath(); g.arc(s.x, s.z, 26 * unit, 0, 7); g.fill(); g.stroke(); }
   }
+  /** Is there an island to fly to? Its map is here, or has just been asked for. */
+  const charted = () => state === 'open' || (state === 'opening' && !log.failed);
   /** How far outside the island's waters a place is, in metres, and the way back: [metres, x, z]. Null while there is no island to fly to. */
   function beyond(x, z) {
-    if (state !== 'open') return null; const p = index.range, n = p.length; let best = Infinity, bx = 0, bz = 0, inside = false;
+    if (!charted()) return null; if (state !== 'open') return [0, x, z]; const p = index.range, n = p.length; let best = Infinity, bx = 0, bz = 0, inside = false;
     for (let i = 0, j = n - 2; i < n; j = i, i += 2) { const ax = p[j], az = p[j + 1], dx = p[i] - ax, dz = p[i + 1] - az, t = THREE.MathUtils.clamp(((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1), 0, 1), qx = ax + dx * t, qz = az + dz * t, d = Math.hypot(x - qx, z - qz); if (d < best) { best = d; bx = qx; bz = qz; } if (az > z !== p[i + 1] > z && x < (dx * (z - az)) / dz + ax) inside = !inside; }
     return [inside ? -best : best, bx + (-3000 - bx) * 0.15, bz + (-4000 - bz) * 0.15];
   }
@@ -174,6 +179,6 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   }
   addEventListener('online', () => { reopen = 0; for (const o of [...sectors, ...cells, ...airports]) if (o) o.again = 0; });
   return {
-    group, hidden, log, start, update, drawMap, drawSectors, beyond, note, show(on) { if (on === group.visible) return; group.visible = on; if (rail) { city.hide(rail.hide, on); trees.hide(on); } for (const o of airports) if (o.state === 'ready') city.hide(o.field.out.hide, on); roads.clear = on ? (x, z) => state === 'open' && under(x, z)?.drives : null; if (on) told = false; }, get state() { return state; }, get trains() { return trains; }, get cars() { return cars; }, get rail() { return rail; }, get airports() { return airports; }, get airliners() { return airliners; }, get clock() { return clock; }, set clock(t) { clock = t; }, get index() { return index; }, get sectors() { return sectors.filter(Boolean); }, get cells() { return cells; }, get chores() { return chores.length; },
+    group, hidden, log, start, supply, update, drawMap, drawSectors, beyond, note, show(on) { if (on === group.visible) return; group.visible = on; if (rail) { city.hide(rail.hide, on); trees.hide(on); } for (const o of airports) if (o.state === 'ready') city.hide(o.field.out.hide, on); roads.clear = on ? (x, z) => state === 'open' && under(x, z)?.drives : null; if (on) { told = false; turn = 0; } }, get state() { return state; }, get charted() { return charted(); }, get trains() { return trains; }, get cars() { return cars; }, get rail() { return rail; }, get airports() { return airports; }, get airliners() { return airliners; }, get clock() { return clock; }, set clock(t) { clock = t; }, get index() { return index; }, get sectors() { return sectors.filter(Boolean); }, get cells() { return cells; }, get chores() { return chores.length; },
   };
 }

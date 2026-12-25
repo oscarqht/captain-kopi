@@ -1,0 +1,32 @@
+
+> captain-kopi@1.0.0 build
+> vite build
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 110 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-C48lqf_n.js
+[plugin vite:singlefile] Inlining: style-D_fEb43s.css
+computing gzip size...
+dist/index.html  15,270.65 kB │ gzip: 10,262.19 kB
+
+✓ built in 896ms
+
+> captain-kopi@1.0.0 build:showroom
+> vite build --config vite.showroom.config.js
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 20 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: showroom-CHE5OHva.js
+[plugin vite:singlefile] Inlining: style-Ce6U5Gxv.css
+computing gzip size...
+dist/showroom.html  1,031.40 kB │ gzip: 466.62 kB
+
+✓ built in 213ms

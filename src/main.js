@@ -17,6 +17,10 @@ import { CREW } from './crew.js';
 import { createPost } from './post.js';
 import { createFlight, createInput } from './flight.js';
 import { createGates, createEffects, ROUTE, FINISH } from './rounds.js';
+import { STARTS } from './starts.js';
+import { createGuide } from './guide.js';
+import { createAtlas } from './atlas.js';
+import { PLACES, metres } from './places.js';
 import { createCityLights, createSmoke } from './lights.js';
 import { createAudio } from './audio.js';
 import { createWeather, WEATHERS, WEATHER_ORDER } from './weather.js';
@@ -59,7 +63,7 @@ async function boot() {
   for (const c of Object.values(cast)) snowify(c.root, { plane: true, amount: 0.72 });
   snowify(city.group); snowify(marks.group); snowify(detail.group); snowify(trees.group, { amount: 0.86 }); snowify(roads.group, { amount: 0.62 }); snowify(streets.group, { moving: true, amount: 0.8 }); snowify(harbour.group, { moving: true });
 
-  const S = { mode: 'title', choosing: false, kind: 'free', paused: false, time: 0, clock: 0, gate: 0, cam: 0, stamps: new Set(store.get('stamps', [])), hint: 0, done: false, away: 0, warned: 0, wheel: 0 };
+  const S = { mode: 'title', choosing: false, kind: 'free', paused: false, time: 0, clock: 0, gate: 0, cam: 0, stamps: new Set(store.get('stamps', [])), hint: 0, done: false, away: 0, warned: -99, wheel: 0 };
 
   // ---------------------------------------------------------------- captain's chatter
   let speechT = 0, actT = 0, armW = 1, queue = null; const talkTo = $('speech');
@@ -68,7 +72,7 @@ async function boot() {
 
   const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
   let seen = 0, pressed, clicked = -1e3; // when the screen now up was first drawn, when a finger or a mouse button last went down on it, and when that last did something
-  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); island.show(n === 'play' || n === 'pause'); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); trailer.home(n === 'title'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
+  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); island.show(n === 'play' || n === 'pause' || n === 'map'); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); trailer.home(n === 'title'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
   // A tap meant for the last screen must not press what the new one puts under it: one made before the new screen was there to see, or the rest of a double tap.
   addEventListener('pointerdown', (e) => { pressed = e.timeStamp; }, true);
   addEventListener('click', (e) => { if (!e.detail) return; const at = pressed ?? e.timeStamp; if (seen >= clicked && at < Math.max(seen, clicked + 350)) { e.preventDefault(); e.stopPropagation(); } else clicked = at; }, true); // no detail: it came from a key
@@ -99,6 +103,16 @@ async function boot() {
   const setCrew = (id) => { const d = CREW.find((c) => c.id === id) || CREW[0], fresh = d !== who; who = d; mark(pilots, d.id); $('with').textContent = d.by; if (fresh) { fleet.board(captain = cast[d.id]); if (S.mode === 'title') greet(); else fleet.seat(); } };
   const pilots = cards('crew', CREW, (id) => { setCrew(id); store.set('crew', who.id); });
 
+  // ---------------------------------------------------------------- choosing where a free flight starts
+  const place = (id) => STARTS.find((p) => p.id === id) || STARTS[0], showStart = dropdowns('start', STARTS.map((p) => p.id), (id) => place(id).name, (id) => { from = place(id); store.set('start', id); tellStart(); });
+  let from = place(store.get('start', 'bay')), offered = null; const ahead = { pos: V(0, 0, 0), fwd: V(0, 0, 0), speed: 70 }; // offered: whether the page lets one choose the places that take the island's map
+  const origin = () => (from.far && !island.charted ? STARTS[0] : from), tellStart = () => { showStart(origin().id); $('fpFrom').textContent = `From ${origin().name}`; };
+  /** Every frame of the flight page: offers the places there is a map of, and has it fetched round the one chosen, to be there when the flight begins. */
+  function scout(dt) {
+    const on = island.charted; if (on !== offered) { offered = on; for (const o of $('fpStart').options) { const p = place(o.value); o.disabled = !!p.far && !on; o.text = p.name + (o.disabled ? ' (needs the full map)' : ''); } tellStart(); }
+    const [x, y, z, h] = origin().at; ahead.pos.set(x, y, z); ahead.fwd.set(Math.sin(h), 0, -Math.cos(h)); island.supply(dt, ahead);
+  }
+
   const BAY = V(-292, 0, -118), BAY_PREVIEW_ANGLE = Math.PI / 6;
   // The title camera is west of the bay. Show the nose and the captain’s side of the float.
   const BAY_HEADING = -Math.PI / 2 - BAY_PREVIEW_ANGLE;
@@ -106,9 +120,9 @@ async function boot() {
   function moor(choosing) { if (S.mode !== 'title') aside = +choosing; S.mode = 'title'; S.choosing = choosing; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true); greet(); talkTo.classList.remove('on'); showBest(); setScreen(choosing ? 'flight-pick' : 'title'); }
   const title = () => moor(false), hangar = () => { moor(true); island.start(); $('goFree').focus(); }, home = () => { title(); $('goFlight').focus(); };
   function start(kind) {
-    audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; fleet.seat(); captain.say('fly', 0, 0);
-    if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { fly.set(-950, 230, 2350, 0.42, 70, 0.58); gates.group.visible = false; say(fleet.id === 'plane' ? 'No plan, no hurry. Best kind of flying.' : fleet.def.hello, 'wave'); }
-    camPos.copy(fly.pos).addScaledVector(fly.fwd, -26).add(V(0, 9, 0)); setScreen('play'); canvas.focus?.(); document.activeElement?.blur?.();
+    audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; fleet.seat(); captain.say('fly', 0, 0); $('mapKey').hidden = $('setTarget').hidden = kind !== 'free';
+    if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { const p = origin(); fly.set(...p.at, 70, 0.58); gates.group.visible = false; say(p.hello || (fleet.id === 'plane' ? 'No plan, no hurry. Best kind of flying.' : fleet.def.hello), 'wave'); }
+    guide.set(guide.target); camPos.copy(fly.pos).addScaledVector(fly.fwd, -26).add(V(0, 9, 0)); setScreen('play'); canvas.focus?.(); document.activeElement?.blur?.();
   }
   function pause(on, result) { if (S.mode !== 'play') return; S.paused = on; $('pauseTitle').textContent = result ? result.title : 'Paused'; $('result').hidden = !result; $('result').textContent = result?.text || ''; $('resume').textContent = result ? 'Fly on' : 'Keep flying'; setScreen(on ? 'pause' : 'play'); if (on) $('resume').focus(); else { audio.start(); document.activeElement?.blur?.(); } } // phones cut the sound when you switch apps
   function finish() {
@@ -121,7 +135,7 @@ async function boot() {
   const playing = () => S.mode === 'play' && !S.paused; const CAMS = ['Chase', 'Captain', 'Wing', 'Cockpit'];
   const nextCam = () => { if (playing()) { S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
   const setSmoke = (on) => { S.smoke = on; tell('KeyF', `Smoke: ${on ? 'on' : 'off'}`); }, setSound = (on) => tell('KeyM', `Sound: ${on ? 'on' : 'off'}`); setSmoke(false); setSound(true); $('lift').onclick = () => { pause(false); input.touch.tap('KeyB'); };
-  input.on('KeyC', nextCam); input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') setSmoke(!S.smoke); }); input.on('KeyM', () => setSound(audio.toggle())); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => { if (S.mode === 'play') pause(!S.paused); else if (S.mode === 'title' && S.choosing) home(); }); input.on('KeyP', () => S.mode === 'play' && pause(!S.paused));
+  input.on('KeyC', nextCam); input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') setSmoke(!S.smoke); }); input.on('KeyM', () => setSound(audio.toggle())); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => { if (atlas.open) closeMap(); else if (S.mode === 'play') pause(!S.paused); else if (S.mode === 'title' && S.choosing) home(); }); input.on('KeyP', () => S.mode === 'play' && !atlas.open && pause(!S.paused));
   const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n] || who.clear, n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
   input.on('KeyG', nextSky); input.on('KeyR', () => { if (playing()) nextSky(); });
   input.on('KeyB', () => { if (playing()) { fly.rescue(); input.aim.on = false; snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
@@ -133,9 +147,20 @@ async function boot() {
   const drawMap = () => {
     const W = 360, k = 0.13 / (S.kind === 'free' && island.state === 'open' ? 1 + 1.9 * smoothstep(fly.pos.y, 380, 1300) : 1), unit = 0.13 / k; map.setTransform(1, 0, 0, 1, 0, 0); map.fillStyle = 'rgb(23,80,120)'; map.fillRect(0, 0, W, W); map.translate(W / 2, W / 2); map.rotate(-fly.heading); map.scale(k, k); map.translate(-fly.pos.x, -fly.pos.z); island.drawMap(map); map.drawImage(chart, CORE.x, CORE.z, CORE.w, CORE.h); island.drawSectors(map, fly.pos.x, fly.pos.z, W / 2 / k + 60, unit);
     for (const s of SIGHTS) { map.fillStyle = S.stamps.has(s.id) ? '#0b57c9' : '#fff'; map.strokeStyle = '#0c2350'; map.lineWidth = 16 * unit; map.beginPath(); map.arc(s.x, s.z, 52 * unit, 0, 7); map.fill(); map.stroke(); }
+    guide.drawMap(map, W / 2 / k, unit, S.kind === 'free');
     if (S.kind === 'tour' && !S.done) { const g = ROUTE[S.gate] || FINISH; map.strokeStyle = '#d8322c'; map.lineWidth = 44; map.beginPath(); map.arc(g[0], g[2], 95, 0, 7); map.stroke(); map.lineWidth = 16; map.setLineDash([60, 50]); map.beginPath(); map.moveTo(fly.pos.x, fly.pos.z); map.lineTo(g[0], g[2]); map.stroke(); map.setLineDash([]); }
     map.setTransform(1, 0, 0, 1, W / 2, W / 2); map.fillStyle = '#d8322c'; map.strokeStyle = '#fff'; map.lineWidth = 4; map.beginPath(); map.moveTo(0, -19); map.lineTo(14, 15); map.lineTo(0, 7); map.lineTo(-14, 15); map.closePath(); map.fill(); map.stroke();
   };
+
+  // ---------------------------------------------------------------- what is around, and a target to fly to
+  const within = (x, z) => { const out = island.beyond(x, z); return out ? out[0] <= 0 : Math.hypot(x + 400, z) < 9000; }; // as far as simulate() lets a free flight go
+  const guide = createGuide({ camera, fly, open: () => island.charted, tap: (p) => playing() && S.kind === 'free' && aimAt(p) });
+  const atlas = createAtlas({ island, chart, fly, guide, within, go: (p) => { closeMap(true); aimAt(p); }, drop: () => guide.set(null), back: () => closeMap() });
+  const called = ({ name }) => name.replace(/^(The|Your) /, (w) => w.toLowerCase()), aimAt = (p) => { guide.set(p); audio.chime(0); say(`${any(['Course set for', 'Next stop:'])} ${called(p)}. Follow the gold arrow.`, 'wave'); };
+  /** The big map opens over a free flight or its pause sheet, and closes to the same, or straight to the flight once a target is set. */
+  let sheet = false; const openMap = () => { if (S.mode !== 'play' || S.kind !== 'free' || atlas.open) return; sheet = S.paused; S.paused = true; setScreen('map'); atlas.show(true, input.touch.on); }, closeMap = (off) => { atlas.show(false); pause(sheet && !off); };
+  $('mapKey').onclick = $('setTarget').onclick = openMap; input.on('KeyN', () => (atlas.open ? closeMap() : openMap()));
+  input.on('KeyX', () => { if (!playing() || S.kind !== 'free') return; if (guide.target) { guide.set(null); say('No target, no hurry.'); return; } const p = guide.ahead(); if (p) aimAt(p); else say('Nothing with a name out there. Try the map.'); });
 
   // ---------------------------------------------------------------- cameras
   const camPos = V(0, 0, 0), camTo = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0), q = new THREE.Quaternion(); let snap = true, camRoll = 0, shake = 0; const lean = { x: 0, y: 0 }; // lean: how far the view turns ahead of the plane, towards where the mouse points it
@@ -200,6 +225,7 @@ async function boot() {
   const pointer = $('pointer'), sight = $('aim'), sp = V(0, 0, 0), dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW']; let hudT = 0;
   const setText = (e, t) => { if (e.textContent !== t) e.textContent = t; };
   function hud(dt) {
+    if (atlas.open) { atlas.update(); return; } guide.update(dt, S.kind === 'free');
     { const { aim, mouse } = input; let on = aim.on && !S.paused && S.cam % 3 === 0 && (mouse.still < 2.5 || Math.hypot(aim.yaw - fly.heading, aim.pitch - fly.pitch) > 0.06); // gone once the plane has come round
       if (on) { sp.set(Math.sin(aim.yaw) * Math.cos(aim.pitch), Math.sin(aim.pitch), -Math.cos(aim.yaw) * Math.cos(aim.pitch)); on = sp.dot(camera.getWorldDirection(b)) > 0.1; sp.multiplyScalar(900).add(fly.pos).project(camera); sight.style.transform = `translate(${((clamp(sp.x, -0.94, 0.94) * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((0.5 - clamp(sp.y, -0.9, 0.9) * 0.5) * innerHeight).toFixed(1)}px)`; } sight.classList.toggle('on', on); }
     if (S.kind === 'tour' && !S.done && S.mode === 'play') {
@@ -210,6 +236,7 @@ async function boot() {
     setText($('gSpeed'), String(Math.round(fly.speed * 3.6))); setText($('gAlt'), String(Math.max(0, Math.round(fly.pos.y - fly.rig.float)))); setText($('gTemp'), String(Math.round(weather.temp)).replace('-', '−')); setText($('gHead'), dirs[((Math.round(fly.heading / (Math.PI / 4)) % 8) + 8) % 8]); $('gThr').style.width = `${Math.round(fly.throttle * 100)}%`;
     setText($('stamps'), `${S.stamps.size} of ${SIGHTS.length} postcards`);
     if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Rounds complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with ${input.touch.on ? 'Power −' : 'Q'} and touch down gently`); }
+    else if (guide.target) { const p = guide.target, d = Math.hypot(p.x - fly.pos.x, p.z - fly.pos.z), min = Math.round(d / fly.speed / 60); setText($('taskMain'), `To ${called(p)}`); setText($('taskSub'), metres(d) + (fly.speed < 20 ? '' : min < 1 ? ', less than a minute' : `, about ${min} min`)); }
     else { setText($('taskMain'), 'Free flight'); const nx = SIGHTS.filter((s) => !S.stamps.has(s.id)).map((s) => [Math.hypot(s.x - fly.pos.x, s.z - fly.pos.z), s]).sort((p, r) => p[0] - r[0])[0]; setText($('taskSub'), nx ? `Next postcard: ${nx[1].name}, ${(nx[0] / 1000).toFixed(1)} km` : 'Every postcard collected'); }
     drawMap(); { const n = island.note(fly.pos.x, fly.pos.z); setText($('mapNote'), n); $('mapNote').hidden = !n; }
   }
@@ -229,6 +256,7 @@ async function boot() {
     if (fly.water && fly.speed > 6 && fly.rig.wake) fx.wake(fly.pos, fly.heading, fly.speed, dt, fly.rig.wake);
     if (S.kind === 'tour' && !S.done) { S.clock += dt; if (S.gate < ROUTE.length && gates.passed(S.gate, fly.pos, dt)) { S.gate++; audio.chime(S.gate); fx.confetti(fly.pos, fly.fwd, fly.speed); const l = { 1: 'One down. Straight between the towers!', 4: 'Lovely flying. Nobody spill the kopi.', 7: 'Up we go, over the boat on the roof!', 10: 'Mind the skyscrapers. They never give way.', [ROUTE.length]: 'That\'s the lot! Set her down in Marina Bay.' }[S.gate]; if (l) say(l, 'cheer'); else captain.say('cheer', S.time, 1.3); } gates.focus(S.gate); }
     for (const s of SIGHTS) if (!S.stamps.has(s.id) && Math.hypot(s.x - fly.pos.x, (s.y - fly.pos.y) * 0.7, s.z - fly.pos.z) < s.r) { S.stamps.add(s.id); store.set('stamps', [...S.stamps]); card.lastElementChild.textContent = s.name; card.classList.add('on'); cardT = 4.2; audio.stamp(); say(who.sights[s.id] || s.line, 'wave'); break; }
+    { const p = S.kind === 'free' && guide.arrived(); if (p) { audio.chime(3); fx.confetti(fly.pos, fly.fwd, fly.speed); if (cardT <= 0) say(`Here we are: ${called(p)}.`, 'cheer'); } } // a new postcard has a line of its own
     { const dx = fly.pos.x - 515, dz = fly.pos.z + 653, side = dx * 0.613 + dz * 0.79; if (side * S.wheel < 0 && Math.abs(side) < 30 && Math.hypot(dx * 0.79 - dz * 0.613, fly.pos.y - 90) < 71) { audio.bell(); fx.confetti(fly.pos, fly.fwd, fly.speed); say('Through the wheel! Don\'t tell the harbour master.', 'cheer'); } S.wheel = side; }
     if (cardT > 0 && (cardT -= dt) <= 0) card.classList.remove('on');
   }
@@ -259,12 +287,12 @@ async function boot() {
     const body = fleet.ride.root; body.position.copy(fly.pos); body.quaternion.copy(fly.quat); body.updateMatrix(); SNOW.uSnowInv.value.copy(body.matrix).invert(); const thr = S.mode === 'title' ? 0 : Math.max(0.25, fly.throttle + fly.boost * 0.4); PLUME.value = 1 - 0.45 * U.uNight.value; if (!S.paused) fleet.update(S.time, dt, thr, S.mode === 'play', !field.isLand(fly.pos.x, fly.pos.z));
     furWind.value = lerp(furWind.value, S.mode === 'title' ? 0.12 : clamp(fly.speed / 95, 0.1, 1.1), 0.08); if (speechT > 0 && (speechT -= dt) <= 0) talkTo.classList.remove('on');
     if (!S.paused) captain.update(S.time, dt, { roll: S.mode === 'title' ? 0 : fly.ix, pitch: fly.iy, talking: speechT > 0.6, stand: S.mode === 'title' && fleet.id === 'plane' }); if (!S.paused) { actT -= dt; armW = lerp(armW, actT > 0 ? 0 : 1, 1 - Math.exp(-dt * 6)); fleet.arms(S.time, armW); }
-    roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); if (S.mode === 'play') island.update(dt, fly, camera, S.paused); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
+    roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); if (S.mode === 'play') island.update(dt, fly, camera, S.paused); else if (S.choosing) scout(dt); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
     if (weather.name !== 'snow') S.iced = false; else if (!S.iced && playing() && weather.glass.frost > 0.45) { S.iced = true; say(who.iced, 'hold'); }
     post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
     audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
   }
-  let last = 0; const loop = (now) => { requestAnimationFrame(loop); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (S.manual || (trailer.open && S.time > 1)) return; adapt(raw); update(Math.min(raw, 0.05)); render(raw); }; // behind the trailer the home screen holds still, once it has been drawn
+  let last = 0; const loop = (now) => { requestAnimationFrame(loop); const raw = Math.min(0.25, (now - last) / 1000 || 0.016); last = now; if (S.manual || (trailer.open && S.time > 1)) return; if (!atlas.open) adapt(raw); update(Math.min(raw, 0.05)); if (!atlas.open) render(raw); }; // behind the trailer the home screen holds still, once it has been drawn, and nothing shows behind the big map
 
   // Build and draw everything there is to choose from behind the loading screen, so switching only swaps cached models. What is drawn is the picture for its button.
   const shoot = (button, [away, above, aim], fov) => {
@@ -300,7 +328,7 @@ async function boot() {
   await progress(0.992, 'Waking the neighbours'); { const was = S.mode; S.mode = 'street'; street.group.visible = true; renderer.setRenderTarget(post.main); await renderer.compileAsync(street.group, camera, scene); street.dressRehearsal(() => render(0.016)); S.mode = was; fleet.seat(); greet(); }
   setRide(savedRide.id); showBest();
   await progress(1); document.querySelector('.modes').inert = false; setScreen('title'); requestAnimationFrame(loop);
-  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, street, input, FLEET, city, harbour, island, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
+  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, street, input, FLEET, city, harbour, island, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, STARTS, PLACES, guide, atlas, get scale() { return scale; }, snap: () => { snap = true; } };
 }
 
 boot().catch((e) => { console.error(e); document.querySelector('.modes').style.visibility = 'hidden'; $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });

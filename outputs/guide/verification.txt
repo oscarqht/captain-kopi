@@ -1,0 +1,43 @@
+GTA Singapore, names over landmarks and stations and a target to fly to: verification
+Target: dist/index.html and dist/island/, production build (index.html sha256 begins d21d9f91e40420f1). Built again from the working tree at the end: the same 218 files, byte for byte. "Before" is commit 1531523. The build also holds the choice of where a free flight starts, see outputs/starts.
+The repository has no test or type-check script; these ran from throwaway scripts outside it. All of it was run on this build, and the pictures and the recording are from it.
+Browsers: headless Chrome 159 unless it says otherwise, on an Apple M1 Pro, macOS 27, from a local web server. 1280x720 unless it says otherwise.
+Pictures could not be opened for viewing in this session. They were judged by measuring where everything sits on the page and by on-device text recognition, which reads the names, distances and buttons on all eight, bar a slip here and there. So nobody has looked at them yet: how it all looks is for you to judge.
+
+NAMES IN THE AIR
+- 260 places: 184 stations and 76 landmarks. The bake of the stations was run twice and gave the same file.
+- A name points at its place in the very frame that is drawn: 0.5 pixels off at worst over 4,343 looks, hard turns and the cockpit view included.
+- Five flights of 7 s, over the bay, town, the heartland, Changi and in a tight turn: a name lay on another, or on a button, in 4 of 338 looks, in passing. 5 names were gone again within 0.7 s, 4 of them in the turn.
+- The rounds keep to about 5 names at once. One lay on the arrow to the next lifebuoy in 3 of 293 looks. The marker of the target does not show there.
+
+THE TARGET: 14 checks passed
+- Set with X, on the map, in the list, or as a pin; cleared with X or on the map; kept through a pause, a new start and a round in between; gone on arrival, with a word from whoever flies.
+- Letters typed in the search are not the game's keys, the flight waits while the map is open, and Escape goes back to where one came from, flight or pause sheet. Eight searches, among them "st johns", "one north" and "zoo", find the place they should.
+- The gold marker, for 720 mixes of view, distance, height and bearing at each of 9 screen sizes: always whole on the screen, on the side to turn to, and clear of the buttons and gauges. A place almost straight below gets an arrow pointing down.
+- Touch, 19 checks at 390x844, 844x390 and 820x1180: tapping a name, the little map, the marker and the button; picking a row; dragging and pinching the map.
+- The flight display at 12 sizes, from 320x568 to 1920x1080: "Set target" can be reached at all of them and nothing lies on anything else, but for the corners of the gauges and the little map in an 800x900 window. Those meet by 4 pixels, as they did before.
+
+OTHER BROWSERS
+- Firefox 159, headless, the game in a frame and worked from the page around it: 9 names and 10 signs over the bay, none on another; the map with its 260 rows; Changi Airport searched, set and marked. No errors.
+- Safari's engine (WebKit on macOS), off screen: the same with Marina Bay Sands and HarbourFront, and the marker on the left and right after turning away. No errors.
+
+WITHOUT THE ISLAND'S MAP
+- Opened straight from disk, or with the list of the island missing: the 78 places in the middle of town have names and can be the target; the others are left out. While the map is only late, all 260 are there.
+
+THE REST OF THE GAME: 99 checks passed
+- 18: the rounds with all 14 lifebuoys and the landing, Street Mode there and back, pause, vehicles, hours, weather. 25: the map late, broken or out of reach. 49: the eight starts, and the same faults there. 7: the display at 7 sizes with a late sector.
+- The plan in .alpha-bro/preview.json, run as written on the working tree: up in 0.6 s, a flight from Changi, no errors. The plan was not changed.
+
+SPEED                                        before         now
+Opening the page to the home screen          7.6 s          7.5 s (middle of 5 runs, 7.3 to 7.9 s in both)
+index.html                                   15,224 KB      15,271 KB (gzip 10,242 and 10,262)
+Sent by 4 s into a flight from the bay       2.27 MB        2.27 MB, 26 requests, none failed
+Late frames in 8 s of flight, of some 480    bay 0, Changi 0, Jurong 0, Orchard Road 40
+                                                            bay 0, Changi 0, Jurong 0, Orchard Road 43
+What the names cost                                         0.14 to 0.19 ms a frame; about as many late frames with them as without
+Opening the big map                                         11 ms the first time, 9 ms after that; 0.6 to 8 ms a letter in the search
+
+Limits
+- Not tried on a real phone or tablet; touch was tried in Chrome's imitation of one.
+- On a screen as small as 320x568 the marker covers part of what somebody says, for the seconds it is up. There is no other room left, and it keeps clear of the buttons.
+- Orchard Road with the whole city in view draws too slowly for 60 frames a second on this computer, as before.
