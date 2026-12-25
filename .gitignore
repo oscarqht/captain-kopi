@@ -7,3 +7,4 @@ dist
 !.alpha-bro/preview.json
 .raft
 __pycache__
+.alpha-bro
