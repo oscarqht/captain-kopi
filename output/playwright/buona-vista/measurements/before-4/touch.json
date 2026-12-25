@@ -1,0 +1,61 @@
+{
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "bytes": 15272211,
+  "gzip": 10249882,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "hour": "day",
+  "sky": "clear",
+  "dpr": 3,
+  "scale": 1,
+  "msaa": 2,
+  "mapBytes": 2652622,
+  "requests": 19,
+  "failed": 0,
+  "sectors": 7,
+  "pilot": false,
+  "local": {
+    "meshes": 0,
+    "meshBytes": [],
+    "gridBytes": [],
+    "triangles": 0
+  },
+  "results": {
+    "entry": [
+      -7470,
+      172,
+      -2370,
+      -1.14
+    ],
+    "end": [
+      -8298.030222367644,
+      172,
+      -2750.550432545411
+    ],
+    "clearance": 82,
+    "resolution": [
+      390,
+      844
+    ],
+    "gameSeconds": 14.016000000000453,
+    "failures": 0,
+    "mapBytesEnd": 2927544,
+    "requestsEnd": 22,
+    "timings": {
+      "frames": 821,
+      "mean": 17.05,
+      "fps": 58.65,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.3,
+      "over33ms": 1,
+      "callsP50": 590,
+      "trianglesP50": 3558130
+    }
+  },
+  "errors": []
+}

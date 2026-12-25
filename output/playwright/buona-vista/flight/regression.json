@@ -1,0 +1,568 @@
+{
+  "desktop": {
+    "profile": "desktop",
+    "size": {
+      "width": 1280,
+      "height": 720
+    },
+    "chrome": "159.0.8154.113",
+    "samples": [
+      {
+        "label": "home",
+        "ms": 3017,
+        "fps": 19.9,
+        "drawn": 60,
+        "writes": 0,
+        "changes": [],
+        "calls": 951,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          4
+        ],
+        "shadow": 8192,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      },
+      {
+        "label": "flight",
+        "ms": 5016,
+        "fps": 60,
+        "drawn": 301,
+        "writes": 0,
+        "changes": [],
+        "calls": 1106,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          4
+        ],
+        "shadow": 8192,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      },
+      {
+        "label": "pause",
+        "ms": 4017,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          4
+        ],
+        "shadow": 8192,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      },
+      {
+        "label": "map",
+        "ms": 2017,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          4
+        ],
+        "shadow": 8192,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      },
+      {
+        "label": "storm",
+        "ms": 4016,
+        "fps": 60,
+        "drawn": 241,
+        "writes": 0,
+        "changes": [],
+        "calls": 1152,
+        "frozen": false,
+        "sky": "storm",
+        "scene": [
+          1280,
+          720,
+          4
+        ],
+        "shadow": 8192,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      },
+      {
+        "label": "street",
+        "ms": 2000,
+        "fps": 60,
+        "drawn": 120,
+        "writes": 0,
+        "changes": [],
+        "calls": 442,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          2
+        ],
+        "shadow": 9216,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      },
+      {
+        "label": "streetPause",
+        "ms": 4016,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          2
+        ],
+        "shadow": 9216,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      },
+      {
+        "label": "streetResume",
+        "ms": 2000,
+        "fps": 60,
+        "drawn": 120,
+        "writes": 0,
+        "changes": [],
+        "calls": 439,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          2
+        ],
+        "shadow": 9216,
+        "reflection": [
+          704,
+          396
+        ],
+        "failed": 0
+      }
+    ],
+    "errors": []
+  },
+  "touch": {
+    "profile": "touch",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "chrome": "159.0.8154.113",
+    "samples": [
+      {
+        "label": "home",
+        "ms": 3017,
+        "fps": 19.9,
+        "drawn": 60,
+        "writes": 0,
+        "changes": [],
+        "calls": 724,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      },
+      {
+        "label": "flight",
+        "ms": 5017,
+        "fps": 60,
+        "drawn": 301,
+        "writes": 0,
+        "changes": [],
+        "calls": 662,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      },
+      {
+        "label": "pause",
+        "ms": 4017,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      },
+      {
+        "label": "map",
+        "ms": 2000,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      },
+      {
+        "label": "storm",
+        "ms": 4016,
+        "fps": 60,
+        "drawn": 241,
+        "writes": 0,
+        "changes": [],
+        "calls": 698,
+        "frozen": false,
+        "sky": "storm",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      },
+      {
+        "label": "street",
+        "ms": 2017,
+        "fps": 54.5,
+        "drawn": 110,
+        "writes": 0,
+        "changes": [],
+        "calls": 379,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 6144,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      },
+      {
+        "label": "streetPause",
+        "ms": 4016,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 6144,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      },
+      {
+        "label": "streetResume",
+        "ms": 2017,
+        "fps": 59.5,
+        "drawn": 120,
+        "writes": 0,
+        "changes": [],
+        "calls": 375,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          390,
+          844,
+          2
+        ],
+        "shadow": 6144,
+        "reflection": [
+          256,
+          321
+        ],
+        "failed": 0
+      }
+    ],
+    "errors": []
+  },
+  "low": {
+    "profile": "low",
+    "size": {
+      "width": 1280,
+      "height": 720
+    },
+    "chrome": "159.0.8154.113",
+    "samples": [
+      {
+        "label": "home",
+        "ms": 3017,
+        "fps": 19.9,
+        "drawn": 60,
+        "writes": 0,
+        "changes": [],
+        "calls": 827,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      },
+      {
+        "label": "flight",
+        "ms": 9433,
+        "fps": 20.9,
+        "drawn": 197,
+        "writes": 0,
+        "changes": [
+          {
+            "width": 768,
+            "nextMs": 33.3
+          }
+        ],
+        "calls": 830,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          768,
+          432,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      },
+      {
+        "label": "pause",
+        "ms": 4017,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          768,
+          432,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      },
+      {
+        "label": "map",
+        "ms": 2016,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          768,
+          432,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      },
+      {
+        "label": "storm",
+        "ms": 4017,
+        "fps": 51.5,
+        "drawn": 207,
+        "writes": 0,
+        "changes": [],
+        "calls": 884,
+        "frozen": false,
+        "sky": "storm",
+        "scene": [
+          768,
+          432,
+          2
+        ],
+        "shadow": 4096,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      },
+      {
+        "label": "street",
+        "ms": 2000,
+        "fps": 49,
+        "drawn": 98,
+        "writes": 0,
+        "changes": [],
+        "calls": 434,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          2
+        ],
+        "shadow": 6144,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      },
+      {
+        "label": "streetPause",
+        "ms": 4016,
+        "fps": 0,
+        "drawn": 0,
+        "writes": 0,
+        "changes": [],
+        "calls": 0,
+        "frozen": true,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          2
+        ],
+        "shadow": 6144,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      },
+      {
+        "label": "streetResume",
+        "ms": 2017,
+        "fps": 55.5,
+        "drawn": 112,
+        "writes": 0,
+        "changes": [],
+        "calls": 431,
+        "frozen": false,
+        "sky": "clear",
+        "scene": [
+          1280,
+          720,
+          2
+        ],
+        "shadow": 6144,
+        "reflection": [
+          486,
+          274
+        ],
+        "failed": 0
+      }
+    ],
+    "errors": []
+  }
+}

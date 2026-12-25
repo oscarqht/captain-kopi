@@ -73,3 +73,15 @@ node outputs/performance-check/check.cjs dist low
 ```
 
 ![生产构建中切入自由飞行并操控飞机](outputs/performance-check/flight.jpg)
+
+## Buona Vista 飞行场景试点
+
+原版基线为 ae9f742，保留独立生产构建和原有 4 项单元测试结果。此环境默认跳过开发依赖，使用 `npm ci --include=dev`。只在飞行地图 08_07 分区处理 The Star Vista 和 Ghim Moh Link 22、23 座。三幢原楼均在内置建筑网格，分区另存碰撞轮廓。HDB Property Information 的两条记录均为 40 层。固定机位取证沿用生产页面和现有调试接口。
+
+已用原版和试点各取一轮 1600×900 日间晴天截图。试点接管分区加载和释放时的网格切换，按外轮廓确认楼宇，保留行车及铁路。第一轮浏览器检查通过，地图库无失败请求。近看仍需改善中庭前地、植物轮廓和起飞时的机身遮挡。
+
+2026-12-25 已完成本区试点。调整了起飞位置、开放中庭、露台和入口绿化，补齐 22、23 座窗带、走廊和天台，以及约 151 米的路缘和人行道。完整地图可从 Flight Mode → Start from → Buona Vista → Free flight 进入。直接打开文件时保留三个基本起点。固定地面机位只用于截图。
+
+- 运行 `npm run build`、`npm run build:showroom` 和 `node --test tests/*.test.js`。两次生产构建逐文件相同，10 项测试通过。与原版相比，地图文件未变，主页面按 Node 默认 gzip 计算增加 8,034 字节。
+- [取证脚本](outputs/buona-vista/check.cjs)在生产页面验证桌面和触控入口、暂停、中庭净空、原楼隐藏、细节距离和离区释放。60 秒无操作飞行最低净空 82 米。原有桌面、触控及低性能三套回归检查均通过。
+- [13 组固定机位](output/playwright/buona-vista/compare.html)包括 1.65 米地面视角和夜景。[四页报告](output/pdf/buona-vista.pdf)和[来源、复测方法](outputs/buona-vista/report.md)列出参考、估算和限制。共 24 次计时。桌面后两轮受共享主机高负载干扰。触控模拟不等于手机实测，四倍 CPU 降速时两个版本均低于 30 FPS。扩大前需复核真机和近期外墙颜色。

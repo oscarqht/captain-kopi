@@ -1,6 +1,6 @@
 import { Shape, buffers, cover, random } from './build.js';
 import { inside, outset } from '../outline.js';
-import KINDS from './planes.json';
+import KINDS from './planes.json' with { type: 'json' };
 
 // Runs in the worker: an airport from public/island/air/*.bin (tools/island/airport.py) as arrays to draw. What moves about on it is drawn by airliners.js and apron.js.
 /** What a face is made of, for the shader in apron.js. */
@@ -23,6 +23,9 @@ function lathe(S, x, z, y, rows, n = 20) { for (let i = 0; i + 1 < rows.length; 
 const turned = (P) => { let a = 0; P.forEach((p, i) => { const q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; }); return a < 0 ? [...P].reverse() : P; }; // so that an edge (dx, dz) looks out along (dz, -dx)
 function walls(S, P, y0, y1, col, what, glow = 0, tone = 0) { let u = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length], dx = b[0] - a[0], dz = b[1] - a[1], l = hypot(dx, dz); if (l > 0.02) face(S, [[a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]]], [dz, 0, -dx], col, what, [[u, 0], [u + l, 0], [u + l, y1 - y0], [u, y1 - y0]], glow, tone); u += l; }); }
 function lid(S, P, y, up, col, what, axis = [1, 0], glow = 0, tone = 0) { const t = cover(P); S.need(P.length, t.length); const k = S.n; for (const p of P) put(S, [p[0], y, p[1]], [0, up ? 1 : -1, 0], col, what, p[0] * axis[0] + p[1] * axis[1], p[1] * axis[0] - p[0] * axis[1], glow, tone); for (let i = 0; i < t.length; i += 3) up ? S.tri(k + t[i], k + t[i + 1], k + t[i + 2]) : S.tri(k + t[i], k + t[i + 2], k + t[i + 1]); }
+
+// The Buona Vista sector uses the same worker buffers, local frames and lettering.
+export { works, face, box, turned, walls, lid, GLYPHS };
 
 // ---------------------------------------------------------------- paint on the ground
 /** Strokes of the letters and figures that are painted, in a box one wide and one high. */

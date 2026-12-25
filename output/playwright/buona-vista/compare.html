@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-HK">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buona Vista · 飛行場景對照</title>
+<style>
+  :root { --ink: #112d39; --green: #036654; --paper: #f7f6ef; --rule: #c9d2ca; --dim: #496269; --sun: #ffac57; }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.55 system-ui, "PingFang HK", "Microsoft JhengHei", sans-serif; }
+  button, select { font: inherit; color: inherit; cursor: pointer; border: none; background: none }
+  a { color: var(--green); text-underline-offset: 4px }
+  button:hover, a:hover { color: #b43c08 }
+  :focus-visible { outline: 3px solid #ea7536; outline-offset: 2px }
+  .wrap { width: min(94%, 1600px); margin: auto }
+  header { background: var(--ink); color: white }
+  header .wrap, .bar, .actions, .status, .steps, footer, .bar>div { display: flex; align-items: center; gap: 12px }
+  header .wrap { min-height: 84px }
+  .route { width: 46px; color: var(--sun); flex: none }
+  h1, h2, p { margin: 0 }
+  h1 { font-size: clamp(25px,2.25vw,36px); line-height: 1.25; letter-spacing: -.035em; white-space: nowrap }
+  .code, .meter, .tag, .num { font: 600 12px/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .045em }
+  .code { color: #b8d8cf; letter-spacing: .125em; display: block }
+  .sub { border-left: 1px solid #567078; padding-left: 19px; margin-left: 8px; color: #deebe9; font-size: 15px }
+  .extra { margin-left: auto; display:flex; gap: 20px; font-size: 14px }
+  .extra a { color: white; text-decoration-color: #96b6b3 }
+  .extra a:hover { color: var(--sun) }
+  .grid { display: grid; grid-template-columns: 215px minmax(0,1fr); gap: clamp(20px,2.6vw,46px); padding: 24px 0 18px }
+  .side { border-right: 1px solid var(--rule); padding-right: 16px }
+  .side h3 { font-size: 15px; margin: 13px 0 5px 8px; font-weight: 720 }
+  .side h3:first-child { margin-top: 3px }
+  .side button { display: flex; align-items: center; width: 100%; text-align: left; padding: 7px 9px; margin: 1px 0; gap: 13px; font-size: 14px; border-radius: 5px }
+  .side button:hover { background: #e7eae3; color: var(--ink) }
+  .side button[aria-current] { background: var(--green); color: white; font-weight: 600 }
+  .num { color: var(--dim) }
+  [aria-current] .num { color: #aee6d5 }
+  select { display: none }
+  .bar, .status, footer { justify-content: space-between }
+  .bar { margin: 0 0 15px; flex-wrap: wrap }
+  h2 { font-size: clamp(20px,1.85vw,29px); line-height: 1.3; letter-spacing: -.025em }
+  .bar .meta { font-size: 13px; color: var(--dim); margin-top: 3px }
+  .bar .actions { gap: 2px; background: #e4e8e0; border-radius: 7px; padding: 4px }
+  .actions button { font-size: 14px; padding: 6px 13px; border-radius: 5px; font-weight: 550 }
+  .actions button[aria-pressed=true] { background: white; color: var(--green); box-shadow: 0 1px 3px #112d3924 }
+  #stage { --split: 45%; position: relative; background: var(--ink); border-radius: 8px; overflow: hidden;
+    aspect-ratio: 16/9; isolation: isolate; user-select: none }
+  figure { margin: 0; position: relative; overflow: hidden; background: var(--ink) }
+  img { width: 100%; aspect-ratio: 16/9; display: block }
+  #stage figure { position: absolute; inset: 0 }
+  #stage .old { clip-path: inset(0 calc(100% - var(--split)) 0 0); z-index: 1 }
+  .tag { position: absolute; left: 13px; top: 13px; color: white; background: #112d39ed; padding: 5px 11px; border-radius: 4px; font-size: 14px }
+  .new .tag { left: auto; right: 13px; background: #ffb15f; color: #253231 }
+  #stage input { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; width: 100%; height: 100%;
+    margin: 0; opacity: 0; z-index: 3; cursor: ew-resize; touch-action: pan-y }
+  #stage input::-webkit-slider-thumb { appearance: none; width: 1px; height: 1px }
+  #stage input::-moz-range-thumb { width: 1px; height: 1px }
+  #divider { position: absolute; top: 0; height: 100%; left: var(--split); width: 3px; transform: translateX(-50%); background: white;
+    box-shadow: 0 0 9px #0e1e2966; z-index: 2; display: grid; place-content: center; pointer-events: none }
+  #divider svg { border-radius: 50%; width: 44px; height: 44px; background: white; box-shadow: 0 2px 9px #0e1e2966; padding: 8px }
+  #stage:focus-within #divider svg { outline: 4px solid var(--sun) }
+  #stage:not([data-mode=wipe]) :is(input,#divider), [data-mode=before] .new, [data-mode=after] .old { display: none }
+  #stage:not([data-mode=wipe]) .old { clip-path: none }
+  #stage[data-mode=both] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; aspect-ratio: auto }
+  #stage[data-mode=both] figure { position: relative }
+  .status { margin: 14px 0; font-size: 13px; color: var(--dim); flex-wrap: wrap }
+  .status a { margin-left: 15px }
+  .status a:first-child { margin: 0 }
+  .steps { gap: 7px }
+  .steps button { width: 35px; height: 35px; border: 1px solid #9aaea7; border-radius: 50%; display: grid; place-items: center; font-size: 19px }
+  .steps button:hover { background: var(--ink); color: white }
+  .meter { min-width: 66px; text-align: center; color: var(--ink) }
+  .note { padding: 15px 18px; background: #e5ede4; border-left: 4px solid var(--green); font-size: 15px }
+  footer { border-top: 1px solid var(--rule); padding: 14px 0 22px; color: var(--dim); font-size: 13px; flex-wrap: wrap }
+  .sources { font-size: 11px }
+  #overview { padding: 4px 0 28px }
+  .sheet { break-inside: avoid }
+  .sheet h2 { display: flex; justify-content: space-between; align-items: center; font-size: 21px; margin: 17px 0 7px }
+  .sheet h2 small { font-size: 15px; letter-spacing: 0; color: var(--dim); font-weight: 500 }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px }
+  .pair img { border-radius: 4px }
+  @media(min-width: 1060px) and (max-aspect-ratio: 2/1) {
+    .grid { max-width: max(1040px, calc((100vh - 298px) * 1.778 + 268px)); margin: auto }
+  }
+  @media(max-width: 1030px) {
+    .side { display: none }
+    .grid { display: block; padding-top: 14px }
+    select { display: block; width: 100%; padding: 9px; border: 1px solid #93aba6; background: white; border-radius: 5px; margin-bottom: 16px }
+    .sub { display: none }
+  }
+  @media(max-width: 700px) {
+    header .wrap { min-height: 74px; gap: 8px }
+    .route { width: 30px }
+    .extra { flex-direction:column; gap: 2px; font-size: 12px }
+    .code { font-size: 10px }
+    .wrap { width: 93% }
+    .bar { gap: 9px; margin-bottom: 11px }
+    .bar .actions { width: 100% }
+    .actions button { flex: 1; padding: 6px }
+    .bar .meta { font-size: 12px }
+    .tag { top: 8px; left: 8px; font-size: 12px; padding: 3px 7px }
+    .new .tag { right: 8px }
+    #divider svg { width: 35px; height: 35px }
+    #stage[data-mode=both], .pair { grid-template-columns: 1fr }
+    .status { gap: 9px; margin: 12px 0 }
+    #hint { order: 3; width: 100% }
+    .note { padding: 12px; font-size: 14px }
+    .sheet h2 { display: block; font-size: 18px }
+    .sheet h2 small { display: block; font-size: 13px }
+  }
+  @media(max-width: 360px) {
+    .code { font-size: 9px; letter-spacing: .05em; white-space: nowrap }
+    .extra { font-size: 11px; white-space: nowrap }
+  }
+</style>
+<header><div class="wrap">
+  <svg class="route" viewBox="0 0 44 44" aria-hidden="true">
+    <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-dasharray="2.5 2.5" fill="none"/>
+    <path fill="currentColor" d="M35 8q2 2-4 9l-5 5 2 12-3 2-5-10-6 5v5l-2 1-2-5-5-2 2-2h5l5-6-10-5 2-3 12 2 5-5q7-5 9-3"/>
+  </svg>
+  <div><span class="code">FLIGHT MODE &nbsp; / &nbsp; 08·07</span><h1>Buona Vista</h1></div>
+  <p class="sub">飛行場景試點　原版與試點對照</p>
+  <div class="extra"><a id="jump" href="?overview">精選總覽</a><a href="../../pdf/buona-vista.pdf" target="_blank" rel="noopener">評估報告 PDF ↗</a></div>
+</div></header>
+<main class="wrap">
+  <div class="grid" id="viewer">
+    <nav class="side" aria-label="揀機位" id="list"></nav>
+    <section>
+      <select aria-label="揀機位" id="choice"></select>
+      <div class="bar">
+        <div aria-live="polite"><section><h2 id="title"></h2><p class="meta" id="meta"></p></section></div>
+        <div class="actions" role="group" aria-label="比較方式">
+          <button data-set="wipe">拉動</button><button data-set="both">並排</button><button data-set="before">原版</button><button data-set="after">試點</button>
+        </div>
+      </div>
+      <div id="stage" data-mode="wipe">
+        <figure class="old"><img id="old" alt=""><figcaption class="tag">原版</figcaption></figure>
+        <figure class="new"><img id="new" alt=""><figcaption class="tag">試點</figcaption></figure>
+        <input type="range" min="0" max="100" value="45" id="dividerInput" aria-label="原版佔畫面百分比">
+        <div id="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="status">
+        <div class="steps">
+          <button id="prev" aria-label="上一個機位">←</button><span id="count" class="meter"></span><button id="next" aria-label="下一個機位">→</button>
+        </div>
+        <span id="hint">左右拉動分界線，或者用方向鍵微調</span>
+        <span><a id="a" target="_blank" rel="noopener">原版大圖 ↗</a><a id="b" target="_blank" rel="noopener">試點大圖 ↗</a></span>
+      </div>
+      <p class="note" id="caption"></p>
+    </section>
+  </div>
+  <div id="overview" hidden></div>
+  <footer>
+    <span id="about">同一機位、視角同光照。車輛同列車位置可能有少量差異。</span>
+    <a href="../../../outputs/buona-vista/report.md" target="_blank" rel="noopener">來源同測試記錄 ↗</a>
+    <span class="sources">© OpenStreetMap contributors · EOX / Copernicus · HDB Property Information · 25 Dec 2026</span>
+  </footer>
+  <noscript>請開啟 JavaScript，或者直接睇 <a href="comparison.jpg">精選對照圖</a>。</noscript>
+</main>
+<script>
+const scenes = [
+  ['star-flight','The Star Vista','低飛輪廓',72,44,'原版係一座平頂樓。試點抬高上蓋，沿弧形玻璃幕牆分出兩道外挑簷篷，可以望穿下方入口。'],
+  ['star-ground','The Star Vista','正門全景',1.65,56,'由街角望向商場，留意上蓋兩端嘅高度、傾斜支柱，同下層退入去嘅露台。'],
+  ['atrium','The Star Vista','開放中庭',1.65,60,'原有外牆後退，前地接到兩邊商舖之間。台階、扶手電梯同座椅花槽按遊戲比例簡化。'],
+  ['blue-hour','The Star Vista','入夜後',1.65,56,'同一個藍調時段，睇下兩條弧形光帶、玻璃大堂同商舖燈光可唔可以保留地標輪廓。'],
+  ['valley-flight','Ghim Moh Valley','兩座低飛',70,53,'由車路望過去，左邊係 23 座，右邊係 22 座。兩座原有外框都保留咗，依家每座有一層大堂同 39 層窗帶。'],
+  ['valley-ground','Ghim Moh Valley','由街對面仰望',1.65,76,'橙色直條分段延伸到接近天台，中央白色走廊同兩邊灰色窗帶分開。闊鏡頭方便同時睇到兩座樓頂。'],
+  ['block-22','Ghim Moh Valley','22 座入口',1.65,56,'橙底白字標出 22 座。大堂上面有兩列走廊開口，兩邊係帶窗框、窗花同遮簷嘅住宅窗。'],
+  ['block-23','Ghim Moh Valley','23 座入口',1.65,56,'23 座用白底橙字，同 22 座嘅配色相反。底層百葉、閘門同樓上有部分推開嘅窗跟歷史相片取材。'],
+  ['windows','Ghim Moh Valley','住宅窗同走廊',34,48,'近距離睇橫向遮簷、直身結構、分格窗同打開嘅上懸窗。個別單位嘅窗花、窗簾同燈光由程式排列。'],
+  ['roof','Ghim Moh Valley','天台',184,46,'保留兩座唔同嘅平面形狀，加低圍牆、頂部格柵同機房。機房位置同高度屬估算。'],
+  ['path-flight','Ghim Moh Link','行人路低飛',23,47,'路緣沿車路轉彎，行人路接到 22 座門口，兩座中間保留車輛出入口。'],
+  ['path-ground','Ghim Moh Link','鋪磚同綠化',1.65,61,'近睇灰褐色錯縫地磚、紅磚收邊、混凝土路緣同種植帶。鋪法同植物分佈屬設計取捨。'],
+  ['area','Buona Vista','商場、鐵路同組屋',183,46,'左邊係 The Star Vista，右邊有兩座 Ghim Moh Valley。中間高架鐵路同原有道路都留喺原位。']
+];
+const $ = id => document.getElementById(id);
+const digits = i => String(i).padStart(2,'0');
+const file = (id,after) => (after ? 'after/' : 'before/') + id + '.jpg';
+const stamp = ([id,,,h,f]) => (id === 'blue-hour' ? '藍調' : '日間') + '晴天　·　' + h + ' m　·　垂直視角 ' + f + '°';
+function overview() {
+  $('viewer').hidden = true;
+  $('overview').hidden = false;
+  $('jump').href = 'compare.html';
+  $('jump').textContent = '全部 13 組機位';
+  for (const name of ['star-flight','valley-flight','windows','path-ground']) {
+    const scene = scenes.find(s => s[0] === name), [id, group, label] = scene;
+    const section = document.createElement('section');
+    section.className = 'sheet';
+    section.innerHTML = '<h2>' + group + '　' + label + '<small>' + stamp(scene) + '</small></h2><a class="pair" href="compare.html#' + id + '"></a>';
+    for (const after of [false,true]) {
+      const which = after ? '試點' : '原版';
+      section.lastElementChild.innerHTML += '<figure class="' + (after ? 'new' : 'old') + '"><img src="' + file(id,after) +
+        '" alt="' + label + ' ' + which + '"><figcaption class="tag">' + which + '</figcaption></figure>';
+    }
+    $('overview').append(section);
+  }
+}
+function compare() {
+  let pos, group, opt;
+  function show(index) {
+    pos = (index + scenes.length) % scenes.length;
+    const scene = scenes[pos], [id, name, label,,, note] = scene;
+    for (const [img,link,after] of [['old','a',false],['new','b',true]]) {
+      $(img).alt = name + ' ' + label + (after ? ' 試點' : ' 原版');
+      $(link).href = $(img).src = file(id,after);
+    }
+    $('title').textContent = name + ' · ' + label;
+    $('meta').textContent = stamp(scene) + '　·　1600 × 900';
+    $('caption').textContent = note;
+    $('choice').value = id;
+    $('count').textContent = digits(pos + 1) + ' / ' + scenes.length;
+    $('list').querySelector('[aria-current]')?.removeAttribute('aria-current');
+    $('list').querySelectorAll('button')[pos].setAttribute('aria-current','true');
+    if (location.hash.slice(1) !== id) location.hash = id;
+  }
+  function mode(name) {
+    $('stage').dataset.mode = name;
+    $('hint').hidden = name !== 'wipe';
+    document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === name));
+  }
+  scenes.forEach(([id, name, label], i) => {
+    if (name !== group) {
+      const title = document.createElement('h3');
+      title.textContent = group = name;
+      $('list').append(title);
+      opt = document.createElement('optgroup');
+      opt.label = name;
+      $('choice').append(opt);
+    }
+    const b = document.createElement('button');
+    b.innerHTML = '<span class="num">' + digits(i + 1) + '</span>' + label;
+    b.onclick = () => show(i);
+    $('list').append(b);
+    opt.append(new Option(label,id));
+  });
+  $('choice').onchange = e => show(scenes.findIndex(s => s[0] === e.target.value));
+  $('dividerInput').oninput = e => $('stage').style.setProperty('--split', e.target.value + '%');
+  $('prev').onclick = () => show(pos - 1);
+  $('next').onclick = () => show(pos + 1);
+  document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => mode(b.dataset.set));
+  const navigate = () => {
+    const i = Math.max(0,scenes.findIndex(s => s[0] === location.hash.slice(1)));
+    if (i !== pos) show(i);
+  };
+  window.onhashchange = navigate;
+  mode('wipe');
+  navigate();
+}
+if (new URLSearchParams(location.search).has('overview')) overview(); else compare();
+</script>
+</html>

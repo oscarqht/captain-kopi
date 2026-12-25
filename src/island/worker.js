@@ -4,6 +4,7 @@ import { lay } from './roads.js';
 import { airfield } from './airport.js';
 import { build } from './planes.js';
 import { groundHeight } from '../world.js';
+import { buildBuonaVista } from './buonaVista.js';
 
 // Fetches a piece of the map and gets it ready to draw, away from the frame loop. The files are made by tools/bake_island.py.
 const PLANE = 512, ROAD = 1024, GRID = 512, MINI = 256; // pixels across a sector: its planes, its roads, its height map and its picture on the little map
@@ -78,11 +79,23 @@ function dress(x, z, kind, road, top, lines, all, rnd, most) {
 }
 
 const JOBS = {
-  async sector({ url, c, r, most }, signal) {
+  async sector({ url, c, r, most, lots }, signal) {
     const [picture, body] = await open(url, signal), x = X0 + c * SIZE, z = Z0 + r * SIZE, rnd = random(7919 * (r * 97 + c) + 13), { near, ghosts, lines, decks, streets } = parse(await body, x + SIZE / 2, z + SIZE / 2), kind = await planes(picture), road = paint(lines, x - GUTTER, z - GUTTER);
     if (signal.aborted) throw new DOMException('', 'AbortError'); survey(near, 0.02); const top = heights([...near, ...ghosts], x, z), quarter = [0, 1, 2, 3].map(facades); raise(near, (px, pz) => quarter[(px > x + SIZE / 2 ? 1 : 0) + (pz > z + SIZE / 2 ? 2 : 0)], colours, rnd);
     const walls = quarter.map((q) => q.done()).filter(Boolean), deck = span(decks), { trees, lamps } = dress(x, z, kind, road, top, lines, near, rnd, most), map = await mini(kind, road), shore = new Uint8Array(PLANE * PLANE); for (let i = 0; i < shore.length; i++) shore[i] = kind[i * 4 + 2];
-    const drive = lay(streets, x + SIZE / 2, z + SIZE / 2), out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, count: near.length }; return [out, [kind.buffer, road.buffer, top.buffer, shore.buffer, map, ...walls.flatMap(buffers), ...(deck ? buffers(deck) : []), ...trees.flatMap((t) => [t.tree.buffer, t.palm.buffer]), ...(lamps ? buffers(lamps) : []), drive.P.buffer, drive.I.buffer]];
+    let pilot;
+    if (lots) {
+      // These three buildings are drawn by the base city. Only their collision
+      // outlines are in this file. Leave the original tree seed undisturbed.
+      const originals = lots.map(({ pts }) => ghosts.find(g => g.pts.length === pts.length &&
+        pts.every(([x, z]) => g.pts.some(p => p[0] === x && p[1] === z))));
+      if (originals.every(Boolean)) {
+        pilot = buildBuonaVista(lots, trees);
+        top.set(heights([...near, ...ghosts.filter(g => !originals.includes(g))], x, z));
+      }
+    }
+    const extra = pilot ? [...pilot.meshes, ...pilot.patches].flatMap(buffers) : [];
+    const drive = lay(streets, x + SIZE / 2, z + SIZE / 2), out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, pilot, count: near.length }; return [out, [...extra, kind.buffer, road.buffer, top.buffer, shore.buffer, map, ...walls.flatMap(buffers), ...(deck ? buffers(deck) : []), ...trees.flatMap((t) => [t.tree.buffer, t.palm.buffer]), ...(lamps ? buffers(lamps) : []), drive.P.buffer, drive.I.buffer]];
   },
   async cell({ url, c, r }, signal) {
     const [, body] = await open(url, signal), S = SIZE * CELL, x = X0 + c * S, z = Z0 + r * S, { near } = parse(await body, x + S / 2, z + S / 2), parts = Array.from({ length: 16 }, facades); survey(near, 0.01);

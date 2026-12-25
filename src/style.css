@@ -71,6 +71,7 @@ h1 { font: 400 min(clamp(54px, 11.5vmin, 138px), 13.8vw)/.9 'Bowlby One', Impact
 #pause h2 { font: 400 clamp(36px, 6vmin, 62px)/1 'Bowlby One', Impact, sans-serif; text-align: center; } #result { font-size: 23px; text-align: center; font-weight: 600; }
 table { border-spacing: 14px 9px; } th { text-align: right; font-weight: 600; white-space: nowrap; } td { padding-right: 18px; } kbd { font: 600 15px 'Barlow Semi Condensed', sans-serif; background: var(--cream); color: var(--ink); border-radius: 4px; padding: 3px 8px; }
 label { display: flex; gap: 9px; align-items: center; cursor: pointer; } input { width: 19px; height: 19px; accent-color: var(--red); } .credits { font-size: 14px; max-width: 46em; text-align: center; }
+.credits a { color: inherit; }
 
 @media (orientation: portrait), (max-width: 899px) and (min-height: 481px) { .start { flex-direction: column-reverse; } .modes { flex: none; } #watch { align-self: flex-end; } } /* no room beside the buttons: the trailer goes above them */
 @media (orientation: portrait) { .start { --tile: clamp(92px, 13.5vh, 150px); align-items: center; } .modes { width: min(900px, 100%); } #watch { align-self: auto; width: min(440px, 100%); min-height: 0; height: clamp(52px, 27vh - 88px, 184px); } }
