@@ -31,6 +31,7 @@
       </div>
       <button id="watch"><img src="/src/data/trailer.jpg" alt="" /><video muted loop playsinline preload="none" tabindex="-1" aria-hidden="true"></video><span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z" /></svg>Watch the trailer</span></button>
     </div>
+    <button id="goGallery" data-gallery><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.6 4h6.8l1.6 2.5h3A2 2 0 0 1 22 8.5v9.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3ZM12 8.4a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 2.2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" /></svg>Gallery</button>
     <p class="credit"><span>Map © OpenStreetMap contributors</span></p>
   </section>
 
@@ -76,6 +77,7 @@
   <div id="touch" aria-hidden="true">
     <div id="stick"><div><i></i></div></div>
     <button id="tView" data-key="KeyC">View</button>
+    <button id="tPhoto" data-key="KeyK" aria-label="Take a picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.6 4h6.8l1.6 2.5h3A2 2 0 0 1 22 8.5v9.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3ZM12 8.4a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 2.2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" /></svg></button>
     <div class="pad fly"><button data-key="KeyE">Power +</button><button data-key="Space">Roll</button><button data-key="KeyQ">Power −</button><button data-key="ShiftLeft" class="big">Boost</button></div>
     <div class="pad foot"><button data-key="Space" class="big">Jump</button></div>
     <div class="pad car"><button data-key="Space">Drift</button><button data-key="KeyQ">Horn</button><button data-key="KeyS">Brake</button><button data-key="KeyW" class="big">Gas</button></div>
@@ -85,7 +87,7 @@
     <h2 id="pauseTitle">Paused</h2>
     <div id="result" hidden></div>
     <div class="actions"><button id="resume" class="primary">Keep flying</button><button id="restart">Start again</button></div>
-    <div class="actions minor"><button id="change">Change character, plane or start</button><button id="setTarget">Set a target</button><button id="quit">Home screen</button></div>
+    <div class="actions minor"><button id="change">Change character, plane or start</button><button id="setTarget">Set a target</button><button data-gallery>Gallery</button><button id="quit">Home screen</button></div>
     <div class="hours" role="group" aria-label="Weather" id="skies2"></div>
     <div class="actions minor by-thumb"><button id="lift">Back in the air</button><button data-tap="KeyT"></button><button data-tap="KeyF"></button><button data-tap="KeyM"></button></div>
     <table class="by-thumb">
@@ -94,6 +96,7 @@
       <tr><th>Power + −</th><td>Hold for more or less power</td></tr>
       <tr><th>Boost, Roll</th><td>Hold for speed, tap for a barrel roll</td></tr>
       <tr><th>Map, names</th><td>Tap to set a target</td></tr>
+      <tr><th>Camera</th><td>Take a picture for the gallery</td></tr>
     </table>
     <table class="by-key">
       <tr><th><kbd>W</kbd> <kbd>S</kbd></th><td>Climb and dive</td><th><kbd>A</kbd> <kbd>D</kbd></th><td>Bank and turn</td></tr>
@@ -103,6 +106,7 @@
       <tr><th><kbd>F</kbd></th><td>Smoke trail</td><th><kbd>R</kbd> <kbd>G</kbd></th><td>Cycle weather</td></tr>
       <tr><th><kbd>B</kbd></th><td>Back in the air</td><th><kbd>M</kbd> <kbd>H</kbd></th><td>Sound, hide display</td></tr>
       <tr><th><kbd>N</kbd></th><td>Map, to set a target</td><th><kbd>X</kbd></th><td>Target what is ahead, or clear it</td></tr>
+      <tr><th><kbd>K</kbd></th><td>Take a picture</td></tr>
     </table>
     <label><input type="checkbox" id="invert" /> <span>Pull back to climb <span class="by-key">(S climbs, W dives)</span></span></label>
     <p class="credits">Map data © OpenStreetMap contributors (ODbL). Sentinel-2 cloudless 2016 by EOX, contains modified Copernicus Sentinel data (CC BY 4.0).</p>
@@ -156,7 +160,7 @@
     <h2 id="stTitle">Paused</h2>
     <p id="stResult" hidden></p>
     <div class="actions"><button id="stRetry" hidden>Try again</button><button id="stResume" class="primary">Keep exploring</button><button id="stDrop" hidden>Drop the job</button><button id="stDelivery">Start the Kopi Run</button><button id="stLap">Start the Bay Lap</button></div>
-    <div class="actions minor"><button id="stWho">Change character</button><button id="stHome">Home screen</button></div>
+    <div class="actions minor"><button id="stWho">Change character</button><button data-gallery>Gallery</button><button id="stHome">Home screen</button></div>
     <div class="actions minor by-thumb"><button id="stFree">Back to the street</button><button data-tap="KeyT"></button><button data-tap="KeyG"></button><button data-tap="KeyM"></button></div>
     <table class="by-thumb">
       <tr><th>Stick</th><td>Walk; push further to run. Steers a car</td></tr>
@@ -164,6 +168,7 @@
       <tr><th>Gas, Brake</th><td>Drive; hold Brake to reverse</td></tr>
       <tr><th>Drift</th><td>Handbrake, for tight corners</td></tr>
       <tr><th>One thumb</th><td>Push the stick up to drive, down to brake</td></tr>
+      <tr><th>Camera</th><td>Take a picture for the gallery</td></tr>
     </table>
     <table class="by-key">
       <tr><th><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></th><td>Walk, or drive and steer</td><th><kbd>E</kbd></th><td>Get in, get out, start a job</td></tr>
@@ -171,6 +176,7 @@
       <tr><th>Mouse</th><td>Turn; drag to look around</td><th><kbd>C</kbd></th><td>Camera distance</td></tr>
       <tr><th><kbd>R</kbd></th><td>Recover if stuck</td><th><kbd>Q</kbd></th><td>Horn</td></tr>
       <tr><th><kbd>T</kbd> <kbd>G</kbd></th><td>Change hour, change weather</td><th><kbd>M</kbd> <kbd>H</kbd></th><td>Sound, hide display</td></tr>
+      <tr><th><kbd>K</kbd></th><td>Take a picture</td></tr>
     </table>
   </section>
 
@@ -178,6 +184,27 @@
     <button>Close</button>
     <video controls playsinline autofocus></video>
     <p hidden>The trailer did not load. Check your connection and try again.</p>
+  </dialog>
+  <p id="note" role="status"></p>
+
+  <dialog id="gallery" aria-labelledby="gaTitle">
+    <p id="gaSay" role="status"></p>
+    <div id="gaList">
+      <header><h2 id="gaTitle">Gallery</h2><button id="gaClose">Close</button><p>Your pictures are kept in this browser only. Download the ones you want to keep for good.</p></header>
+      <div id="gaNone" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M8.6 4h6.8l1.6 2.5h3A2 2 0 0 1 22 8.5v9.5a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8.5a2 2 0 0 1 2-2h3ZM12 8.4a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 2.2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" /></svg><b>No pictures yet</b><p>Fly or walk somewhere nice, then <span class="by-key">press <kbd>K</kbd></span><span class="by-thumb">tap the camera button</span> to take one.</p></div>
+      <ul id="gaGrid" aria-label="Pictures, the newest first"></ul>
+    </div>
+    <div id="gaView" hidden>
+      <img alt="" />
+      <div id="gaBar">
+        <button id="gaBack">Back to gallery</button>
+        <p><b id="gaAbout"></b><span id="gaCount"></span></p>
+        <button id="gaPrev" aria-label="Newer picture"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 2 4 10 14 18Z" /></svg></button><button id="gaNext" aria-label="Older picture"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2 16 10 6 18Z" /></svg></button>
+        <a id="gaSave">Download</a>
+        <button id="gaDelete">Delete</button>
+      </div>
+      <div id="gaAsk" role="group" aria-labelledby="gaAskText" hidden><p id="gaAskText"><b>Delete this picture?</b><span>It cannot be brought back.</span></p><button id="gaKeep">Keep it</button><button id="gaSure" class="primary">Delete picture</button></div>
+    </div>
   </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>

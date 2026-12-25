@@ -1,0 +1,39 @@
+$ node --test tests/
+✔ quality hints allow unknown memory and select touch or constrained devices (0.830208ms)
+✔ a screen change drops stale samples and a lone 250 ms stall does not force a step (0.365167ms)
+✔ flight downscales in bounded steps and never supersamples the output (0.056042ms)
+✔ 60 Hz recovery requires sustained headroom and backs off after a failed probe (0.053209ms)
+✔ pictures are listed newest first, even after the clock is put back (18.691375ms)
+✔ deleting takes the file with it and leaves the others (17.592125ms)
+✔ a picture there is no room for is not listed, and says why (19.071292ms)
+✔ storage that is refused is reported, and tried again next time (18.604209ms)
+✔ one press takes one picture, only while playing (0.280792ms)
+✔ a picture keeps the size it was drawn at, and its small copy the shape (0.664708ms)
+✔ downloads are named after the mode and the local time (5.897167ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.788458
+
+$ npm run build
+
+> captain-kopi@1.0.0 build
+> vite build
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 115 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-h1C8DPLp.js
+[plugin vite:singlefile] Inlining: style-BPws6rIJ.css
+computing gzip size...
+dist/index.html  15,286.87 kB │ gzip: 10,268.20 kB
+
+✓ built in 1.39s
+exit 0

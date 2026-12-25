@@ -56,6 +56,6 @@ button.quiet { background: none; color: var(--cream); padding: 10px 0; text-alig
 @media (max-width: 760px) and (orientation: portrait) { .touch #sWhere { top: calc(var(--pad) + 128px); } }
 @media (max-height: 560px) { .touch #sMap { width: 138px; height: 85px; } }
 @media (max-height: 500px) and (orientation: landscape) {
-  .touch #sWhere { top: var(--pad); } .touch #sPrompt { bottom: calc(var(--reach) + 10px); min-height: 46px; } .touch #sTask { top: var(--pad); left: calc(var(--pad) + 152px); max-width: 36vw; } .touch #sTask b { font-size: 19px; }
-  .touch #sClock { left: auto; right: calc(var(--pad) + 134px); top: calc(var(--pad) + 6px); transform: none; } .touch #sSpeech { bottom: var(--pad); max-width: calc(100% - 2 * var(--reach) - 28px); font-size: 17px; }
+  .touch #sWhere { top: var(--pad); } .touch #sPrompt { bottom: calc(var(--reach) + 10px); min-height: 46px; } .touch #sTask { top: var(--pad); left: calc(var(--pad) + 152px); max-width: min(36vw, calc(100% - 2 * var(--pad) - 418px)); } .touch #sTask b { font-size: 19px; }
+  .touch #sClock { left: auto; right: calc(var(--pad) + 190px); top: calc(var(--pad) + 6px); transform: none; } .touch #sSpeech { bottom: var(--pad); max-width: calc(100% - 2 * var(--reach) - 28px); font-size: 17px; }
 }
