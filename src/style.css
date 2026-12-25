@@ -90,28 +90,27 @@ section:not(#loading), #touch { border: 0 solid transparent; border-width: env(s
 .touch .by-key, body:not(.touch) .by-thumb { display: none !important; }
 body:not([data-screen=title]) #title *, body:not([data-screen=flight-pick]) #flightPick *, body:not([data-screen=street-pick]) #streetPick *, body:not([data-screen=pause]) #pause, body:not([data-screen=street-pause]) #streetPause { pointer-events: none; } /* a sheet still fading out must not catch a thumb on its way to the stick */
 .touch { --stick: clamp(104px, 33vmin, 140px); --big: clamp(62px, 20vmin, 84px); --small: calc(var(--big) * .85); --reach: calc(var(--pad) + var(--big) + var(--small) + 10px); } /* --reach: how much of the bottom right corner the buttons take */
-#touch { display: none; position: fixed; inset: 0; pointer-events: none; } #stick, #tView, .pad button { pointer-events: auto; } .touch[data-screen=play] #touch, .touch[data-screen=street] #touch { display: block; }
+#touch { display: none; position: fixed; inset: 0; pointer-events: none; } #stick, #tView, #tPhoto, .pad button { pointer-events: auto; } .touch[data-screen=play] #touch, .touch[data-screen=street] #touch { display: block; }
 #stick { position: absolute; left: calc(-1 * env(safe-area-inset-left)); bottom: calc(-1 * env(safe-area-inset-bottom)); width: 46%; height: 62%; }
 #stick div { position: absolute; left: calc(var(--pad) + env(safe-area-inset-left)); bottom: calc(var(--pad) + env(safe-area-inset-bottom)); width: var(--stick); height: var(--stick); border-radius: 50%; background: rgba(12, 18, 28, .3); border: 2px solid rgba(255, 255, 255, .6); transition: transform .15s; }
 #stick i { position: absolute; left: 29%; top: 29%; width: 42%; height: 42%; border-radius: 50%; background: rgba(247, 241, 226, .82); transition: transform .1s; } #stick.down div, #stick.down i { transition: none; }
 .pad { display: none; position: absolute; right: var(--pad); bottom: var(--pad); grid-template-columns: var(--small) var(--big); grid-template-rows: var(--small) var(--big); gap: 10px 12px; place-items: center; }
 .touch[data-screen=play] .fly, .touch[data-screen=street] #touch:not([data-kit=car]) .foot, .touch[data-screen=street] #touch[data-kit=car] .car { display: grid; }
-.pad button, #tView { padding: 0; width: var(--small); height: var(--small); border: 2px solid rgba(255, 255, 255, .6); border-radius: 50%; background: rgba(12, 18, 28, .46); color: #fff; font-size: 15px; line-height: 1.05; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); touch-action: none; }
+.pad button, #tView, #tPhoto { padding: 0; width: var(--small); height: var(--small); border: 2px solid rgba(255, 255, 255, .6); border-radius: 50%; background: rgba(12, 18, 28, .46); color: #fff; font-size: 15px; line-height: 1.05; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); touch-action: none; }
 .pad .big { grid-area: 2 / 2; width: var(--big); height: var(--big); font-size: 19px; font-weight: 700; background: rgba(216, 50, 44, .72); }
-.pad .down, #tView.down { background: var(--cream); color: var(--ink); text-shadow: none; }
+.pad .down, #tView.down, #tPhoto.down { background: var(--cream); color: var(--ink); text-shadow: none; }
 #tView { position: absolute; top: var(--pad); right: calc(var(--pad) + 56px); width: 60px; height: 44px; border-width: 0; border-radius: 6px; font-size: 16px; }
+#tPhoto { position: absolute; top: var(--pad); right: calc(var(--pad) + 124px); width: 48px; height: 44px; border-width: 0; border-radius: 6px; } #tPhoto svg { width: 25px; margin: auto; display: block; fill: currentColor; }
 .touch #menuBtn, .touch #sMenu { width: 48px; height: 44px; } .touch :is(.sky, .from) select { min-height: 44px; } .touch .hours { flex-wrap: wrap; justify-content: center; } .touch .hours button { padding: 14px 9px !important; } .touch #pause label { padding: 11px 0; }
 
 .touch[data-screen=pause] #hud, .touch[data-screen=street-pause] #street { visibility: hidden; opacity: 0; } /* no room for a menu on top of it */
 .touch #stamps { top: calc(var(--pad) + 54px); right: var(--pad); } .touch #postcard { top: calc(var(--pad) + 84px); }
-.touch #task { max-width: min(420px, calc(100% - 2 * var(--pad) - 126px)); } .touch #task span { font-size: 16px; }
+.touch #task { max-width: min(420px, calc(100% - 2 * var(--pad) - 182px)); } .touch #task span { font-size: 16px; }
 .touch #gauges { inset: calc(var(--pad) + 100px) auto auto var(--pad); transform: none; gap: 14px; } .touch .thr { display: block; } .touch .thr dd { width: 58px; }
 .touch #porthole, .touch #map { top: calc(var(--pad) + 160px); bottom: auto; } .touch #mapNote { top: calc(var(--pad) + 146px + var(--map)); bottom: auto; } .touch #speech { left: var(--pad); top: calc(var(--pad) + var(--port) + 176px); bottom: auto; max-width: min(330px, calc(100% - 3 * var(--pad) - 122px)); border-radius: 2px 10px 10px 10px; }
-@media (max-width: 480px) { .touch #gauges div:nth-child(4) { display: none; } } @media (max-height: 560px) { .touch { --port: 84px; --map: 96px; } }
-@media (max-height: 500px) and (orientation: landscape) { /* a phone on its side: the map goes up beside the task, the captain sits between the thumbs */
-  .touch { --map: 92px; } .touch #map { inset: var(--pad) auto auto var(--pad); } .touch #mapNote { inset: calc(var(--pad) + var(--map) - 14px) auto auto calc(var(--pad) + var(--map) / 2); transform: translateX(-50%); } .touch #task { left: calc(var(--pad) + 108px); max-width: 42vw; } .touch #task b { font-size: 21px; }
-  .touch #gauges { top: calc(var(--pad) + 68px); left: calc(var(--pad) + 108px); } .touch #gauges b { font-size: 22px; }
-  .touch #porthole { left: calc(var(--pad) + var(--stick) + 32px); top: auto; bottom: calc(var(--pad) + 4px); }
-  .touch #speech { top: auto; border-radius: 10px 10px 10px 2px; left: calc(var(--pad) + var(--stick) + var(--port) + 54px); bottom: calc(var(--pad) + 22px); max-width: min(330px, calc(100% - var(--pad) - var(--stick) - var(--port) - 74px - var(--reach))); font-size: 16px; }
+@media (max-width: 600px), (max-height: 500px) { .touch :is(#stamps, #gauges, #porthole, #speech) { display: none; } } /* a phone is too small for these: the view, the task and the map are what matter */
+@media (max-height: 560px) { .touch { --port: 84px; --map: 96px; } }
+@media (max-height: 500px) and (orientation: landscape) { /* a phone on its side: the map goes up beside the task */
+  .touch { --map: 92px; } .touch #map { inset: var(--pad) auto auto var(--pad); } .touch #mapNote { inset: calc(var(--pad) + var(--map) - 14px) auto auto calc(var(--pad) + var(--map) / 2); transform: translateX(-50%); } .touch #task { left: calc(var(--pad) + 108px); max-width: min(42vw, calc(100% - 2 * var(--pad) - 400px)); } .touch #task b { font-size: 21px; }
   .touch #stick { height: 74%; } .touch :is(.sky, .from) select { min-height: 38px; }
 }

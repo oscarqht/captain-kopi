@@ -32,6 +32,8 @@ import { AREA } from './street/map.js';
 import { loadStreetAssets } from './street/assets.js';
 import { readyExtras } from './street/extras.js';
 import { createTrailer } from './trailer.js';
+import { createGallery } from './gallery.js';
+import { createShutter } from './photos.js';
 import { createIsland } from './island/index.js';
 
 const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -80,7 +82,10 @@ async function boot() {
     redraw = true; last = nextHome = 0; timings.reset();
     if (sleeping) { sleeping = false; requestAnimationFrame(loop); }
   };
-  const setScreen = (n) => { invalidate(); document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); island.show(n === 'play' || n === 'pause' || n === 'map'); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); trailer.home(n === 'title'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
+  /** Something new is coming up under the pointer. */
+  const fresh = () => { seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
+  const gallery = createGallery({ fresh }), shutter = createShutter(() => playing() || (S.mode === 'street' && street.mode === 'play' && !street.paused));
+  const setScreen = (n) => { invalidate(); shutter.cancel(); document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); island.show(n === 'play' || n === 'pause' || n === 'map'); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); trailer.home(n === 'title'); fresh(); };
   // A tap meant for the last screen must not press what the new one puts under it: one made before the new screen was there to see, or the rest of a double tap.
   addEventListener('pointerdown', (e) => { pressed = e.timeStamp; }, true);
   addEventListener('click', (e) => { if (!e.detail) return; const at = pressed ?? e.timeStamp; if (seen >= clicked && at < Math.max(seen, clicked + 350)) { e.preventDefault(); e.stopPropagation(); } else clicked = at; }, true); // no detail: it came from a key
@@ -143,7 +148,7 @@ async function boot() {
   const playing = () => S.mode === 'play' && !S.paused; const CAMS = ['Chase', 'Captain', 'Wing', 'Cockpit'];
   const nextCam = () => { if (playing()) { redraw = true; S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
   const setSmoke = (on) => { S.smoke = on; tell('KeyF', `Smoke: ${on ? 'on' : 'off'}`); }, setSound = (on) => tell('KeyM', `Sound: ${on ? 'on' : 'off'}`); setSmoke(false); setSound(true); $('lift').onclick = () => { pause(false); input.touch.tap('KeyB'); };
-  input.on('KeyC', nextCam); input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') setSmoke(!S.smoke); }); input.on('KeyM', () => setSound(audio.toggle())); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('Escape', () => { if (atlas.open) closeMap(); else if (S.mode === 'play') pause(!S.paused); else if (S.mode === 'title' && S.choosing) home(); }); input.on('KeyP', () => S.mode === 'play' && !atlas.open && pause(!S.paused));
+  input.on('KeyC', nextCam); input.on('KeyT', () => setHour(TIME_ORDER[(TIME_ORDER.indexOf(env.time) + 1) % TIME_ORDER.length])); input.on('KeyF', () => { if (S.mode !== 'street') setSmoke(!S.smoke); }); input.on('KeyM', () => setSound(audio.toggle())); input.on('KeyH', () => document.body.classList.toggle('bare')); input.on('KeyK', shutter.press); input.on('Escape', () => { if (atlas.open) closeMap(); else if (S.mode === 'play') pause(!S.paused); else if (S.mode === 'title' && S.choosing) home(); }); input.on('KeyP', () => S.mode === 'play' && !atlas.open && pause(!S.paused));
   const nextSky = () => { const n = WEATHER_ORDER[(WEATHER_ORDER.indexOf(weather.name) + 1) % WEATHER_ORDER.length]; setSky(n); if (playing()) say(skyTalk[n] || who.clear, n === 'heavy' || n === 'storm' ? 'hold' : 'fly'); };
   input.on('KeyG', nextSky); input.on('KeyR', () => { if (playing()) nextSky(); });
   input.on('KeyB', () => { if (playing()) { fly.rescue(); input.aim.on = false; snap = true; say('Hup! Back in the air.', 'hold'); } }); input.on('Space', () => { if (playing() && fly.roll()) { weather.shake(); say(any(['Hold my hat!', 'Wheee! Ahem. Steady as she goes.', 'My stuffing has moved.']), 'hold', 2.4); } });
@@ -311,9 +316,10 @@ async function boot() {
       refl.render(renderer, scene, camera, island.group.visible ? [...hideRefl, ...island.hidden] : hideRefl);
     }
     renderer.setRenderTarget(post.main); renderer.clear(); renderer.render(scene, camera);
-    const showPort = document.body.dataset.screen === 'play' && !document.body.classList.contains('bare');
+    const showPort = document.body.dataset.screen === 'play' && !document.body.classList.contains('bare') && $('porthole').offsetWidth > 0; // phones do without it
     if (showPort && frame % 2 === 0) { a.set(0.5, 2.35, -4.6).add(seatOff()).applyQuaternion(fly.quat).add(fly.pos); b.set(0, 2.32, 0.2).add(off).applyQuaternion(fly.quat).add(fly.pos); portCam.position.copy(a); portCam.up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(up.set(0, 1, 0), 0.35).normalize(); portCam.lookAt(b); portCam.updateMatrixWorld(); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(post.port); renderer.clear(); renderer.render(scene, portCam); renderer.shadowMap.autoUpdate = sh; }
     post.render(camera, env.preset, S.manual ? 1 : dt);
+    if (shutter.take()) gallery.shoot(canvas, onFoot ? 'street' : 'flight'); // before the porthole goes on top; everything else on the display is not on the canvas at all
     if (showPort) { const r = $('porthole').getBoundingClientRect(); post.drawPort(r.left, innerHeight - r.bottom, r.width); }
     frame++;
   }
@@ -339,7 +345,7 @@ async function boot() {
     const paused = S.paused || street.paused;
     if (paused && !atlas.open && !redraw) { sleeping = true; return; }
     requestAnimationFrame(loop);
-    if (S.manual || (trailer.open && S.time > 1)) { last = 0; return; }
+    if (S.manual || (trailer.open && S.time > 1) || (gallery.open && S.mode === 'title')) { last = 0; return; }
     // The map still needs uploads and pointer feedback, but no 3D scene.
     if (atlas.open && !redraw) {
       island.supply(Math.min((now - last) / 1000, 0.05), fly);

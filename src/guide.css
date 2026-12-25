@@ -16,7 +16,7 @@
 .touch #map, .touch .mk.on, .touch #goal { pointer-events: auto; } .touch .mk::before { content: ''; position: absolute; inset: -13px -4px; } /* as tall as a fingertip */
 .touch #hud #mapKey { top: calc(var(--pad) + var(--map) + 178px); bottom: auto; }
 @media (max-width: 760px), (max-height: 500px) { .mk { height: 17px; padding: 0 6px 1px 4px; font-size: 12px; } .mk.sign { padding: 0 3px; } #goal p { font-size: 16px; } #goal small { font-size: 15px; } #goal svg { width: 28px; height: 28px; } }
-@media (max-height: 500px) and (orientation: landscape) { .touch #hud #mapKey { inset: var(--pad) calc(var(--pad) + 126px) auto auto; transform: none; height: 44px; } } /* in the row of buttons: below the map is the stick's */
+@media (max-height: 500px) and (orientation: landscape) { .touch #hud #mapKey { inset: var(--pad) calc(var(--pad) + 182px) auto auto; transform: none; height: 44px; } } /* in the row of buttons: below the map is the stick's */
 
 /* The big map (src/atlas.js): a list to search beside the map, or above it on anything upright. */
 [data-screen=map] #atlas { visibility: visible; opacity: 1; transition-property: opacity; } body:not([data-screen=map]) #atlas, body:not([data-screen=map]) #atlas * { pointer-events: none; }

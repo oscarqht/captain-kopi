@@ -35,6 +35,7 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `R` | recover if you or the car are stuck |
 | Mouse | turn the character and the view; in a car, look around |
 | Drag, `C` | look around without turning, camera distance |
+| `K` | take a picture |
 | `Q`, `Esc` | horn, pause |
 
 ### Flight Mode
@@ -52,6 +53,7 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `F` | airshow smoke (also on with boost) |
 | `N` | open the map to set a target |
 | `X` | make the place whose name is straight ahead the target, or clear it |
+| `K` | take a picture |
 | `B`, `Esc` | back in the air, pause |
 | `M`, `H` | sound, hide the display |
 
@@ -60,6 +62,12 @@ Gamepads are supported in flight. To land, ease off the power and settle onto op
 Come near a landmark or an MRT or LRT station and a small name hangs over it, with its distance: a gold star for a landmark, from 2 km away, and a ring in the colours of its lines for a station, from 1.2 km. From high up it is half as far again. The nearest six (four on a phone) get a name if there is room for it, others nearby only the sign. In free flight any place on the map can be your **target**, near or far. Press `N` and pick it on the map or in the list, which can be searched, or click anywhere else on the map to drop a pin. A gold arrow then stands over the place. When it is out of view, the arrow waits at the side of the screen you have to turn to, and the little map draws a line there. It stays until you arrive, choose another or clear it.
 
 In free flight the map of the island arrives a piece at a time, from the plane outwards. The pieces round the start come in while you choose on the flight page. The little map shows where you are, with every landmark and station and the MRT and LRT where they run in the open, and zooms out as you climb. Trains run on those tracks to a made-up timetable, and cars drive on the roads and wait at the lights. At **Changi**, 15 km east of the bay, and at Seletar in the north, planes land, taxi, dock, are pushed back and take off; go down among them for a closer look, but do not touch. If a piece is late or missing you fly on over a plainer ground, and the little map says so.
+
+### Pictures
+
+`K`, or the camera button on a touch screen, takes a picture while you play, in both modes. It shows the view alone, without the display, at the size the game is being drawn. The **Gallery** on the home screen and in both pause menus has them all, the newest first, to look at full size, download as PNG or delete.
+
+There is no server, so pictures stay in the browser they were taken in. They are gone if its data is cleared, and Safari may clear them by itself after a week without a visit, so download the ones to keep. Nothing is deleted to make room: when storage is full, the game says so. In a private window, or with `dist/index.html` opened straight from disk, some browsers store nothing or forget it afterwards.
 
 ### Mouse
 
@@ -82,6 +90,7 @@ Phones and tablets get controls on the screen, upright or on their side. On a la
 | **Power +**, **Power −**, **Boost**, **Roll** | hold for power or speed, tap for a barrel roll |
 | Drag the view, **View** | look around, camera |
 | Little map, **Set target**, a name in view | open the map to set a target; tap a name to make that place the target |
+| Camera button | take a picture |
 | **II** | pause; also the hour, weather, sound and smoke trail |
 
 ## Develop
@@ -95,7 +104,7 @@ traffic and port, `src/overlap.js` which building stands in front where the map 
 parked cars and cranes, `src/landmarks.js` the hand-built sights and captain's lines, `src/captain.js` the plush captain and the acting everyone shares,
 `src/characters.js` the pirate and the two young sailors, `src/crew.js` the choice of character and what each one says,
 `src/plane.js` the seaplane, `src/fleet.js` the choice of vehicles, how each one handles water and weather and how it poses for its picture on the flight page (the pictures are taken from the models while the game loads),
-`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/trailer.js` the trailer on the home screen, `src/rounds.js` the lifebuoy route, `src/starts.js` the places a free flight can start from, `src/places.js` the landmarks and stations with a name, `src/guide.js` those names in the air and the marker of the target, `src/atlas.js` the map to set one on, `src/lights.js` city lights and smoke, `src/post.js`
+`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/trailer.js` the trailer on the home screen, `src/gallery.js` taking pictures and the gallery, `src/photos.js` how they are stored, `src/darkroom.js` the worker that makes the files, `src/rounds.js` the lifebuoy route, `src/starts.js` the places a free flight can start from, `src/places.js` the landmarks and stations with a name, `src/guide.js` those names in the air and the marker of the target, `src/atlas.js` the map to set one on, `src/lights.js` city lights and smoke, `src/post.js`
 clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightning, air temperature and the weather dial,
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.

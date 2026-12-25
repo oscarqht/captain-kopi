@@ -1,0 +1,371 @@
+Browser checks of the production build (check.cjs), 25 Dec 2026. Safari's engine is Playwright's WebKit, not Safari itself; phones are emulated.
+
+== desktop-chrome
+    {"#goGallery":[1116,60,116,44]}
+ok  K does nothing on the home screen
+ok  empty gallery
+ok  K does nothing on the flight page
+ok  flight: one 1280 x 720 PNG (1.6 MB) of the bare view, spread 60, 0.000% of pixels off, porthole left out (0.9% differ with it)
+ok  the flight goes on
+ok  K does nothing in the big map or its search
+ok  H still hides the display
+ok  K does nothing while paused
+ok  Esc closes the gallery and the flight stays paused
+ok  street: one 1280 x 720 PNG (1.8 MB) of the bare view, spread 56, 0.000% of pixels off
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 1280 x 720 original in 1280 x 652
+ok  downloads gta-singapore-flight-2026-12-25-200247.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when storage is full, and lists nothing for it
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"desktop","engine":"chrome","version":"159.0.8154.113","size":{"width":1280,"height":720},"checks":21,"errors":0}
+exit 0
+
+== portrait-chrome
+    {"#goGallery":[252,131,116,44]}
+ok  empty gallery
+    {"#tPhoto":[328,64,48,44]}
+ok  photo button overlaps nothing in flight
+ok  flight: one 390 x 844 PNG (0.6 MB) of the bare view, spread 62, 0.000% of pixels off, porthole left out (2.6% differ with it)
+ok  the flight goes on
+ok  Esc closes the gallery and the flight stays paused
+    {"#tPhoto":[328,64,48,44]}
+ok  photo button overlaps nothing on foot
+ok  street: one 390 x 844 PNG (0.7 MB) of the bare view, spread 51, 0.000% of pixels off
+ok  nor in a car
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 390 x 844 original in 390 x 672
+ok  downloads gta-singapore-flight-2026-12-25-200356.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when storage is full, and lists nothing for it
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"portrait","engine":"chrome","version":"159.0.8154.113","size":{"width":390,"height":844},"checks":19,"errors":0}
+exit 0
+
+== landscape-chrome
+    {"#goGallery":[696,50,116,44]}
+ok  empty gallery
+    {"#tPhoto":[776,70,48,44]}
+ok  photo button overlaps nothing in flight
+ok  flight: one 844 x 390 PNG (0.6 MB) of the bare view, spread 59, 0.000% of pixels off, porthole left out (1.6% differ with it)
+ok  the flight goes on
+ok  Esc closes the gallery and the flight stays paused
+    {"#tPhoto":[776,70,48,44]}
+ok  photo button overlaps nothing on foot
+ok  street: one 844 x 390 PNG (0.7 MB) of the bare view, spread 57, 0.000% of pixels off
+ok  nor in a car
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 844 x 390 original in 844 x 334
+ok  downloads gta-singapore-flight-2026-12-25-200510.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when storage is full, and lists nothing for it
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"landscape","engine":"chrome","version":"159.0.8154.113","size":{"width":844,"height":390},"checks":19,"errors":0}
+exit 0
+
+== desktop-webkit
+    {"#goGallery":[1116,60,116,44]}
+ok  K does nothing on the home screen
+ok  empty gallery
+ok  K does nothing on the flight page
+ok  flight: one 1280 x 720 PNG (1.6 MB) of the bare view, spread 60, 0.000% of pixels off, porthole left out (0.9% differ with it)
+ok  the flight goes on
+ok  K does nothing in the big map or its search
+ok  H still hides the display
+ok  K does nothing while paused
+ok  Esc closes the gallery and the flight stays paused
+ok  street: one 1280 x 720 PNG (2.0 MB) of the bare view, spread 56, 0.000% of pixels off
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 1280 x 720 original in 1280 x 652
+ok  downloads gta-singapore-flight-2026-12-25-200624.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"desktop","engine":"webkit","version":"27.2","size":{"width":1280,"height":720},"checks":20,"errors":2}
+exit 0
+
+== portrait-webkit
+    {"#goGallery":[252,131,116,44]}
+ok  empty gallery
+    {"#tPhoto":[328,64,48,44]}
+ok  photo button overlaps nothing in flight
+ok  flight: one 390 x 844 PNG (0.6 MB) of the bare view, spread 62, 0.000% of pixels off, porthole left out (2.6% differ with it)
+ok  the flight goes on
+ok  Esc closes the gallery and the flight stays paused
+    {"#tPhoto":[328,64,48,44]}
+ok  photo button overlaps nothing on foot
+ok  street: one 390 x 844 PNG (0.7 MB) of the bare view, spread 51, 0.000% of pixels off
+ok  nor in a car
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 390 x 844 original in 390 x 672
+ok  downloads gta-singapore-flight-2026-12-25-200733.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"portrait","engine":"webkit","version":"27.2","size":{"width":390,"height":844},"checks":18,"errors":0}
+exit 0
+
+== desktop-firefox
+    {"#goGallery":[1116,60,116,44]}
+ok  K does nothing on the home screen
+ok  empty gallery
+ok  K does nothing on the flight page
+ok  flight: one 1280 x 720 PNG (1.3 MB) of the bare view, spread 60, 0.000% of pixels off, porthole left out (0.9% differ with it)
+ok  the flight goes on
+ok  K does nothing in the big map or its search
+ok  H still hides the display
+ok  K does nothing while paused
+ok  Esc closes the gallery and the flight stays paused
+ok  street: one 1280 x 720 PNG (1.9 MB) of the bare view, spread 56, 0.000% of pixels off
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 1280 x 720 original in 1280 x 652
+ok  downloads gta-singapore-flight-2026-12-25-200845.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"desktop","engine":"firefox","version":"159.0","size":{"width":1280,"height":720},"checks":20,"errors":0}
+exit 0
+
+== The camera button and its neighbours at 14 touch sizes, 320 to 1366 px
+flight+postcard 320x568 ok
+flight+postcard 360x640 ok
+flight+postcard 375x667 ok
+flight+postcard 390x844 ok
+flight+postcard 430x932 ok
+flight+postcard 600x960 ok
+flight+postcard 768x1024 ok
+flight+postcard 1024x1366 ok
+flight+postcard 568x320 ok
+flight+postcard 667x375 ok
+flight+postcard 844x390 ok
+flight+postcard 932x430 ok
+flight+postcard 1024x768 ok
+flight+postcard 1180x820 ok
+tour 320x568 ok
+tour 360x640 ok
+tour 375x667 ok
+tour 390x844 ok
+tour 430x932 ok
+tour 600x960 ok
+tour 768x1024 ok
+tour 1024x1366 ok
+tour 568x320 ok
+tour 667x375 ok
+tour 844x390 ok
+tour 932x430 ok
+tour 1024x768 ok
+tour 1180x820 ok
+lap in car 320x568 ok
+lap in car 360x640 ok
+lap in car 375x667 ok
+lap in car 390x844 ok
+lap in car 430x932 ok
+lap in car 600x960 ok
+lap in car 768x1024 ok
+lap in car 1024x1366 ok
+lap in car 568x320 ok
+lap in car 667x375 ok
+lap in car 844x390 ok
+lap in car 932x430 ok
+lap in car 1024x768 ok
+lap in car 1180x820 ok
+delivery 320x568 ok
+delivery 360x640 ok
+delivery 375x667 ok
+delivery 390x844 ok
+delivery 430x932 ok
+delivery 600x960 ok
+delivery 768x1024 ok
+delivery 1024x1366 ok
+delivery 568x320 ok
+delivery 667x375 ok
+delivery 844x390 ok
+delivery 932x430 ok
+delivery 1024x768 ok
+delivery 1180x820 ok
+exit 0
+
+== dist/index.html opened straight from disk
+file:///tmp/kopi-pw/dist chrome | Saved to gallery | listed 1 | title GTA Singapore | errors []
+file:///tmp/kopi-pw/dist webkit | Saved to gallery | listed 1 | title GTA Singapore | errors []
+file:///tmp/kopi-pw/dist firefox | Saved to gallery | listed 1 | title GTA Singapore | errors []
+
+== Longest gap between frames after each of eight presses, ms (hitch.cjs)
+flight {"canvas":"1280x720","longestGapWithout":[16.8,16.8,16.8,16.8,16.8,16.8,16.8,66.6],"longestGapWith":[33.3,33.4,33.4,33.4,49.9,49.9,50,66.6]}
+street {"canvas":"1280x720","longestGapWithout":[16.8,16.8,16.8,16.8,16.8,16.8,16.8,16.8],"longestGapWith":[16.8,16.8,16.8,16.8,16.8,16.8,16.8,16.8]}
+flight {"canvas":"2880x1620","longestGapWithout":[33.3,33.4,33.4,33.4,33.4,33.4,33.4,116.7],"longestGapWith":[33.4,50,50,50,50,50,50.1,66.6]}
+street {"canvas":"2880x1620","longestGapWithout":[33.3,33.3,33.3,33.4,33.4,33.4,33.4,33.4],"longestGapWith":[16.8,33.3,33.3,33.3,33.3,33.4,33.4,50]}
+exit 0
+
+== The game's earlier regression check (outputs/performance-check/check.cjs)
+desktop: exit 0
+touch: exit 0
+
+
+#### Later change: the phone display without counter, gauges, porthole and speech; the camera button in the top row. Chrome only, 25 Dec 2026
+
+== portrait-chrome
+    {"#goGallery":[252,131,116,44]}
+ok  empty gallery
+ok  camera, View and pause in one row, without the counter, gauges, porthole and speech
+    {"#tPhoto":[204,14,48,44]}
+ok  photo button overlaps nothing in flight
+ok  flight: one 390 x 844 PNG (0.6 MB) of the bare view, spread 62, 0.000% of pixels off
+ok  the flight goes on
+ok  Esc closes the gallery and the flight stays paused
+    {"#tPhoto":[204,14,48,44]}
+ok  photo button overlaps nothing on foot
+ok  street: one 390 x 844 PNG (0.7 MB) of the bare view, spread 51, 0.000% of pixels off
+ok  nor in a car
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 390 x 844 original in 390 x 672
+ok  downloads gta-singapore-flight-2026-12-25-202628.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when storage is full, and lists nothing for it
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"portrait","engine":"chrome","version":"159.0.8154.113","size":{"width":390,"height":844},"checks":20,"errors":0}
+exit 0
+
+== landscape-chrome
+    {"#goGallery":[696,50,116,44]}
+ok  empty gallery
+ok  camera, View and pause in one row, without the counter, gauges, porthole and speech
+    {"#tPhoto":[652,20,48,44]}
+ok  photo button overlaps nothing in flight
+ok  flight: one 844 x 390 PNG (0.6 MB) of the bare view, spread 60, 0.000% of pixels off
+ok  the flight goes on
+ok  Esc closes the gallery and the flight stays paused
+    {"#tPhoto":[652,20,48,44]}
+ok  photo button overlaps nothing on foot
+ok  street: one 844 x 390 PNG (0.7 MB) of the bare view, spread 56, 0.000% of pixels off
+ok  nor in a car
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 844 x 390 original in 844 x 334
+ok  downloads gta-singapore-flight-2026-12-25-202756.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when storage is full, and lists nothing for it
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"landscape","engine":"chrome","version":"159.0.8154.113","size":{"width":844,"height":390},"checks":20,"errors":0}
+exit 0
+
+== desktop-chrome
+    {"#goGallery":[1116,60,116,44]}
+ok  K does nothing on the home screen
+ok  empty gallery
+ok  K does nothing on the flight page
+ok  flight: one 1280 x 720 PNG (1.5 MB) of the bare view, spread 61, 0.000% of pixels off, porthole left out (0.9% differ with it)
+ok  the flight goes on
+ok  K does nothing in the big map or its search
+ok  H still hides the display
+ok  K does nothing while paused
+ok  Esc closes the gallery and the flight stays paused
+ok  street: one 1280 x 720 PNG (1.8 MB) of the bare view, spread 56, 0.000% of pixels off
+ok  newest first
+ok  closing returns to the paused street
+ok  both are there after a reload
+ok  opens the 1280 x 720 original in 1280 x 652
+ok  downloads gta-singapore-flight-2026-12-25-203012.png, a valid PNG
+ok  delete asks first, and Esc keeps the picture
+ok  deletes one and moves on to the next
+ok  Esc goes back to the list, then home
+ok  deleting the last one leaves the empty gallery
+ok  says when storage is full, and lists nothing for it
+ok  says when the browser allows no storage, in the gallery and in play
+{"profile":"desktop","engine":"chrome","version":"159.0.8154.113","size":{"width":1280,"height":720},"checks":21,"errors":0}
+exit 0
+
+== Everything on the display that touches something else, with the saved note up (the parked postcard is off screen on purpose)
+flight 320x568 [[],["small \"Postcard\""]]
+flight 360x640 [[],["small \"Postcard\""]]
+flight 375x667 [[],["small \"Postcard\""]]
+flight 390x844 [[],["small \"Postcard\""]]
+flight 430x932 [[],["small \"Postcard\""]]
+flight 600x960 [[],["small \"Postcard\""]]
+flight 744x1133 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+flight 1024x1366 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+flight 568x320 [[],["small \"Postcard\""]]
+flight 667x375 [[],["small \"Postcard\""]]
+flight 844x390 [[],["small \"Postcard\""]]
+flight 932x430 [[],["small \"Postcard\""]]
+flight 1024x768 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+flight 1180x820 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+tour 320x568 [[],["small \"Postcard\""]]
+tour 360x640 [[],["small \"Postcard\""]]
+tour 375x667 [[],["small \"Postcard\""]]
+tour 390x844 [[],["small \"Postcard\""]]
+tour 430x932 [[],["small \"Postcard\""]]
+tour 600x960 [[],["small \"Postcard\""]]
+tour 744x1133 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+tour 1024x1366 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+tour 568x320 [[],["small \"Postcard\""]]
+tour 667x375 [[],["small \"Postcard\""]]
+tour 844x390 [[],["small \"Postcard\""]]
+tour 932x430 [[],["small \"Postcard\""]]
+tour 1024x768 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+tour 1180x820 [["dt \"Air\" x #gTemp"],["small \"Postcard\""]]
+car 320x568 [["#sKeys x #sMap","#sKeys x #sPlace","#sKeys x #note","#sPlace x #note"],[]]
+car 360x640 [["#sKeys x #sPlace","#sKeys x #note"],[]]
+car 375x667 ok
+car 390x844 ok
+car 430x932 ok
+car 600x960 ok
+car 744x1133 ok
+car 1024x1366 ok
+car 568x320 [["#sSub x #note"],[]]
+car 667x375 ok
+car 844x390 ok
+car 932x430 ok
+car 1024x768 ok
+car 1180x820 ok
+delivery 320x568 [["#sKeys x #sMap","#sKeys x #sPlace","#sKeys x #note"],[]]
+delivery 360x640 [["#sKeys x #sPlace","#sKeys x #note"],[]]
+delivery 375x667 ok
+delivery 390x844 ok
+delivery 430x932 ok
+delivery 600x960 ok
+delivery 744x1133 ok
+delivery 1024x1366 ok
+delivery 568x320 [["#sSub x #note"],[]]
+delivery 667x375 [["#sSub x #note"],[]]
+delivery 844x390 ok
+delivery 932x430 ok
+delivery 1024x768 ok
+delivery 1180x820 ok
+exit 0
