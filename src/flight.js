@@ -23,7 +23,7 @@ export function createFlight() {
     let ev = null; s.ix = lerp(s.ix, inp.x, ease(6, dt)); s.iy = lerp(s.iy, inp.y, ease(5, dt)); s.throttle = clamp(s.throttle + inp.t * dt * 0.55, 0, 1); s.boost = lerp(s.boost, inp.boost ? 1 : 0, ease(2.5, dt));
     const ground = groundHeight(s.pos.x, s.pos.z), land = field.isLand(s.pos.x, s.pos.z);
     if (s.water) {
-      s.turn = 0; const want = s.throttle * 74 + s.boost * 26; s.speed += (want - s.speed) * ease(want > s.speed ? 0.42 : 0.75, dt); s.heading += s.ix * dt * (0.75 - Math.min(0.4, s.speed * 0.006)) * Math.min(1, 0.25 + s.speed / 14); s.bank = lerp(s.bank, s.ix * 0.05, ease(4, dt)); s.pitch = lerp(s.pitch, Math.min(0.1, s.speed * 0.0022) + Math.max(0, s.iy) * 0.05, ease(3, dt)); s.vy = 0; s.pos.y = s.rig.float + Math.min(0.35, s.speed * 0.008);
+      s.turn = 0; const want = s.throttle * 74 + s.boost * 26; s.speed += (want - s.speed) * ease(want > s.speed ? 0.42 : 0.75, dt); s.heading += s.ix * dt * (0.75 - Math.min(0.4, s.speed * 0.006)) * Math.min(1, 0.25 + s.speed / 14); s.bank = lerp(s.bank, s.ix * 0.05, ease(4, dt)); s.pitch = lerp(s.pitch, Math.min(0.1, s.speed * 0.0022) + Math.max(0, s.iy) * 0.05, ease(3, dt)); s.vy = 0; s.pos.y = ground + s.rig.float + Math.min(0.35, s.speed * 0.008); // the reservoirs lie higher than the sea
       if (s.speed > 37 && s.iy > 0.12) { s.water = false; s.pos.y += 0.4; ev = 'takeoff'; }
       s.apply(); const nx = s.pos.x + Math.sin(s.heading) * s.speed * dt, nz = s.pos.z - Math.cos(s.heading) * s.speed * dt, ax = nx + Math.sin(s.heading) * 6, az = nz - Math.cos(s.heading) * 6;
       if (field.isLand(ax, az)) { if (s.speed > 24) { s.water = false; s.pos.y += 2; s.pitch = 0.32; ev = 'hop'; } else { s.speed *= Math.exp(-6 * dt); s.heading += dt * 0.5; } } else { s.pos.x = nx; s.pos.z = nz; }
@@ -35,7 +35,7 @@ export function createFlight() {
       if (s.spin) s.spin = Math.max(0, s.spin - dt / 1.15) || 0;
       const top = field.top(s.pos.x, s.pos.z);
       if ((top > 0 && s.pos.y < top + 0.8) || field.solids.some((f) => f(s.pos))) ev = 'crash';
-      else if (!land && s.pos.y < s.rig.float + 0.1) { if (s.vy > -13 && Math.abs(s.bank) < 0.62) { s.water = true; s.spin = 0; s.pos.y = s.rig.float; ev = s.vy < -5 ? 'splash' : 'touchdown'; } else { s.pos.y = s.rig.float + 1; s.pitch = 0.3; s.bank *= 0.3; s.speed *= 0.75; ev = 'skip'; } }
+      else if (!land && s.pos.y < ground + s.rig.float + 0.1) { if (s.vy > -13 && Math.abs(s.bank) < 0.62) { s.water = true; s.spin = 0; s.pos.y = ground + s.rig.float; ev = s.vy < -5 ? 'splash' : 'touchdown'; } else { s.pos.y = ground + s.rig.float + 1; s.pitch = 0.3; s.bank *= 0.3; s.speed *= 0.75; ev = 'skip'; } }
       else if (land && s.pos.y < ground + 3) { s.pos.y = ground + 3.05; s.pitch = Math.max(s.pitch, 0.24); s.iy = Math.max(s.iy, 0.5); s.speed = Math.max(34, s.speed * 0.985); ev = 'bump'; }
       if (s.pos.y > 1750) { s.pos.y = 1750; s.pitch = Math.min(s.pitch, 0); }
     }

@@ -1,0 +1,10 @@
+The map in this folder is a derivative database of OpenStreetMap.
+
+Map data (c) OpenStreetMap contributors, https://www.openstreetmap.org/copyright
+Made from the Geofabrik extract malaysia-singapore-brunei-261201.osm.pbf and coastlines of the same day.
+This database is made available under the Open Database License 1.0: https://opendatacommons.org/licenses/odbl/1-0/
+Any rights in individual contents of the database are licensed under the Database Contents License: https://opendatacommons.org/licenses/dbcl/1-0/
+It can be rebuilt with tools/fetch_island.py and tools/bake_island.py from https://github.com/oscarqht/captain-kopi.
+
+north.webp and the colours of horizon.webp: Sentinel-2 cloudless - https://s2maps.eu by EOX IT Services GmbH
+(Contains modified Copernicus Sentinel data 2016 & 2017), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Cropped and compressed.

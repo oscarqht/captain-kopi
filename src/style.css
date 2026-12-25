@@ -1,4 +1,4 @@
-:root { --blue: #0b57c9; --ink: #0c2350; --cream: #f7f1e2; --red: #d8322c; --gold: #f3c831; --pad: clamp(14px, 2.4vw, 30px); --port: clamp(104px, 15vmin, 164px); }
+:root { --blue: #0b57c9; --ink: #0c2350; --cream: #f7f1e2; --red: #d8322c; --gold: #f3c831; --pad: clamp(14px, 2.4vw, 30px); --port: clamp(104px, 15vmin, 164px); --map: clamp(120px, 21vmin, 208px); }
 * { box-sizing: border-box; margin: 0; }
 html, body { height: 100%; overflow: hidden; background: #0d2342; color: var(--cream); font: 500 17px/1.35 'Barlow Semi Condensed', system-ui, sans-serif; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; overscroll-behavior: none; touch-action: none; }
 #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; }
@@ -56,7 +56,8 @@ h1 { font: 400 min(clamp(54px, 11.5vmin, 138px), 13.8vw)/.9 'Bowlby One', Impact
 #gauges dt { font-size: 15px; } #gauges dd { margin: 0; font-size: 16px; white-space: nowrap; } #gauges b { font-size: clamp(26px, 4vmin, 38px); line-height: 1; font-variant-numeric: tabular-nums; }
 #gauges div:nth-child(-n+2) b { display: inline-block; min-width: 2.1ch; text-align: right; } #gauges div:nth-child(3) b { display: inline-block; min-width: 1.6em; }
 .thr dd { width: 84px; height: 9px; margin: 0 0 9px !important; background: rgba(247, 241, 226, .3); border-radius: 5px; overflow: hidden; } .thr i { display: block; height: 100%; background: var(--gold); width: 50%; }
-#map { position: absolute; right: var(--pad); bottom: var(--pad); width: clamp(120px, 21vmin, 208px); height: clamp(120px, 21vmin, 208px); border-radius: 50%; box-shadow: 0 0 0 4px var(--cream), 0 8px 26px rgba(6, 20, 50, .45); background: #17466b; }
+#map { position: absolute; right: var(--pad); bottom: var(--pad); width: var(--map); height: var(--map); border-radius: 50%; box-shadow: 0 0 0 4px var(--cream), 0 8px 26px rgba(6, 20, 50, .45); background: #17466b; }
+#mapNote { position: absolute; right: calc(var(--pad) + var(--map) / 2); bottom: calc(var(--pad) - 11px); transform: translateX(50%); padding: 4px 10px 5px; border-radius: 6px; background: var(--cream); color: var(--ink); text-shadow: none; font-size: 15px; font-weight: 600; line-height: 1; white-space: nowrap; } #mapNote[hidden] { display: none; } /* on the rim of the map, when the island's own is late or missing */
 #stamps { position: absolute; right: calc(var(--pad) + 62px); top: calc(var(--pad) + 9px); font-weight: 600; font-size: 18px; }
 #menuBtn { position: absolute; right: var(--pad); top: var(--pad); width: 46px; height: 42px; padding: 0; font-weight: 700; letter-spacing: 2px; text-shadow: none; }
 #postcard { position: absolute; top: calc(var(--pad) + 60px); right: var(--pad); background: #fff; color: var(--ink); text-shadow: none; padding: 12px 18px 13px; border-radius: 3px; transform: translateX(160%) rotate(5deg); transition: transform .5s cubic-bezier(.2, 1.3, .4, 1); box-shadow: 0 10px 26px rgba(6, 20, 50, .4); border-left: 7px solid var(--red); } #postcard.on { transform: rotate(-1.5deg); } #postcard small, #postcard b { display: block; } #postcard small { font-size: 15px; } #postcard b { font-size: 23px; line-height: 1.1; }
@@ -103,10 +104,10 @@ body:not([data-screen=title]) #title *, body:not([data-screen=flight-pick]) #fli
 .touch #stamps { top: calc(var(--pad) + 54px); right: var(--pad); } .touch #postcard { top: calc(var(--pad) + 84px); }
 .touch #task { max-width: min(420px, calc(100% - 2 * var(--pad) - 126px)); } .touch #task span { font-size: 16px; }
 .touch #gauges { inset: calc(var(--pad) + 100px) auto auto var(--pad); transform: none; gap: 14px; } .touch .thr { display: block; } .touch .thr dd { width: 58px; }
-.touch #porthole, .touch #map { top: calc(var(--pad) + 160px); bottom: auto; } .touch #speech { left: var(--pad); top: calc(var(--pad) + var(--port) + 176px); bottom: auto; max-width: min(330px, calc(100% - 3 * var(--pad) - 122px)); border-radius: 2px 10px 10px 10px; }
-@media (max-width: 480px) { .touch #gauges div:nth-child(4) { display: none; } } @media (max-height: 560px) { .touch { --port: 84px; } .touch #map { width: 96px; height: 96px; } }
+.touch #porthole, .touch #map { top: calc(var(--pad) + 160px); bottom: auto; } .touch #mapNote { top: calc(var(--pad) + 146px + var(--map)); bottom: auto; } .touch #speech { left: var(--pad); top: calc(var(--pad) + var(--port) + 176px); bottom: auto; max-width: min(330px, calc(100% - 3 * var(--pad) - 122px)); border-radius: 2px 10px 10px 10px; }
+@media (max-width: 480px) { .touch #gauges div:nth-child(4) { display: none; } } @media (max-height: 560px) { .touch { --port: 84px; --map: 96px; } }
 @media (max-height: 500px) and (orientation: landscape) { /* a phone on its side: the map goes up beside the task, the captain sits between the thumbs */
-  .touch #map { inset: var(--pad) auto auto var(--pad); width: 92px; height: 92px; } .touch #task { left: calc(var(--pad) + 108px); max-width: 42vw; } .touch #task b { font-size: 21px; }
+  .touch { --map: 92px; } .touch #map { inset: var(--pad) auto auto var(--pad); } .touch #mapNote { inset: calc(var(--pad) + var(--map) - 14px) auto auto calc(var(--pad) + var(--map) / 2); transform: translateX(-50%); } .touch #task { left: calc(var(--pad) + 108px); max-width: 42vw; } .touch #task b { font-size: 21px; }
   .touch #gauges { top: calc(var(--pad) + 68px); left: calc(var(--pad) + 108px); } .touch #gauges b { font-size: 22px; }
   .touch #porthole { left: calc(var(--pad) + var(--stick) + 32px); top: auto; bottom: calc(var(--pad) + 4px); }
   .touch #speech { top: auto; border-radius: 10px 10px 10px 2px; left: calc(var(--pad) + var(--stick) + var(--port) + 54px); bottom: calc(var(--pad) + 22px); max-width: min(330px, calc(100% - var(--pad) - var(--stick) - var(--port) - 74px - var(--reach))); font-size: 16px; }

@@ -1,0 +1,89 @@
+GTA Singapore, flying over the whole island, with trains, cars and airports: verification
+Target: dist/index.html and dist/island/, production build (index.html sha256 begins dc592bebd5fa6803). "Before" is main at a3c1258. The repository has no test or type-check script; these ran from throwaway scripts outside it. All of it was run on this build and its map, and the pictures and the recording are from it.
+Browser: headless Chrome 159 on an Apple M1 Pro, macOS 27, from a local web server. 1280x720 unless it says otherwise.
+Pictures could not be opened for viewing in this session. They were judged by drawing the same view again with every kind of thing in a flat colour of its own, by on-device image and text recognition, by the colour of known points, and by the measurements below. So nobody has looked at them yet: how it all looks is for you to judge.
+
+THE MAP AGAINST ITS SOURCE. All 192 sectors, drawn by the game straight down at 5 m to the pixel and laid over the raw OpenStreetMap features
+- Land and water as the plane finds them: 99.999% agree with the coastlines, lakes and piers, more than 12 m from the shore.
+- Buildings: 92% of the mapped ground they stand on is covered. Most of what is missing is Changi's terminals and the stations, which the airport and the railway draw and this drawing leaves out, one depot and small parts. 1.3% of what is drawn has none mapped within 10 m: the game's own older data.
+- Railway: 99.1% of the track mapped in the open is there. 104 of 67,097 track pixels lie more than 16 m from any and are not a station. Nothing of the NEL, CCL, DTL and TEL tunnels or of the city stretch of the NSL and EWL is drawn.
+- Seams: the step in colour across the 226 borders looked at is 1.02 times the step just inside them, and 1.25 at most but for one by Pulau Tekong that measures 1.4 to 1.7 from run to run.
+- Nothing twice: no building from the sector files stands in the middle of town, and 15 of 66,785 elsewhere have their middle inside one the game has.
+- Surfaces sharing a plane: 0.1 to 0.8 of 10,000 pixels jump back and forth when the camera moves 3 cm, 2.3 and 2.6 low over Changi's runway and gates, against 1.9 and 2.1 in the middle of town.
+- Trees: 222 of 2.7 million pixels are over water. In four districts no trunk stands in a track and 12 to 29 crowns of some 50,000 in each touch one; of the 61 trunks in the way in the middle of town one is left.
+
+PLACES: 42 checks passed
+- 14 places on land, among them Changi, Tuas, Woodlands, Pulau Ubin, Tekong, Sentosa, St John's, Semakau and Jurong Island; 10 on water: six reservoirs, both straits and the sea off Changi and Tuas.
+- 18 stations are 3 to 74 m from coordinates entered by hand rather than taken from the map data.
+- The little map agrees with the ground at 98.5% to 99.9% of some 8,000 points each over seven places, turned and zoomed out up to 2.9 times.
+- Setting down on Bedok and Kranji reservoirs and in the sea off Pasir Ris; a tower in Tampines is solid; turned back beyond Tuas, Tekong, Johor and Satumu.
+
+TRAINS
+- Two hours of the timetable at 3 s steps, 1.5 million cars looked at: no two in one place. Before the timetable was worked out for this, LRT trains ran through one another at Punggol and Sengkang.
+- Every run stays within 0.6 m of a drawn track and 0.12 m of its height; nothing below ground; 4.5% is the steepest.
+- At Kallang the cars come out of the tunnel mouth one by one: 1, 2, 3, 4, 5, 6.
+
+CARS
+- 12,255 cars in six places (Marina Bay, Tampines, Jurong East, Woodlands, Changi, Tuas): every one on a street the map has. On two-way streets 951 of 952 keep left.
+- Followed for two minutes in eight places, 124,000 to 257,000 looks each: two cars touch in 0.16% to 0.34% of them, mostly on junctions.
+- They go down before tunnels, also where Airport Boulevard passes below two of Changi's taxiways: none on the taxiway in 28,347 looks. On the build before it was 36 in 27,891.
+- Followed at the 320 places where streets meet at different heights or are on their way down to a tunnel, 3 million looks: none moves more than 0.3 m up or down in a thirtieth of a second. At 21 of these places some climb or drop more steeply than 42%, 11 of them at the Tuas checkpoint, where tunnels start right behind bridges.
+
+AIRPORTS
+- The whole timetable at half-second steps, every plane as its outline: nobody comes closer than 4.6 m to another at Changi or 5.5 m at Seletar, moving or parked. 9 to 14 planes are moving on the ground at Changi at any time.
+- All 48 arrivals and departures followed ten times a second: they meet the plane at the stand within 8 cm, turn at most 8.6 degrees a second on the ground (a light aircraft being pushed, 17.7), bank 16 degrees at most and never dip below the ground.
+- No building stands where a plane parks or passes. Over four terminals, the tower, Jewel, an apron and a runway the topmost thing is the airport's own. No tree stands on the paving.
+- Image recognition finds aircraft in every close view by day, parked, landing, rolling, being pushed back, taxiing and taking off, and reads the airlines' names off their sides.
+- Flying into a parked plane throws you back, as with a building; the terminals, the tower and Jewel are solid.
+- The airport's file failing twice: there after 14 s. Flying away and back three times: the same meshes and textures, nothing piles up. Everything stops with the pause.
+
+WHEN THE MAP IS LATE, BROKEN OR OUT OF REACH: 25 checks passed
+- Opened straight from disk: Marina Bay as before, "Basic map" further out, turned back at 9 km as before, no errors.
+- List missing, or a web page in its place; sectors 5 s late (60 frames a second meanwhile, "Loading map" on the little map); sectors and railway failing; network gone. Each time the flight goes on, the little map says so, and the map mends itself: 20 s after a missing list, 9 s after failing sectors, under half a second after the network is back.
+
+THE REST OF THE GAME: 18 checks on this build, and the 14 of them that apply on the one before, all passed
+- The rounds, all 14 lifebuoys and the landing; Street Mode there and back; pause, which stops the trains; vehicles, hours and weather.
+- The first try did not get past loading within 50 s, with three browsers starting at once on this computer. By itself the game loads in 7.4 s and all 18 pass.
+- The views over the bay, Kallang and Tiong Bahru at three hours differ from the build before by 0.2 to 2.5 of 255 on average, most at night, from the lights of the cars.
+
+SCREEN SIZES: 7 passed. 1280x720, 1000x600, 390x844, 844x390, 360x640, 820x1180, 1180x820, the last five by touch. The note stays on the little map and covers nothing.
+
+OTHER WAYS TO RUN IT
+- Safari's engine (WebKit on macOS), off screen with its frames driven by a timer: 14 sectors and 14 trains in, those under way moving at 70 km/h, land and water right, no errors; over Changi 122 planes, all 17 under way moving, and 1,499 cars, no errors.
+- npm run dev and npm run preview both bring up the game with the island, trains, cars and Changi, pause and resume. The first is the plan in .alpha-bro/preview.json.
+- Building the map again from the same downloads gives the same 214 files, byte for byte.
+
+SPEED                              before             now
+Home screen, fresh browser         7.3 to 7.4 s       7.4 s
+Sent by then, without the trailer  15.06 MB, 1 file   15.22 MB, 1 file
+On the flight page                 nothing more       +1.08 MB, 5 files
+First 10 s in the air              nothing more       +1.19 MB, 21 files
+Bay to Changi, over it and on to Seletar              6.8 MB, 85 files, of which the airports 0.13 MB
+Taking off, click to flight        0.29 to 0.32 s     0.40 to 0.43 s
+Memory in use, JavaScript          499 MB             567 MB
+Frames, 100 s at 540 km/h, 1280x720: 60 a second on both; one frame in 6,000 took 33 ms now, none before
+Bay to Changi, low over it and on to Seletar, 273 s, 1280x720, both airports arriving on the way: 60 a second, no late frame
+Phone on its side, 844x390, over Changi for 15 s: 60 a second, no late frame (emulated on this computer)
+Time to draw one frame at 1920x1080
+  start of a free flight           16.7 ms            17.3 ms
+  low over the bay                 16.3 ms            17.6 ms
+  east edge of the middle          13.3 ms            14.5 ms
+  north edge of the middle         12.3 ms            15.2 ms
+  low over Changi's gates                             10.2 ms, of which the airport 0.3 and the cars 0.2
+  low over its runway                                 12.5 ms, 0.3 and nothing to speak of
+  Changi from 3 km                                    11.4 ms, 0.9 and 0.3
+Three rounds of twelve places all over the island: 594, 595 and 596 MB of JavaScript memory after each, and the same number of meshes and textures.
+
+Found and put right before delivery
+- The Sengkang LRT dipped to 2.5 m above ground beside its depot; a depot track at Tanah Merah cut through the trains below; the two levels of Gul Circle lay in one another.
+- LRT trains sharing a track at Punggol and Sengkang.
+- Trees growing through tracks and tunnel mouths, also in the middle of town.
+- Sectors flown over once kept their raw data in memory.
+- A large plane taxiing at Changi clipped a parked one; planes jumped 2 m when they started forward after being pushed back; some rocked from side to side in a climbing turn.
+- The plain blocks the game had for Terminals 1 to 3, Jewel and the tower swallowed the new ones. Grass showed through between the stands.
+- Where a bridge, a junction and a tunnel follow one another within metres, cars shot up or down, and some came out on top of Changi's taxiway. They now start down further back, ramps are less steep, and nobody turns off into a street that starts higher or lower.
+
+Limits
+- Not tried on a real phone or tablet. Nor in Firefox: the copy here loses the page while loading, with the build before as well.
+- The planes, their airlines and their timetable are made up; the terminals follow mapped outlines but their looks and heights are the game's own.
+- See docs/island-map.md for what the map leaves out and estimates.

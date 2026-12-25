@@ -27,6 +27,7 @@ import { AREA } from './street/map.js';
 import { loadStreetAssets } from './street/assets.js';
 import { readyExtras } from './street/extras.js';
 import { createTrailer } from './trailer.js';
+import { createIsland } from './island/index.js';
 
 const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const canvas = $('view'), progress = (p, t) => { $('loadBar').style.width = `${Math.round(p * 100)}%`; if (t) $('loadText').textContent = t; return new Promise((r) => setTimeout(r, 0)); };
@@ -51,6 +52,9 @@ async function boot() {
   const gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(gates.group, fx.group, glints.mesh, smoke.mesh);
   const post = createPost(renderer), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = trailer.sound = createAudio(), fly = createFlight(), input = createInput(canvas), fleet = createFleet(scene, captain, { fly, fx, smoke, weather, uJet: SNOW.uJet });
 
+  // everything beyond the middle of town comes over the network while somebody flies
+  const island = createIsland({ renderer, ground, city, trees, roads, glints, small: matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 900, say: (line) => S.mode === 'play' && say(line, 'hold'), warm: (o) => { const to = renderer.getRenderTarget(); renderer.setRenderTarget(post.main); renderer.compileAsync(o, camera, scene); renderer.setRenderTarget(to); } }); scene.add(island.group);
+
   // where snow can settle
   for (const c of Object.values(cast)) snowify(c.root, { plane: true, amount: 0.72 });
   snowify(city.group); snowify(marks.group); snowify(detail.group); snowify(trees.group, { amount: 0.86 }); snowify(roads.group, { amount: 0.62 }); snowify(streets.group, { moving: true, amount: 0.8 }); snowify(harbour.group, { moving: true });
@@ -64,7 +68,7 @@ async function boot() {
 
   const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
   let seen = 0, pressed, clicked = -1e3; // when the screen now up was first drawn, when a finger or a mouse button last went down on it, and when that last did something
-  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); trailer.home(n === 'title'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
+  const setScreen = (n) => { document.body.dataset.screen = n; $('hud').setAttribute('aria-hidden', String(n !== 'play')); island.show(n === 'play' || n === 'pause'); input.touch.letGo(); input.mouse.play(n === 'play' || n === 'street'); trailer.home(n === 'title'); seen = Infinity; pressed = undefined; requestAnimationFrame(() => setTimeout(() => { seen = performance.now(); })); };
   // A tap meant for the last screen must not press what the new one puts under it: one made before the new screen was there to see, or the rest of a double tap.
   addEventListener('pointerdown', (e) => { pressed = e.timeStamp; }, true);
   addEventListener('click', (e) => { if (!e.detail) return; const at = pressed ?? e.timeStamp; if (seen >= clicked && at < Math.max(seen, clicked + 350)) { e.preventDefault(); e.stopPropagation(); } else clicked = at; }, true); // no detail: it came from a key
@@ -100,7 +104,7 @@ async function boot() {
   const BAY_HEADING = -Math.PI / 2 - BAY_PREVIEW_ANGLE;
   /** Moored in the bay: behind the home screen, and behind the flight page (choosing) once somebody picks Flight Mode. */
   function moor(choosing) { if (S.mode !== 'title') aside = +choosing; S.mode = 'title'; S.choosing = choosing; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true); greet(); talkTo.classList.remove('on'); showBest(); setScreen(choosing ? 'flight-pick' : 'title'); }
-  const title = () => moor(false), hangar = () => { moor(true); $('goFree').focus(); }, home = () => { title(); $('goFlight').focus(); };
+  const title = () => moor(false), hangar = () => { moor(true); island.start(); $('goFree').focus(); }, home = () => { title(); $('goFlight').focus(); };
   function start(kind) {
     audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; fleet.seat(); captain.say('fly', 0, 0);
     if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { fly.set(-950, 230, 2350, 0.42, 70, 0.58); gates.group.visible = false; say(fleet.id === 'plane' ? 'No plan, no hurry. Best kind of flying.' : fleet.def.hello, 'wave'); }
@@ -127,8 +131,8 @@ async function boot() {
   const map = $('map').getContext('2d'), chart = document.createElement('canvas'); chart.width = 1024; chart.height = 768;
   { const g = chart.getContext('2d'); g.drawImage(ground.minimap, 0, 0, 1024, 768); const d = g.getImageData(0, 0, 1024, 768), p = d.data; for (let i = 0; i < p.length; i += 4) { const land = p[i + 2] > 128, r = p[i], gr = p[i + 1]; const c = !land ? [23, 80, 120] : r > 110 ? [255, 244, 214] : gr > 60 ? [122, 160, 92] : [214, 200, 170]; p[i] = c[0]; p[i + 1] = c[1]; p[i + 2] = c[2]; p[i + 3] = 255; } g.putImageData(d, 0, 0); }
   const drawMap = () => {
-    const k = 0.13, W = 360; map.setTransform(1, 0, 0, 1, 0, 0); map.fillStyle = 'rgb(23,80,120)'; map.fillRect(0, 0, W, W); map.translate(W / 2, W / 2); map.rotate(-fly.heading); map.scale(k, k); map.translate(-fly.pos.x, -fly.pos.z); map.drawImage(chart, CORE.x, CORE.z, CORE.w, CORE.h);
-    for (const s of SIGHTS) { map.fillStyle = S.stamps.has(s.id) ? '#0b57c9' : '#fff'; map.strokeStyle = '#0c2350'; map.lineWidth = 16; map.beginPath(); map.arc(s.x, s.z, 52, 0, 7); map.fill(); map.stroke(); }
+    const W = 360, k = 0.13 / (S.kind === 'free' && island.state === 'open' ? 1 + 1.9 * smoothstep(fly.pos.y, 380, 1300) : 1), unit = 0.13 / k; map.setTransform(1, 0, 0, 1, 0, 0); map.fillStyle = 'rgb(23,80,120)'; map.fillRect(0, 0, W, W); map.translate(W / 2, W / 2); map.rotate(-fly.heading); map.scale(k, k); map.translate(-fly.pos.x, -fly.pos.z); island.drawMap(map); map.drawImage(chart, CORE.x, CORE.z, CORE.w, CORE.h); island.drawSectors(map, fly.pos.x, fly.pos.z, W / 2 / k + 60, unit);
+    for (const s of SIGHTS) { map.fillStyle = S.stamps.has(s.id) ? '#0b57c9' : '#fff'; map.strokeStyle = '#0c2350'; map.lineWidth = 16 * unit; map.beginPath(); map.arc(s.x, s.z, 52 * unit, 0, 7); map.fill(); map.stroke(); }
     if (S.kind === 'tour' && !S.done) { const g = ROUTE[S.gate] || FINISH; map.strokeStyle = '#d8322c'; map.lineWidth = 44; map.beginPath(); map.arc(g[0], g[2], 95, 0, 7); map.stroke(); map.lineWidth = 16; map.setLineDash([60, 50]); map.beginPath(); map.moveTo(fly.pos.x, fly.pos.z); map.lineTo(g[0], g[2]); map.stroke(); map.setLineDash([]); }
     map.setTransform(1, 0, 0, 1, W / 2, W / 2); map.fillStyle = '#d8322c'; map.strokeStyle = '#fff'; map.lineWidth = 4; map.beginPath(); map.moveTo(0, -19); map.lineTo(14, 15); map.lineTo(0, 7); map.lineTo(-14, 15); map.closePath(); map.fill(); map.stroke();
   };
@@ -207,7 +211,7 @@ async function boot() {
     setText($('stamps'), `${S.stamps.size} of ${SIGHTS.length} postcards`);
     if (S.kind === 'tour') { const n = ROUTE.length; setText($('taskMain'), S.done ? 'Rounds complete' : S.gate < n ? `Lifebuoy ${S.gate + 1} of ${n}` : 'Splash down in Marina Bay'); setText($('taskSub'), S.done ? '' : S.gate < n ? fmt(S.clock) : `${fmt(S.clock)}, ease off with ${input.touch.on ? 'Power −' : 'Q'} and touch down gently`); }
     else { setText($('taskMain'), 'Free flight'); const nx = SIGHTS.filter((s) => !S.stamps.has(s.id)).map((s) => [Math.hypot(s.x - fly.pos.x, s.z - fly.pos.z), s]).sort((p, r) => p[0] - r[0])[0]; setText($('taskSub'), nx ? `Next postcard: ${nx[1].name}, ${(nx[0] / 1000).toFixed(1)} km` : 'Every postcard collected'); }
-    drawMap();
+    drawMap(); { const n = island.note(fly.pos.x, fly.pos.z); setText($('mapNote'), n); $('mapNote').hidden = !n; }
   }
 
   // ---------------------------------------------------------------- simulation
@@ -215,7 +219,7 @@ async function boot() {
   function simulate(dt) {
     const inp = S.auto ? S.auto(fly) : input.read(dt, fly);
     if (S.mode === 'title') { fly.pos.y = fly.rig.float + Math.sin(S.time * 1.1) * 0.07; fly.pitch = Math.sin(S.time * 0.9) * 0.012; fly.bank = Math.sin(S.time * 0.75) * 0.018; fly.apply(); return; }
-    const away = Math.hypot(fly.pos.x + 400, fly.pos.z) - 9000; if (away > 0) { const home = Math.atan2(-400 - fly.pos.x, fly.pos.z), d = Math.atan2(Math.sin(home - fly.heading), Math.cos(home - fly.heading)); if (Math.abs(d) > 0.35) { const k = clamp(away / 700, 0, 1); inp.x = lerp(inp.x, Math.sign(d), k); input.aim.yaw = lerp(input.aim.yaw, fly.ahead(), k); } if (S.time - S.warned > 22) { S.warned = S.time; say('Too far, too far! My kopi is back that way.', 'hold'); } }
+    const out = S.kind === 'free' && island.beyond(fly.pos.x, fly.pos.z), away = out ? out[0] : Math.hypot(fly.pos.x + 400, fly.pos.z) - 9000; if (away > 0) { const home = out ? Math.atan2(out[1] - fly.pos.x, fly.pos.z - out[2]) : Math.atan2(-400 - fly.pos.x, fly.pos.z), d = Math.atan2(Math.sin(home - fly.heading), Math.cos(home - fly.heading)); if (Math.abs(d) > 0.35) { const k = clamp(away / 700, 0, 1); inp.x = lerp(inp.x, Math.sign(d), k); input.aim.yaw = lerp(input.aim.yaw, fly.ahead(), k); } if (S.time - S.warned > 22) { S.warned = S.time; say('Too far, too far! My kopi is back that way.', 'hold'); } }
     if (weather.state.storm > 0 && !fly.water) { const k = weather.state.storm, t = S.time; inp.x += k * (0.10 * Math.sin(t * 1.7) + 0.09 * Math.sin(t * 4.3 + 1)); inp.y += k * (0.07 * Math.sin(t * 2.3 + 2) + 0.07 * Math.sin(t * 5.1)); shake = Math.max(shake, k * 0.07); } // squalls buffet the plane
     const ev = fly.step(dt, inp);
     if (ev === 'crash') { fx.puff(fly.pos); audio.puff(); shake = 1.6; fly.rescue(); input.aim.on = false; snap = true; post.uniforms.uFlash.value = 0.9; say(any(['Soft landing! Mostly because I am soft.', 'That building came out of nowhere. In 1972.', 'Good thing I\'m full of stuffing.']), 'hold'); }
@@ -234,7 +238,7 @@ async function boot() {
   function render(dt) {
     glints.update(scale * post.ratio); renderer.info.reset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); trees.update(camera.position); detail.update(camera.position); streets.update(camera.position); const onFoot = S.mode === 'street'; env.sun.shadow.focus.copy(onFoot ? street.focus : fly.pos); env.sun.shadow.split = onFoot ? 128 : 46; post.film = onFoot ? 1 : 0; post.focus = onFoot ? street.portrait : 0; post.samples = onFoot ? 2 : 4; post.sun = env.sun; refl.on.value = !onFoot || street.waterfront ? 1 : 0; // no mirror pass between the towers
     if (onFoot) { const c = post.cinema; if (street.cuts !== S.cuts) { S.cuts = street.cuts; c.cut(); env.sun.shadow.whole = true; } c.aim(camera); c.movers(street.movers()); if (U.uNight.value > 0.02) c.glows(street.places.lamps, camera); }
-    scene.updateMatrixWorld(); if (onFoot) street.reflect(); const gv = gates.group.visible; if (!onFoot) refl.render(renderer, scene, camera, hideRefl); else { const odd = frame % 2 === 1; if (odd || env.sun.shadow.whole) refl.render(renderer, scene, camera, hideStreet); env.sun.shadow.skip = odd; } // on foot, the bay's mirror and the wider shadow map take turns
+    scene.updateMatrixWorld(); if (onFoot) street.reflect(); const gv = gates.group.visible; if (!onFoot) refl.render(renderer, scene, camera, island.group.visible ? [...hideRefl, ...island.hidden] : hideRefl); else { const odd = frame % 2 === 1; if (odd || env.sun.shadow.whole) refl.render(renderer, scene, camera, hideStreet); env.sun.shadow.skip = odd; } // on foot, the bay's mirror and the wider shadow map take turns
     renderer.setRenderTarget(post.main); renderer.clear(); renderer.render(scene, camera);
     const showPort = document.body.dataset.screen === 'play' && !document.body.classList.contains('bare');
     if (showPort && frame % 2 === 0) { a.set(0.5, 2.35, -4.6).add(seatOff()).applyQuaternion(fly.quat).add(fly.pos); b.set(0, 2.32, 0.2).add(off).applyQuaternion(fly.quat).add(fly.pos); portCam.position.copy(a); portCam.up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(up.set(0, 1, 0), 0.35).normalize(); portCam.lookAt(b); portCam.updateMatrixWorld(); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(post.port); renderer.clear(); renderer.render(scene, portCam); renderer.shadowMap.autoUpdate = sh; }
@@ -255,7 +259,7 @@ async function boot() {
     const body = fleet.ride.root; body.position.copy(fly.pos); body.quaternion.copy(fly.quat); body.updateMatrix(); SNOW.uSnowInv.value.copy(body.matrix).invert(); const thr = S.mode === 'title' ? 0 : Math.max(0.25, fly.throttle + fly.boost * 0.4); PLUME.value = 1 - 0.45 * U.uNight.value; if (!S.paused) fleet.update(S.time, dt, thr, S.mode === 'play', !field.isLand(fly.pos.x, fly.pos.z));
     furWind.value = lerp(furWind.value, S.mode === 'title' ? 0.12 : clamp(fly.speed / 95, 0.1, 1.1), 0.08); if (speechT > 0 && (speechT -= dt) <= 0) talkTo.classList.remove('on');
     if (!S.paused) captain.update(S.time, dt, { roll: S.mode === 'title' ? 0 : fly.ix, pitch: fly.iy, talking: speechT > 0.6, stand: S.mode === 'title' && fleet.id === 'plane' }); if (!S.paused) { actT -= dt; armW = lerp(armW, actT > 0 ? 0 : 1, 1 - Math.exp(-dt * 6)); fleet.arms(S.time, armW); }
-    roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
+    roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); if (S.mode === 'play') island.update(dt, fly, camera, S.paused); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
     if (weather.name !== 'snow') S.iced = false; else if (!S.iced && playing() && weather.glass.frost > 0.45) { S.iced = true; say(who.iced, 'hold'); }
     post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
     audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
@@ -296,7 +300,7 @@ async function boot() {
   await progress(0.992, 'Waking the neighbours'); { const was = S.mode; S.mode = 'street'; street.group.visible = true; renderer.setRenderTarget(post.main); await renderer.compileAsync(street.group, camera, scene); street.dressRehearsal(() => render(0.016)); S.mode = was; fleet.seat(); greet(); }
   setRide(savedRide.id); showBest();
   await progress(1); document.querySelector('.modes').inert = false; setScreen('title'); requestAnimationFrame(loop);
-  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, street, input, FLEET, city, harbour, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
+  window.__kopi = { weather, setSky, THREE, renderer, scene, camera, fly, S, env, post, refl, trees, detail, streets, field, get captain() { return captain; }, get who() { return who; }, cast, fleet, setRide, setCrew, CREW, audio, street, input, FLEET, city, harbour, island, start, title, setHour, pause, update, render, nextCam, ROUTE, SIGHTS, get scale() { return scale; }, snap: () => { snap = true; } };
 }
 
 boot().catch((e) => { console.error(e); document.querySelector('.modes').style.visibility = 'hidden'; $('loadText').textContent = /webgl/i.test(String(e)) ? 'This game needs WebGL 2. Try a recent Chrome, Edge, Safari or Firefox.' : 'The charts did not load. Refresh to try again.'; });

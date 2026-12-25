@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { U, NOISE_GLSL } from './env.js';
 import { CORE, groundHeight, field, Buf } from './world.js';
 import { settle } from './overlap.js';
-import { outset } from './street/kit.js';
+import { outset } from './outline.js';
 
 import buildingData from './data/buildings.bin?inline';
 import treeData from './data/trees.bin?inline';
@@ -23,6 +23,9 @@ const PAL = [
   ['#c9cdd0', '#b7c0c6', '#d6d3cb', '#9fb0ba'],
 ].map((l) => l.map(hex));
 const TILE = ['#b4593a', '#a84f35', '#c0694a', '#9c4a36'].map(hex), FLAT = ['#8d8a84', '#a39e95', '#77777a', '#b3ada2', '#94877a'].map(hex);
+export const COLOURS = { walls: PAL, tile: TILE, flat: FLAT }; // for the rest of the island, built elsewhere (island/build.js)
+// Elevated stations stand here as plain blocks. Where the railway is drawn they make way for it, see hide() below. These, in the detailed middle, go without clutter on the roof, which would be left hanging: Kallang, Aljunied, Paya Lebar and Redhill.
+const STATIONS = [[1428, -3093], [2716, -3643], [3841, -3829], [-4645, -679]], isStation = (x, z) => STATIONS.some(([a, b]) => Math.hypot(a - x, b - z) < 30);
 
 let facadeMat = null;
 export function facadeMaterial() {
@@ -181,12 +184,12 @@ export async function createBuildings(tick, detail, keep) {
     const gy = groundHeight(cx, cz); all.push({ np, type, h, mh, pts, cx, cz, area: area / 2, gy, foot: mh > 0.5 ? gy + mh : gy, y0: mh > 0.5 ? gy + mh : gy - 6, y1: gy + h });
   }
   settle(all);
-  let last = performance.now(); const spots = [], plots = [], buried = blank(); // buried: buildings that others swallow go here and are never drawn. They still use up their random numbers, so the rest of the city stays as it was
+  const part = new Array(n), first = new Uint32Array(n + 1), size = new Uint32Array(n); let last = performance.now(); const spots = [], plots = [], buried = blank(); // buried: buildings that others swallow go here and are never drawn. They still use up their random numbers, so the rest of the city stays as it was
   for (const [b, block] of all.entries()) {
     const { np, type, h, mh, pts, cx, cz, area, y0, inner, hid, lift } = block, ring = lift ? outset(pts, lift) : pts, gy = block.gy + lift, y1 = gy + h; // ring: where its walls stand once it has made room for its neighbours
     const C = inner ? buried : chunk(cx, cz), sd = (rnd() * 255) | 0, col = pick(PAL[type]);
     if (rnd() < (Math.abs(cx) > 5100 ? 0.75 : 0.4)) spots.push([cx, cz]);
-    const info = [type, sd, Math.min(255, h / 2)]; let u = 0;
+    const info = [type, sd, Math.min(255, h / 2)]; let u = 0; part[b] = C; first[b] = C.x.length;
     for (let i = 0; i < np; i++) {
       const a = ring[i], q = ring[(i + 1) % np], dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz);
       if (l < 0.05) continue;
@@ -194,7 +197,7 @@ export async function createBuildings(tick, detail, keep) {
     }
     const core = cx > CORE.x && cx < -CORE.x && cz > CORE.z && cz < -CORE.z;
     if (keep && cx > keep.x - 60 && cx < keep.x + keep.w + 60 && cz > keep.z - 60 && cz < keep.z + keep.h + 60) plots.push({ pts, h, mh, type, inner, hid, lift });
-    if (core) detail.dress({ pts, type, h, gy, floating: mh > 0.5, sd, cx, cz, area, col, inner, hid, lift });
+    if (core) detail.dress({ pts, type, h, gy, floating: mh > 0.5, sd, cx, cz, area, col, inner: inner || isStation(cx, cz), hid, lift });
     if (core && type === 3 && np <= 8 && area < 700) { // terracotta hipped roof
       const t = pick(TILE), rise = Math.min(4, Math.sqrt(area) * 0.22);
       for (let i = 0; i < np; i++) {
@@ -216,6 +219,7 @@ export async function createBuildings(tick, detail, keep) {
         }
       }
     }
+    size[b] = C.x.length - first[b];
     // collision grid: fill the footprint
     if (core) {
       let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const [x, z] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -235,9 +239,16 @@ export async function createBuildings(tick, detail, keep) {
     g.setAttribute('aWall', new THREE.BufferAttribute(c.w.done(), 2)); g.setIndex(new THREE.BufferAttribute(c.x.done(), 1));
     g.computeBoundingSphere(); g.computeBoundingBox();
     const m = new THREE.Mesh(g, mat); m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m);
-    for (const k in c) c[k] = null;
+    for (const k in c) c[k] = null; c.mesh = m;
   }
-  return { group, count: n, spots, plots };
+  /** Leaves some of the buildings out, by number, or puts them back. */
+  const kept = new Map(), hide = (list, on = true) => {
+    for (const b of list) {
+      const x = part[b]?.mesh?.geometry.index; if (!x || kept.has(b) === on) continue; const a = first[b], k = size[b];
+      if (on) { kept.set(b, x.array.slice(a, a + k)); x.array.fill(0, a, a + k); } else { x.array.set(kept.get(b), a); kept.delete(b); } x.addUpdateRange(a, k); x.needsUpdate = true;
+    }
+  };
+  return { group, count: n, spots, plots, hide };
 }
 
 // ------------------------------------------------------------------ trees
@@ -315,9 +326,16 @@ export async function createTrees() {
     };
     chunks.push({ x: c.x, z: c.z, sets: [make(c.t, G.rain, G.low), make(c.p, G.palm, G.palm)].filter(Boolean) });
   }
-  let near = 560, far = 5200;
+  let near = 560, far = 5200; const gone = []; // gone: [matrices, where, what stood there] of trees that make way for the railway
   return {
-    group, count: N, setRange(a, b) { near = a; far = b; },
+    group, count: N, setRange(a, b) { near = a; far = b; }, shapes: G, mat, // shapes and mat: for the trees on the rest of the island
+    /** Picks out the trees that reach into the tracks. strip: x, z and the height of the underside, over and over along them. */
+    thin(strip) {
+      const cells = new Map(), key = (x, z) => Math.floor(x / 20) * 4096 + Math.floor(z / 20); for (let i = 0; i < strip.length; i += 3) for (let u = -10; u <= 10; u += 20) for (let v = -10; v <= 10; v += 20) { const k = key(strip[i] + u, strip[i + 1] + v); let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(i); }
+      for (const c of chunks) for (const [a] of c.sets) { a.geometry.computeBoundingBox(); const { x: wide, y: tall } = a.geometry.boundingBox.max, m = a.instanceMatrix, p = m.array; for (let o = 0; o < p.length; o += 16) if (cells.get(key(p[o + 12], p[o + 14]))?.some((i) => Math.hypot(strip[i] - p[o + 12], strip[i + 1] - p[o + 14]) < 2.6 + wide * 0.8 * Math.hypot(p[o], p[o + 2]) && p[o + 13] + tall * p[o + 5] > strip[i + 2] - 0.4)) gone.push([m, o, p.slice(o, o + 15)]); }
+    },
+    /** Leaves those trees out, or puts them back. */
+    hide(on) { for (const [m, o, was] of gone) { if (on) m.array.fill(0, o, o + 15); else m.array.set(was, o); m.needsUpdate = true; } },
     update(p) { for (const c of chunks) { const d = Math.hypot(c.x - p.x, c.z - p.z, p.y * 0.8); for (const [a, b] of c.sets) { a.visible = d < near; b.visible = !a.visible && d < far; } } },
   };
 }
@@ -398,7 +416,7 @@ export function createRoads(V) {
     return { p, s: rnd() * p.L, v: 11 + rnd() * 9, k: 0, dir: p.o || rnd() < 0.5 ? 1 : -1, lane: 0.18 + 0.26 * rnd(), bus: rnd() < 0.09 };
   });
   return {
-    group, helix, clear: null, // clear(x, z): true where these cars must stay out of sight
+    group, helix, deck: mat, clear: null, // clear(x, z): true where these cars must stay out of sight
     update(dt, eye) {
       let n = 0;
       for (const c of cars) {

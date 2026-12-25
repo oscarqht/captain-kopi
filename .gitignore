@@ -2,5 +2,8 @@ node_modules
 dist
 .DS_Store
 /.worktrees/
-.alpha-bro
+!.alpha-bro/
+.alpha-bro/*
+!.alpha-bro/preview.json
 .raft
+__pycache__
