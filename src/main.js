@@ -34,7 +34,7 @@ import { readyExtras } from './street/extras.js';
 import { createTrailer } from './trailer.js';
 import { createGallery } from './gallery.js';
 import { createShutter } from './photos.js';
-import { createIsland, BUONA_VISTA } from './island/index.js';
+import { createIsland, locateScenery } from './island/index.js';
 
 const $ = (id) => document.getElementById(id), { clamp, lerp, smoothstep } = THREE.MathUtils, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const canvas = $('view'), progress = (p, t) => { $('loadBar').style.width = `${Math.round(p * 100)}%`; if (t) $('loadText').textContent = t; return new Promise((r) => setTimeout(r, 0)); };
@@ -57,7 +57,7 @@ async function boot() {
   await document.fonts.load('700 84px "Barlow Semi Condensed"').catch(() => {});
 
   await progress(0.06, 'Unrolling the charts'); const ground = await createGround(renderer, refl); scene.add(ground.mesh);
-  await progress(0.2, "Raising the city, block by block"); const detail = createDetail(), city = await createBuildings((p) => progress(0.2 + p * 0.45), detail, AREA, BUONA_VISTA); scene.add(city.group);
+  await progress(0.2, "Raising the city, block by block"); const detail = createDetail(), city = await createBuildings((p) => progress(0.2 + p * 0.45), detail, AREA, locateScenery); scene.add(city.group);
   await progress(0.68, 'Watering the rain trees'); const trees = await createTrees(); scene.add(trees.group);
   await progress(0.76, 'Opening the bridges'); const roads = createRoads(vec); scene.add(roads.group); const streets = createStreets(vec, carGeometry, carMaterial); scene.add(streets.group); const harbour = createHarbour(); scene.add(harbour.group);
   await progress(0.84, 'Polishing the durians'); const marks = createLandmarks(roads.helix, detail); scene.add(marks.group); detail.build(); scene.add(detail.group);

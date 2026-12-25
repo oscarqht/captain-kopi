@@ -12,5 +12,7 @@ export const STARTS = [
   { id: 'ubin', name: 'Pulau Ubin', at: [11150, 300, -11700, 0.3], far: true, hello: 'Pulau Ubin. More bicycles than cars, just how I like it.' },
   { id: 'zoo', name: 'Singapore Zoo', at: [-5300, 300, -12000, -0.9], far: true, hello: 'The zoo, by the reservoir. Shh, the orangutans are having their kopi.' },
   { id: 'jurong', name: 'Jurong Lake', at: [-13550, 300, -3700, -0.07], far: true, hello: 'Jurong Lake. Gardens on the left, trains on the right.' },
+  { id: 'holland-village', name: 'Holland Village', at: [-7017, 116, -3517, -2.596], far: true, hello: 'Red market roof on the left! Straight past Buona Vista to one-north.' },
   { id: 'buona-vista', name: 'Buona Vista', at: [-7470, 172, -2370, -1.14], far: true, hello: 'The Star Vista on the right. Look for the orange fins at Ghim Moh!' },
+  { id: 'one-north', name: 'one-north', at: [-8260, 116, -1471, Math.PI - 2.596], far: true, hello: 'Fusionopolis on the right. That silver ball is a theatre! On to Holland Village.' },
 ];

@@ -1,0 +1,44 @@
+{
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "bytes": 15339520,
+  "gzip": 10276607,
+  "results": {
+    "id": "one-north",
+    "stress": false,
+    "pilot": false,
+    "initial": [
+      0,
+      28
+    ],
+    "firstMs": 43,
+    "readyMs": 748,
+    "slowestInterval": 1,
+    "end": [
+      4,
+      28
+    ],
+    "failed": 0,
+    "settings": "balanced",
+    "sizes": [
+      "390x844"
+    ],
+    "seconds": 38.01506666666662,
+    "position": [
+      -6986.580604291907,
+      116,
+      -3568.691710907116
+    ],
+    "frames": 2277,
+    "fps": 59.56,
+    "p95": 16.8,
+    "p99": 16.8,
+    "max": 283.3,
+    "over50ms": 1
+  },
+  "errors": []
+}

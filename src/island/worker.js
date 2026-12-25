@@ -1,10 +1,11 @@
 import { buffers, facades, raise, random, span, survey, POOL } from './build.js';
+import { parse } from './vectors.js';
 import { railway } from './tracks.js';
 import { lay } from './roads.js';
 import { airfield } from './airport.js';
 import { build } from './planes.js';
 import { groundHeight } from '../world.js';
-import { buildBuonaVista } from './buonaVista.js';
+import { buildScenery } from './scenery/sector.js';
 
 // Fetches a piece of the map and gets it ready to draw, away from the frame loop. The files are made by tools/bake_island.py.
 const PLANE = 512, ROAD = 1024, GRID = 512, MINI = 256; // pixels across a sector: its planes, its roads, its height map and its picture on the little map
@@ -17,18 +18,6 @@ const inflate = (bytes) => new Response(new Blob([bytes]).stream().pipeThrough(n
 const read = async (url, signal) => JSON.parse(new TextDecoder().decode(await inflate(await fetched(url, signal))));
 /** A file's two halves: a picture and a body. Some servers answer a wrong address with a page, so look before use. */
 const open = async (url, signal) => { const b = await fetched(url, signal), d = new DataView(b); if (b.byteLength < 12 || d.getUint32(0) !== 0x4b534731) throw new Error('not a piece of the map'); const p = d.getUint32(4, true); return [new Uint8Array(b, 12, p), await inflate(new Uint8Array(b, 12 + p, d.getUint32(8, true)))]; };
-
-/** vectors() of tools/island/pack.py, read back. */
-function parse(buf, cx, cz) {
-  const d = new DataView(buf), [ns, ng, nl, nd, nt] = [0, 4, 8, 12, 16].map((o) => d.getUint32(o, true)); let o = 20;
-  const bytes = (n) => { const a = new Uint8Array(buf, o, n); o += n; return a; }, words = (T, n) => { const a = new T(buf, o, n); o += n * 2; return a; };
-  const rings = (len) => { let sum = 0; for (const l of len) sum += l; const X = words(Int16Array, sum), Z = words(Int16Array, sum), out = []; let k = 0; for (const l of len) { const p = new Array(l); let x = 0, z = 0; for (let i = 0; i < l; i++, k++) { x += X[k]; z += Z[k]; p[i] = [cx + x / 2, cz + z / 2]; } out.push(p); } return out; };
-  const solids = (n) => { const len = bytes(n), kind = bytes(n), h = words(Uint16Array, n * 2); return rings(len).map((pts, i) => ({ pts, type: kind[i], h: h[i * 2] / 10, mh: h[i * 2 + 1] / 10 })); };
-  const near = solids(ns), ghosts = solids(ng), lw = bytes(nl), lv = bytes(nl), ll = words(Uint16Array, nl), lines = rings(ll).map((pts, i) => ({ pts, w: lw[i] / 4, v: lv[i] }));
-  const dw = bytes(nd); o += nd & 1; const dh = words(Uint16Array, nd * 4), dl = []; for (let i = 0; i < nd; i++) dl.push(dh[i * 4]); const decks = rings(dl).map((pts, i) => ({ pts, w: dw[i] / 4, rise: [dh[i * 4 + 1] / 10, dh[i * 4 + 2] / 10, dh[i * 4 + 3] / 10] }));
-  const col = () => bytes(nt), kind = col(), speed = col(), lanes = col(), sig = [col(), col()], stop = [col(), col()], deep = col(), count = words(Uint16Array, nt); let m = 0; for (const c of count) m += c; const X = words(Int16Array, m), Z = words(Int16Array, m);
-  return { near, ghosts, lines, decks, streets: { n: nt, kind, speed, lanes, sig, stop, deep, count, X, Z, H: bytes(m) } };
-}
 
 /** Four grey planes on one page become the four channels of one picture: shade, green, shore, bare earth. */
 async function planes(picture) {
@@ -79,23 +68,20 @@ function dress(x, z, kind, road, top, lines, all, rnd, most) {
 }
 
 const JOBS = {
-  async sector({ url, c, r, most, lots }, signal) {
+  async sector({ url, c, r, most, lots, walks, light }, signal) {
     const [picture, body] = await open(url, signal), x = X0 + c * SIZE, z = Z0 + r * SIZE, rnd = random(7919 * (r * 97 + c) + 13), { near, ghosts, lines, decks, streets } = parse(await body, x + SIZE / 2, z + SIZE / 2), kind = await planes(picture), road = paint(lines, x - GUTTER, z - GUTTER);
     if (signal.aborted) throw new DOMException('', 'AbortError'); survey(near, 0.02); const top = heights([...near, ...ghosts], x, z), quarter = [0, 1, 2, 3].map(facades); raise(near, (px, pz) => quarter[(px > x + SIZE / 2 ? 1 : 0) + (pz > z + SIZE / 2 ? 2 : 0)], colours, rnd);
     const walls = quarter.map((q) => q.done()).filter(Boolean), deck = span(decks), { trees, lamps } = dress(x, z, kind, road, top, lines, near, rnd, most), map = await mini(kind, road), shore = new Uint8Array(PLANE * PLANE); for (let i = 0; i < shore.length; i++) shore[i] = kind[i * 4 + 2];
-    let pilot;
+    let scenery;
     if (lots) {
-      // These three buildings are drawn by the base city. Only their collision
-      // outlines are in this file. Leave the original tree seed undisturbed.
-      const originals = lots.map(({ pts }) => ghosts.find(g => g.pts.length === pts.length &&
-        pts.every(([x, z]) => g.pts.some(p => p[0] === x && p[1] === z))));
-      if (originals.every(Boolean)) {
-        pilot = buildBuonaVista(lots, trees);
-        top.set(heights([...near, ...ghosts.filter(g => !originals.includes(g))], x, z));
-      }
+      // Dress the original map first to preserve its tree and traffic seeds.
+      // Only discard collision copies whose replacements are ready to draw.
+      const removed = new Set();
+      scenery = buildScenery({ x, z, size: SIZE, lots, walks, near, ghosts, lines, trees, lamps, light }, removed);
+      if (removed.size) top.set(heights([...near, ...ghosts.filter(g => !removed.has(g))], x, z));
     }
-    const extra = pilot ? [...pilot.meshes, ...pilot.patches].flatMap(buffers) : [];
-    const drive = lay(streets, x + SIZE / 2, z + SIZE / 2), out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, pilot, count: near.length }; return [out, [...extra, kind.buffer, road.buffer, top.buffer, shore.buffer, map, ...walls.flatMap(buffers), ...(deck ? buffers(deck) : []), ...trees.flatMap((t) => [t.tree.buffer, t.palm.buffer]), ...(lamps ? buffers(lamps) : []), drive.P.buffer, drive.I.buffer]];
+    const extra = scenery ? [...scenery.meshes, ...scenery.patches].flatMap(buffers) : [];
+    const drive = lay(streets, x + SIZE / 2, z + SIZE / 2), out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, scenery, count: near.length }; return [out, [...extra, kind.buffer, road.buffer, top.buffer, shore.buffer, map, ...walls.flatMap(buffers), ...(deck ? buffers(deck) : []), ...trees.flatMap((t) => [t.tree.buffer, t.palm.buffer]), ...(lamps ? buffers(lamps) : []), drive.P.buffer, drive.I.buffer]];
   },
   async cell({ url, c, r }, signal) {
     const [, body] = await open(url, signal), S = SIZE * CELL, x = X0 + c * S, z = Z0 + r * S, { near } = parse(await body, x + S / 2, z + S / 2), parts = Array.from({ length: 16 }, facades); survey(near, 0.01);

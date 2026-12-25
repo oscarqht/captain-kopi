@@ -1,60 +1,15 @@
 // One flight sector. As at the airports, assemble the meshes in the map worker.
 // Dimensions, reference dates and the boundary between observations and estimates
 // are in outputs/buona-vista/report.md. No photos or map services are needed here.
-import { works, face, box, turned, walls, lid, GLYPHS } from './airport.js';
+import { works, face, box, turned, walls, lid } from './airport.js';
 import { random } from './build.js';
 import { outset } from '../outline.js';
 import { FINISH as M } from './buonaVistaSite.js';
+import { frame, at, up, distance, curve, prism, rod, lettering, normal, shrub, clearance, planting, thinTrees } from './scenery/geometry.js';
 
 const white = [202, 207, 204], pearl = [163, 173, 177], metal = [85, 103, 108], glass = [12, 43, 51];
 const dark = [12, 18, 22], deck = [84, 86, 80], warm = [231, 168, 81], orange = [247, 69, 5];
 const leaf = [17, 56, 10], lime = [48, 92, 16], soil = [23, 15, 7];
-const frame = (x, z, dx = 0, dz = 1) => ({ x, z, dx, dz, y: 0 });
-const at = (f, u, v) => [f.x + f.dz * u + f.dx * v, f.z - f.dx * u + f.dz * v];
-const up = ([x, z], y) => [x, y, z];
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
-const distance = (a, b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
-const curve = (a, b, c, count = 12) => Array.from({ length: count + 1 }, (_, i) => {
-  const t = i / count;
-  return mix(mix(a, b, t), mix(b, c, t), t);
-});
-function prism(S, path, low, high, color, finish = M.solid, roof = color, glow = 0) {
-  const p = turned(path);
-  walls(S, p, low, high, color, finish, glow);
-  lid(S, p, high, true, roof, finish === M.shop ? M.panel : finish);
-  if (low > 0.2) lid(S, p, low, false, pearl, M.solid);
-}
-
-// A round column or handrail. The rings share the same two axes even on an incline.
-function rod(S, a, b, r, color, n = 6, r1 = r, glow = 0) {
-  const [x, y, z] = b.map((v, i) => v - a[i]), len = Math.hypot(x, y, z), w = Math.hypot(x, z);
-  if (len < 0.001) return;
-  const e = w ? [z / w, 0, -x / w] : [1, 0, 0];
-  const g = [y * e[2], z * e[0] - x * e[2], -y * e[0]].map(v => v / len);
-  const dir = i => e.map((v, j) => v * Math.cos(i * Math.PI * 2 / n) + g[j] * Math.sin(i * Math.PI * 2 / n));
-  const point = (p, d, k) => p.map((v, j) => v + k * d[j]);
-  let d = e;
-  for (let i = 1; i <= n; i++) {
-    const next = dir(i);
-    face(S, [point(a, d, r), point(a, next, r), point(b, next, r1), point(b, d, r1)], mix(d, next, 0.5), color, M.solid, null, glow);
-    d = next;
-  }
-}
-
-function lettering(S, f, text, y, v, height, color) {
-  const pitch = height * 0.86;
-  for (let i = 0; i < text.length; i++) {
-    const glyph = text[i] === 'S' ? [[1, 1, 0, 1, 0, 0.5, 1, 0.5, 1, 0, 0, 0]] : GLYPHS[text[i]];
-    for (const stroke of glyph || []) {
-      let last;
-      for (let j = 0; j < stroke.length; j += 2) {
-        const p = up(at(f, pitch * (i - (text.length - 1) / 2) + (stroke[j] - 0.5) * height * 0.57, v), y + stroke[j + 1] * height);
-        if (last) rod(S, last, p, height * 0.062, color, 5, height * 0.062, 95);
-        last = p;
-      }
-    }
-  }
-}
 
 // The Star. Local +u runs north along the concave glass front, +v faces the MRT approach to the east.
 const star = frame(-7794, -2580, 1, 0);
@@ -117,11 +72,6 @@ function auditorium(S, fine) {
     roof(lower[i], lower[(i + 1) % lower.length], i >= 3 && i < 25 ? peak : back);
   }
   for (const i of [3, 25]) roof(lower[i], back, peak);
-}
-
-function normal(a, b, c) {
-  const [x, y, z] = b.map((v, i) => v - a[i]), [u, v, w] = c.map((v, i) => v - a[i]);
-  return [y * w - z * v, z * u - x * w, x * v - y * u];
 }
 
 function terraces(S, fine) {
@@ -217,23 +167,6 @@ function terraces(S, fine) {
   box(S, sign, -7.55, 7.55, 1.38, 1.47, -2.9, -0.12, [8, 53, 52], M.curtain);
   for (let i = -7; i <= 7; i++) shrub(fine, at(sign, i, -2.4), 1.42, 0.82, rnd);
   lettering(fine, sign, 'THE STAR', 0.39, 0.15, 1.38, white);
-}
-
-// Slightly overlapping, faceted crowns, with a darker lower tier.
-function shrub(S, [x, z], y, r, rnd) {
-  const h = r * (0.96 + rnd() * 0.42);
-  const top = [x + (rnd() - 0.5) * r * 0.5, y + h, z + (rnd() - 0.5) * r * 0.5];
-  const c = rnd() > 0.45 ? [25, 60, 10] : [15, 46, 9], start = rnd();
-  const ring = Array.from({ length: 6 }, (_, i) => {
-    const a = i * Math.PI / 3 + start, size = r * (0.86 + 0.3 * rnd());
-    return [x + size * Math.cos(a), y + h * (0.56 + rnd() * 0.32), z + size * Math.sin(a)];
-  });
-  const foot = ([a, , b]) => [x + 0.55 * (a - x), y, z + 0.55 * (b - z)];
-  ring.forEach((a, i) => {
-    const b = ring[(i + 1) % ring.length];
-    face(S, [a, top, b], normal(a, top, b), c, M.grass);
-    face(S, [a, b, foot(b), foot(a)], normal(a, b, foot(b)), leaf, M.grass);
-  });
 }
 
 // 22 and 23 Ghim Moh Link. The street side of each actual footprint has two
@@ -412,56 +345,11 @@ function street(S, fine, trees) {
 // Replace only the procedural trees that would grow through the two entrances
 // or the new path. Keep the sector's original random sequence and tree models.
 function plant(groups, trees) {
-  for (const group of groups) for (const type of ['tree', 'palm']) {
-    const a = group[type];
-    let end = 0;
-    for (let i = 0; i < a.length; i += 16) {
-      const x = a[i + 12], z = a[i + 14], u = (x - link.x) * link.dz - (z - link.z) * link.dx, v = (x - link.x) * link.dx + (z - link.z) * link.dz;
-      if ((u >= 0 && u < 155 && v > -13 && v < 13) || (x > -7755 && x < -7712 && z > -2620 && z < -2530)) continue;
-      if (i !== end) a.copyWithin(end, i, i + 16);
-      end += 16;
-    }
-    if (end !== a.length) group[type] = a.slice(0, end);
-  }
-  const tree = new Float32Array(trees.length * 16);
-  trees.forEach(([x, z, size], i) => {
-    const c = Math.cos(i) * size, s = Math.sin(i) * size;
-    tree.set([c, 0, -s, 0, 0, size, 0, 0, s, 0, c, 0, x, -0.12, z, 1], i * 16);
+  thinTrees(groups, (x, z) => {
+    const u = (x - link.x) * link.dz - (z - link.z) * link.dx, v = (x - link.x) * link.dx + (z - link.z) * link.dz;
+    return (u >= 0 && u < 155 && v > -13 && v < 13) || (x > -7755 && x < -7712 && z > -2620 && z < -2530);
   });
-  groups.push({ x: -8077, z: -2852, tree, palm: new Float32Array(0) });
-}
-
-// Rasterise the actual triangles once in the worker. Store two spans at the
-// mall so that the tall roof doesn't close the space underneath it.
-function clearance(base, hall) {
-  const x = Math.floor(Math.min(base.box[0], hall?.box[0] ?? Infinity));
-  const z = Math.floor(Math.min(base.box[2], hall?.box[2] ?? Infinity));
-  const w = Math.ceil(Math.max(base.box[3], hall?.box[3] ?? -Infinity)) - x;
-  const h = Math.ceil(Math.max(base.box[5], hall?.box[5] ?? -Infinity)) - z;
-  const ground = new Uint16Array(w * h);
-  const ceiling = hall && new Uint16Array(w * h).fill(65535), roof = hall && new Uint16Array(w * h);
-  function project({ p, x: indices }, high, low) {
-    for (let i = 0; i < indices.length; i += 3) {
-      const a = 3 * indices[i], b = 3 * indices[i + 1], c = 3 * indices[i + 2];
-      const ax = p[a] - x, az = p[a + 2] - z, bx = p[b] - x, bz = p[b + 2] - z, cx = p[c] - x, cz = p[c + 2] - z;
-      const det = (bx - ax) * (cz - az) - (cx - ax) * (bz - az);
-      if (Math.abs(det) < 0.0001) continue;
-      for (let r = Math.floor(Math.min(az, bz, cz)); r + 0.5 <= Math.max(az, bz, cz); r++) {
-        for (let col = Math.floor(Math.min(ax, bx, cx)); col + 0.5 <= Math.max(ax, bx, cx); col++) {
-          const u = col + 0.5 - ax, v = r + 0.5 - az;
-          const s = (u * (cz - az) - v * (cx - ax)) / det, t = ((bx - ax) * v - (bz - az) * u) / det;
-          if (s < -1e-6 || t < -1e-6 || s + t > 1.000001) continue;
-          const y = Math.round(((1 - s - t) * p[a + 1] + s * p[b + 1] + t * p[c + 1]) * 10);
-          const k = r * w + col;
-          high[k] = Math.max(high[k], y);
-          if (low) low[k] = Math.min(low[k], y);
-        }
-      }
-    }
-  }
-  project(base, ground);
-  if (hall) project(hall, roof, ceiling);
-  return { x, z, w, h, ground, roof, ceiling };
+  groups.push(planting(-8077, -2852, trees));
 }
 
 export function buildBuonaVista(lots, trees) {
@@ -471,21 +359,26 @@ export function buildBuonaVista(lots, trees) {
     meshes.push({ ...mesh, name, range });
     return mesh;
   };
-  const hall = works(), podium = works(), trim = works();
-  auditorium(hall, trim);
-  terraces(podium, trim);
-  patches.push(clearance(add(podium, 'Star Vista terraces'), add(hall, 'Star Vista hall')));
-  add(trim, 'Star Vista details', 650);
+  if (lots[0]) {
+    const hall = works(), podium = works(), trim = works();
+    auditorium(hall, trim);
+    terraces(podium, trim);
+    patches.push(clearance(add(podium, 'Star Vista terraces'), add(hall, 'Star Vista hall')));
+    add(trim, 'Star Vista details', 650);
+  }
   for (const [i, number] of [22, 23].entries()) {
+    if (!lots[i + 1]) continue;
     const main = works(), fine = works();
     homes(main, fine, lots[i + 1], number);
     patches.push(clearance(add(main, 'Ghim Moh ' + number)));
     add(fine, 'Ghim Moh ' + number + ' details', 420);
   }
-  const paving = works(), edge = works();
-  street(paving, edge, plants);
-  plant(trees, plants);
-  add(paving, 'Ghim Moh Link', 850);
-  add(edge, 'Ghim Moh Link details', 260);
+  if (lots[1] && lots[2]) {
+    const paving = works(), edge = works();
+    street(paving, edge, plants);
+    plant(trees, plants);
+    add(paving, 'Ghim Moh Link', 850);
+    add(edge, 'Ghim Moh Link details', 260);
+  }
   return { meshes, patches };
 }

@@ -3,7 +3,7 @@ import { U, NOISE_GLSL } from '../env.js';
 import { FINISH as M } from './buonaVistaSite.js';
 
 // The airport vertex layout, with local surface coordinates and a finish per face.
-// Only compiled when 08_07 is drawn. No image requests or texture atlas.
+// Shared across the active scenery sectors. No image requests or texture atlas.
 export function vistaMaterial() {
   const m = new THREE.MeshStandardMaterial();
   m.onBeforeCompile = s => {
@@ -60,13 +60,41 @@ export function vistaMaterial() {
           lamps=light*(interior+uNight*(.06+.39*lit))*vTone.a*(1.-bar);
           c=mix(tint,vec3(.53,.60,.59),bar);
           finishR=mix(.14,.57,bar); finishM=.28*(1.-bar);
-        } else if(kind==${M.flats}||kind==${M.corridor}){
+        } else if(kind==${M.office}){
+          // Metres along the glass, one unit per floor up the towers.
+          float bay=floor(u/1.55), floorNo=floor(v);
+          float pane=hash21(vec2(bay,floorNo)+seed);
+          float reflection=vnoise(vec2(u*.035,v*.32)+seed);
+          float sky=smoothstep(-.2,.32,(vWp.y-cameraPosition.y)/max(dist,.01));
+          vec3 glass=mix(.53*c,c*1.28+vec3(.08,.1,.11),sky);
+          glass*=.76+.42*reflection+.16*pane;
+          float spandrel=inset(fract(v),.035,.24,dy);
+          float bars=max(stripe(u,1.55,.035,dx),stripe(v,.5,.009,dy));
+          c=mix(glass,c*.74+vec3(.04,.058,.06),spandrel);
+          c=mix(c,vec3(.57,.62,.64),max(bars,stripe(v,1.,.021,dy)));
+          float suite=hash21(vec2(floor(bay/4.),floorNo)+seed);
+          float interior=.018+.44*step(.57,suite)*(.54+.46*pane);
+          lamps=mix(vec3(.72,.85,1.),light,pane)*uNight*interior*(1.-bars)*(1.-spandrel);
+          finishR=.21; finishM=.27;
+        } else if(kind==${M.tiles}){
+          float rib=stripe(u,.245,.034,dx), course=stripe(v,.31,.015,dy);
+          c*=(.82+.19*grain+.22*rib)*(1.-.41*course);
+          finishR=.74-.43*uWet;
+        } else if(kind==${M.flats}||kind==${M.corridor}||kind==${M.walkup}||kind==${M.gallery}||kind==${M.brickwork}){
           // u counts bays along this face. Each integer of v is one real storey.
           vec2 id=floor(vAt);
           float x=fract(u), y=fract(v), room=hash21(id+seed), pane=hash21(vec2(floor(u*5.),id.y)+seed);
           float daylight=1.-uNight;
-          if(kind==${M.corridor}){
-            float hole=inset(x,.23,.77,dx)*inset(y,.32,.93,dy);
+          bool clay=kind==${M.walkup}||kind==${M.gallery}||kind==${M.brickwork};
+          if(clay) {
+            vec2 p=kind==${M.brickwork}?vAt:vAt*vec2(3.5,3.15);
+            p.x+=.12*mod(floor(p.y/.08),2.);
+            vec2 w=max(fwidth(p),vec2(.001));
+            float joint=max(stripe(p.x,.24,.005,w.x),stripe(p.y,.08,.005,w.y));
+            c=mix(c*(.81+.28*hash21(floor(p/vec2(.24,.08)))),vec3(.52,.41,.33),joint*.57);
+          }
+          if(kind==${M.gallery}||kind==${M.corridor}){
+            float hole=(clay?inset(x,.015,.985,dx):inset(x,.23,.77,dx))*inset(y,.32,.93,dy);
             float handrail=stripe(v-.44,1.,.018,dy);
             float reveal=max(inset(x,.23,.274,dx),inset(y,.86,.93,dy));
             vec3 recess=mix(vec3(.025,.042,.049),vec3(.20,.21,.20),step(y,.47));
@@ -74,8 +102,8 @@ export function vistaMaterial() {
             handrail=max(handrail,stripe(u,.125,.004,dx)*step(y,.45));
             c=mix(c,mix(recess,vec3(.49),handrail),hole);
             lamps=light*hole*uNight*.14;
-          } else {
-            float win=inset(x,.064,.936,dx)*inset(y,.23,.84,dy);
+          } else if(kind!=${M.brickwork}){
+            float win=(clay?inset(x,.14,.86,dx):inset(x,.064,.936,dx))*inset(y,.23,.84,dy);
             float rim=max(stripe(u-.064,1.,.013,dx),stripe(u+.064,1.,.013,dx));
             float bars=max(stripe((x-.064)/.872,.2,.009,dx*1.15),stripe(v-.56,1.,.013,dy));
             bars=max(bars,max(rim,max(stripe(v-.25,1.,.023,dy),stripe(v-.82,1.,.022,dy))));
@@ -86,7 +114,7 @@ export function vistaMaterial() {
             paneCol*=.8+.2*daylight;
             c*=.88+.09*room-.20*stripe(v,.082,.005,dy);
             c=mix(c,mix(paneCol,vec3(.73,.78,.75),max(bars,grille)),win);
-            c=mix(c,vec3(.76,.79,.77),max(stripe(u,1.,.036,dx),stripe(v-.19,1.,.023,dy)));
+            if(!clay) c=mix(c,vec3(.76,.79,.77),max(stripe(u,1.,.036,dx),stripe(v-.19,1.,.023,dy)));
             lamps=light*step(.62,room)*win*(1.-bars)*uNight*(.23+.4*pane);
             finishR=mix(.75,.24,win*(1.-bars));
           }

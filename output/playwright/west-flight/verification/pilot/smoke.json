@@ -1,0 +1,215 @@
+{
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "bytes": 15339520,
+  "gzip": 10276607,
+  "results": {
+    "prefetched": true,
+    "entry": {
+      "mode": "play",
+      "kind": "free",
+      "paused": true,
+      "pos": [
+        -7531.362085493387,
+        172,
+        -2398.2011061258445
+      ],
+      "speed": 67.6104823345884,
+      "hour": "day",
+      "sky": "clear",
+      "ids": [
+        21518,
+        23061,
+        23063,
+        28451,
+        28385,
+        29802,
+        28384,
+        28381,
+        29862,
+        28414,
+        29846,
+        29845,
+        23023,
+        22997,
+        22998,
+        23047,
+        23014,
+        23009,
+        23015,
+        23024,
+        23025,
+        23019,
+        23020,
+        23021,
+        23022,
+        28386,
+        28387,
+        28412,
+        28413,
+        28394,
+        28392,
+        28393
+      ],
+      "credited": true,
+      "map": "open",
+      "visible": true
+    },
+    "swaps": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        42,
+        122,
+        122
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        42,
+        122,
+        122
+      ],
+      [
+        0,
+        0,
+        0
+      ]
+    ],
+    "min": 82,
+    "end": [
+      -10983.824210819443,
+      172,
+      -3984.901590780631
+    ],
+    "probes": [
+      {
+        "x": -7776,
+        "y": 10,
+        "z": -2580,
+        "top": 0.1,
+        "rescue": 74.5,
+        "event": null
+      },
+      {
+        "x": -7776,
+        "y": 24,
+        "z": -2580,
+        "top": 74.5,
+        "rescue": 74.5,
+        "event": "crash"
+      },
+      {
+        "x": -7776,
+        "y": 78,
+        "z": -2580,
+        "top": 74.5,
+        "rescue": 74.5,
+        "event": null
+      },
+      {
+        "x": -8125,
+        "y": 100,
+        "z": -2859,
+        "top": 120.8,
+        "rescue": 120.8,
+        "event": "crash"
+      },
+      {
+        "x": -8032,
+        "y": 100,
+        "z": -2779,
+        "top": 122.6,
+        "rescue": 122.6,
+        "event": "crash"
+      }
+    ],
+    "atriumEnd": [
+      -7793.324841213013,
+      11,
+      -2580
+    ],
+    "detail": [
+      {
+        "name": "Star Vista details",
+        "range": 650,
+        "visibility": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "name": "Ghim Moh 22 details",
+        "range": 420,
+        "visibility": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "name": "Ghim Moh 23 details",
+        "range": 420,
+        "visibility": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "name": "Ghim Moh Link",
+        "range": 850,
+        "visibility": [
+          true,
+          false,
+          true
+        ]
+      },
+      {
+        "name": "Ghim Moh Link details",
+        "range": 260,
+        "visibility": [
+          true,
+          false,
+          true
+        ]
+      }
+    ],
+    "disposed": [
+      "Star Vista terraces",
+      "Star Vista hall",
+      "Star Vista details",
+      "Ghim Moh 22",
+      "Ghim Moh 22 details",
+      "Ghim Moh 23",
+      "Ghim Moh 23 details",
+      "Ghim Moh Link",
+      "Ghim Moh Link details"
+    ],
+    "restored": [
+      "Star Vista terraces",
+      "Star Vista hall",
+      "Star Vista details",
+      "Ghim Moh 22",
+      "Ghim Moh 22 details",
+      "Ghim Moh 23",
+      "Ghim Moh 23 details",
+      "Ghim Moh Link",
+      "Ghim Moh Link details"
+    ],
+    "failed": 0,
+    "left": true
+  },
+  "errors": []
+}

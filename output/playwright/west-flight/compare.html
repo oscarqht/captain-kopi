@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-HK">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holland Village → Buona Vista → one-north · 低飛對照</title>
+<style>
+  :root { --ink: #112d39; --green: #036654; --paper: #f7f6ef; --rule: #c9d2ca; --dim: #496269; --sun: #ffac57; }
+  * { box-sizing: border-box }
+  [hidden] { display: none !important }
+  body { margin: 0; color: var(--ink); background: var(--paper);
+    font: 16px/1.55 system-ui, "PingFang HK", "Microsoft JhengHei", sans-serif; }
+  button, select { font: inherit; color: inherit; cursor: pointer; border: none; background: none }
+  a { color: var(--green); text-underline-offset: 4px }
+  button:hover, a:hover { color: #b43c08 }
+  :focus-visible { outline: 3px solid #ea7536; outline-offset: 2px }
+  .wrap { width: min(94%, 1600px); margin: auto }
+  header { background: var(--ink); color: white }
+  header .wrap, .bar, .actions, .status, .steps, footer, .bar>div { display: flex; align-items: center; gap: 12px }
+  header .wrap { min-height: 84px }
+  .route { width: 46px; color: var(--sun); flex: none }
+  h1, h2, p { margin: 0 }
+  h1 { font-size: clamp(25px,2.25vw,36px); line-height: 1.25; letter-spacing: -.035em; white-space: nowrap }
+  .code, .meter, .tag, .num { font: 600 12px/1.4 ui-monospace, "SFMono-Regular", Consolas, monospace; letter-spacing: .045em }
+  .code { color: #b8d8cf; letter-spacing: .125em; display: block }
+  .sub { border-left: 1px solid #567078; padding-left: 19px; margin-left: 8px; color: #deebe9; font-size: 15px }
+  .extra { margin-left: auto; display:flex; gap: 20px; font-size: 14px }
+  .extra a { color: white; text-decoration-color: #96b6b3 }
+  .extra a:hover { color: var(--sun) }
+  .grid { display: grid; grid-template-columns: 235px minmax(0,1fr); gap: clamp(20px,2.6vw,46px); padding: 24px 0 18px }
+  .side { border-right: 1px solid var(--rule); padding-right: 16px }
+  .side .stops { margin-top: 14px; border-left: 2px solid var(--rule); margin-left: 11px }
+  .stop { padding: 0 0 23px 19px; position: relative }
+  .stop:last-child { padding-bottom: 0 }
+  .stop::before { content: ''; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; background: var(--paper);
+    border: 2px solid var(--green); border-radius: 50%; box-sizing: border-box }
+  .stop.current::before { background: var(--sun); border-color: var(--ink); box-shadow: 0 0 0 4px var(--paper) }
+  .stop .name { font-weight: 700; font-size: 16px; padding: 0; text-align: left; letter-spacing: -.02em }
+  .stop .name:hover { color: var(--green); text-decoration: underline }
+  .stop .items { margin-top: 9px }
+  .side .items button { display: flex; align-items: center; width: 100%; text-align: left; padding: 7px 9px; margin: 1px 0; gap: 13px; font-size: 14px; border-radius: 5px }
+  .side .items button:hover { background: #e7eae3; color: var(--ink) }
+  .side button[aria-current] { background: var(--green); color: white; font-weight: 600 }
+  .num { color: var(--dim) }
+  .side .how { border-top: 1px solid var(--rule); font-size: 13px; color: var(--dim); margin-top: 24px; padding: 15px 4px 0; line-height: 1.65 }
+  .how strong { display: block; color: var(--ink); font-size: 14px; margin-bottom: 3px }
+  .side .code { color: var(--dim); font-size: 11px; letter-spacing: .1em }
+  .old .tag, .new .tag { font-family: inherit }
+  [aria-current] .num { color: #aee6d5 }
+  select { display: none }
+  .bar, .status, footer { justify-content: space-between }
+  .bar { margin: 0 0 15px; flex-wrap: wrap }
+  h2 { font-size: clamp(20px,1.85vw,29px); line-height: 1.3; letter-spacing: -.025em }
+  .bar .meta { font-size: 13px; color: var(--dim); margin-top: 3px }
+  .bar .actions { gap: 2px; background: #e4e8e0; border-radius: 7px; padding: 4px }
+  .actions button { font-size: 14px; padding: 6px 13px; border-radius: 5px; font-weight: 550 }
+  .actions button[aria-pressed=true] { background: white; color: var(--green); box-shadow: 0 1px 3px #112d3924 }
+  #stage { --split: 34%; position: relative; background: var(--ink); border-radius: 8px; overflow: hidden;
+    aspect-ratio: 16/9; isolation: isolate; user-select: none }
+  figure { margin: 0; position: relative; overflow: hidden; background: var(--ink) }
+  img { width: 100%; aspect-ratio: 16/9; display: block }
+  #stage figure { position: absolute; inset: 0 }
+  #stage .old { clip-path: inset(0 calc(100% - var(--split)) 0 0); z-index: 1 }
+  .tag { position: absolute; left: 13px; top: 13px; color: white; background: #112d39ed; padding: 5px 11px; border-radius: 4px; font-size: 14px }
+  .new .tag { left: auto; right: 13px; background: #ffb15f; color: #253231 }
+  #stage input { appearance: none; -webkit-appearance: none; position: absolute; inset: 0; width: 100%; height: 100%;
+    margin: 0; opacity: 0; z-index: 3; cursor: ew-resize; touch-action: pan-y }
+  #stage input::-webkit-slider-thumb { appearance: none; width: 1px; height: 1px }
+  #stage input::-moz-range-thumb { width: 1px; height: 1px }
+  #divider { position: absolute; top: 0; height: 100%; left: var(--split); width: 3px; transform: translateX(-50%); background: white;
+    box-shadow: 0 0 9px #0e1e2966; z-index: 2; display: grid; place-content: center; pointer-events: none }
+  #divider svg { border-radius: 50%; width: 44px; height: 44px; background: white; box-shadow: 0 2px 9px #0e1e2966; padding: 8px }
+  #stage:focus-within #divider svg { outline: 4px solid var(--sun) }
+  #stage:not([data-mode=wipe]) :is(input,#divider), [data-mode=before] .new, [data-mode=after] .old { display: none }
+  #stage:not([data-mode=wipe]) .old { clip-path: none }
+  #stage[data-mode=both] { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; aspect-ratio: auto }
+  #stage[data-mode=both] figure { position: relative }
+  .status { margin: 14px 0; font-size: 13px; color: var(--dim); flex-wrap: wrap }
+  .status a { margin-left: 9px }
+  .status a:first-child { margin: 0 }
+  .steps { gap: 7px }
+  .steps button { width: 35px; height: 35px; border: 1px solid #9aaea7; border-radius: 50%; display: grid; place-items: center; font-size: 19px }
+  .steps button:hover { background: var(--ink); color: white }
+  .meter { min-width: 66px; text-align: center; color: var(--ink) }
+  .note { padding: 15px 18px; background: #e5ede4; border-left: 4px solid var(--green); font-size: 15px }
+  footer { border-top: 1px solid var(--rule); padding: 14px 0 22px; color: var(--dim); font-size: 13px; flex-wrap: wrap }
+  .sources { font-size: 11px }
+  #overview { padding: 4px 0 28px }
+  .sheet { break-inside: avoid }
+  .sheet h2 { display: flex; justify-content: space-between; align-items: center; font-size: 21px; margin: 17px 0 7px }
+  .sheet h2 small { font-size: 15px; letter-spacing: 0; color: var(--dim); font-weight: 500 }
+  .pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px }
+  .pair img { border-radius: 4px }
+  @media(min-width: 1110px) and (max-aspect-ratio: 2/1) {
+    .grid { max-width: max(1030px, calc((100vh - 284px) * 1.778 + 292px)); margin: auto }
+  }
+  @media(max-width: 1109px) {
+    .side { display: contents }
+    .side .code, .side .stops { display: none }
+    .side .how { order: 2; margin-top: 0 }
+    .grid { display: flex; flex-direction: column; gap: 15px; padding-top: 14px }
+    select { display: block; width: 100%; padding: 9px; border: 1px solid #93aba6; background: white; border-radius: 5px; margin-bottom: 16px }
+    .sub { display: none }
+  }
+  @media(max-width: 700px) {
+    header .wrap { min-height: 74px; gap: 8px }
+    .route { width: 30px }
+    .bar h2 { font-size: clamp(17px,4.6vw,21px) }
+    .steps button { width: 40px; height: 40px }
+    .extra { flex-direction:column; gap: 2px; font-size: 12px }
+    .code { font-size: 10px }
+    .wrap { width: 94% }
+    .bar { gap: 9px; margin-bottom: 11px }
+    .bar .actions { width: 100% }
+    .actions button { flex: 1; padding: 6px }
+    .bar .meta { font-size: 12px }
+    .tag { top: 8px; left: 8px; font-size: 12px; padding: 3px 7px }
+    .new .tag { right: 8px }
+    #divider svg { width: 35px; height: 35px }
+    #stage[data-mode=both], .pair { grid-template-columns: 1fr }
+    .status { gap: 9px; margin: 12px 0 }
+    #hint { order: 3; width: 100% }
+    .note { padding: 12px; font-size: 14px }
+    .sheet h2 { display: block; font-size: 18px }
+    .sheet h2 small { display: block; font-size: 13px }
+  }
+  @media(max-width: 360px) {
+    .route { display: none }
+    .code { font-size: 9px; letter-spacing: .05em; white-space: nowrap }
+    .extra { font-size: 11px; white-space: nowrap }
+  }
+  @media(max-width: 540px) {
+    .status { justify-content: center }
+    #hint { text-align: center }
+    .extra { gap: 4px }
+    .bar .actions button { padding: 9px 3px }
+  }
+  @media print { .extra, footer a { display:none } .sheet { margin-top: 9px } }
+</style>
+<header><div class="wrap">
+  <svg class="route" viewBox="0 0 44 44" aria-hidden="true">
+    <circle cx="22" cy="22" r="20" stroke="currentColor" stroke-dasharray="2.5 2.5" fill="none"/>
+    <path fill="currentColor" d="M35 8q2 2-4 9l-5 5 2 12-3 2-5-10-6 5v5l-2 1-2-5-5-2 2-2h5l5-6-10-5 2-3 12 2 5-5q7-5 9-3"/>
+  </svg>
+  <div><span class="code">FLIGHT MODE &nbsp; / &nbsp; 09·07 → 08·07</span><h1>西部低飛對照</h1></div>
+  <p class="sub" lang="en">Holland Village　→　Buona Vista　→　one-north</p>
+  <div class="extra"><a id="jump" href="?overview">精選總覽</a><a href="../../pdf/west-flight.pdf" title="四頁試飛指南同測試報告 PDF" target="_blank" rel="noopener">測試報告 ↗</a></div>
+</div></header>
+<main class="wrap">
+  <div class="grid" id="viewer">
+    <nav class="side" aria-label="揀機位">
+      <span class="code">沿線機位　/　20 組</span>
+      <div class="stops" id="list"></div>
+      <p class="how"><strong>喺遊戲試飛</strong>完整地圖版揀 Flight Mode → Start from → Holland Village → Free flight。保持航向飛約 37 秒。想反方向飛，就由 one-north 起飛。</p>
+    </nav>
+    <section>
+      <select aria-label="揀機位" id="choice"></select>
+      <div class="bar">
+        <div aria-live="polite"><section><h2 id="title"></h2><p class="meta" id="meta"></p></section></div>
+        <div class="actions" role="group" aria-label="比較方式">
+          <button data-set="wipe">拉動</button><button data-set="both">並排</button><button data-set="before">擴展前</button><button data-set="after">擴展後</button>
+        </div>
+      </div>
+      <div id="stage" data-mode="wipe">
+        <figure class="old"><img id="old" alt=""><figcaption class="tag">擴展前</figcaption></figure>
+        <figure class="new"><img id="new" alt=""><figcaption class="tag">擴展後</figcaption></figure>
+        <input type="range" min="0" max="100" value="34" id="dividerInput" aria-label="擴展前佔畫面百分比">
+        <div id="divider"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 6-6 6 6 6M15 6l6 6-6 6"/></svg></div>
+      </div>
+      <div class="status">
+        <div class="steps">
+          <button id="prev" aria-label="上一個機位">←</button><span id="count" class="meter"></span><button id="next" aria-label="下一個機位">→</button>
+        </div>
+        <span id="hint">左右拉動分界線，或者用方向鍵微調</span>
+        <span><a id="a" target="_blank" rel="noopener">擴展前大圖 ↗</a><a id="b" target="_blank" rel="noopener">擴展後大圖 ↗</a></span>
+      </div>
+      <p class="note" id="caption"></p>
+    </section>
+  </div>
+  <div id="overview" hidden></div>
+  <footer>
+    <span id="about">擴展前已包括 Buona Vista 試點。每組用同一機位、視角同光照，車輛位置可能略有差異。</span>
+    <a href="../buona-vista/compare.html" target="_blank" rel="noopener">重溫 Buona Vista 試點 ↗</a>
+    <span class="sources">© OpenStreetMap contributors · EOX / Copernicus · HDB Property Information · 26 Dec 2026</span>
+  </footer>
+  <noscript>請開啟 JavaScript，或者直接睇 <a href="comparison.jpg">精選對照圖</a>。</noscript>
+</main>
+<script>
+const scenes = [
+  ['market','Holland Village','街市紅瓦頂',47,36,'四層扇形瓦頂由高至低向外伸展。兩旁店屋沿彎位分開闊窄，後面係 One Holland Village 嘅空中花園。'],
+  ['front','Holland Village','正門同茶座',1.65,62,'鏡頭放喺 1.65 米高。留意招牌後面嘅通風層、圓柱、熟食檔同門前遮陽傘。檔名同座位屬示意。'],
+  ['garden','Holland Village','露台花園',38,50,'One Holland Village 嘅露台逐層後退，樹木同花槽用返遊戲內嘅植被。中間留空，俾人望入商場內街。'],
+  ['village','Holland Village','店屋街廓',85,45,'拉遠睇街市、商場同三排店屋。新簷篷會按旁邊服務路嘅位置縮短，保留道路中線。'],
+  ['gate','Holland Village','入夜開檔',1.65,58,'同一個入口嘅近景。天黑後簷邊同檔口燈箱會亮起，檔位由程式排列。','night'],
+  ['vista','Holland 住宅區','七十年代組屋',80,41,'Holland Avenue 嘅長形組屋沿用原有平面輪廓。桃色窗帶、淺色端牆同紅色屋頂勾出樓群輪廓。'],
+  ['windows','Holland 住宅區','窗框同走廊',34,44,'每個住宅層各有一排窗，窗框、百葉、窗花同走廊開口由程式生成。近距離再加遮簷同去水管。'],
+  ['court','Holland 住宅區','Buona Vista Court',110,51,'Holland Drive 18A、18C、18D 各 40 層，18B 有 34 層。淺藍綠窗帶、白框、格柵同升降機房沿樓形排列。'],
+  ['market-walk','Holland 住宅區','四層紅磚樓',1.65,59,'Holland Drive 舊式組屋保留地舖，上面三層用紅磚、窗帶同開放式走廊，地面加咗行人路同路緣。'],
+  ['drive','Holland 住宅區','Holland Drive 街市',15,50,'44 座係街市同熟食中心。入口上方用橙色招牌，天台突出嘅通風罩按遊戲比例簡化。'],
+  ['station','Buona Vista','高架路軌',139,42,'由住宅區望向交匯站，兩條高架路軌同道路位置不變。留意 The Metropolis 兩座塔樓同遠處嘅 The Star Vista。'],
+  ['office','Buona Vista','The Metropolis',84,46,'兩座辦公樓分別有 23 層同 21 層，水平遮陽板跨過藍綠色玻璃幕牆。低層大堂向內退，保留入口空間。'],
+  ['star','Buona Vista','The Star Vista',65,38,'第一個試點已經有商場嘅開放中庭同懸挑上蓋。呢組用嚟核對舊地標同新行人路、樓群嘅銜接。'],
+  ['paving','Buona Vista','路緣同街燈',1.65,54,'由 The Star Vista 外面望向高架鐵路，沿路可以見到分格鋪磚、排水格柵、路緣、綠化帶同街燈。'],
+  ['road-ground','Buona Vista','斜路口',1.65,60,'兩邊行人路按車路闊度同角度裁切，交界俾車輛轉彎。路面底圖同原有車流都保留。'],
+  ['one-north','one-north','沿線遠景',147,39,'由 Buona Vista 方向接近 Fusionopolis One。兩座前塔有銀白色弧形頂篷，後面嘅第三座塔樓較矮。'],
+  ['west','one-north','Fusionopolis One',72,42,'白色桁架沿玻璃立面轉彎，三道天橋橫跨兩塔。中間銀色球體係 Genexis Theatre。'],
+  ['pod','one-north','懸空劇院',1.65,58,'由路面向上望，拱形入口上面係劇院。碰撞測試保留咗入口頂同球體之間嘅空位。'],
+  ['avenue','one-north','沿街植被',1.65,54,'近地睇路緣內側嘅行人路同種植帶。近景嘅灌木同燈柱離遠會收起，保留塔樓輪廓。'],
+  ['fp-blue','one-north','夜間燈光',53,40,'入夜後，辦公室會按窗格分組亮燈，劇院用冷色燈帶勾出輪廓。夜間亮燈分佈係遊戲效果。','night']
+];
+const $ = id => document.getElementById(id);
+const digits = i => String(i).padStart(2,'0');
+const file = (id,after) => (after ? 'after/' : 'before/') + id + '.jpg';
+const stamp = ([,,,h,f,,time]) => (time === 'night' ? '夜間' : '日間') + '晴天　·　' + h + ' m　·　垂直視角 ' + f + '°';
+function overview() {
+  $('viewer').hidden = true;
+  $('overview').hidden = false;
+  $('jump').href = 'compare.html';
+  $('jump').textContent = '全部 20 組機位';
+  for (const name of ['market','windows','paving','west']) {
+    const scene = scenes.find(s => s[0] === name), [id, group, label] = scene;
+    const section = document.createElement('section');
+    section.className = 'sheet';
+    section.innerHTML = '<h2>' + group + '　' + label + '<small>' + stamp(scene) + '</small></h2><a class="pair" href="compare.html#' + id + '"></a>';
+    for (const after of [false,true]) {
+      const which = after ? '擴展後' : '擴展前';
+      section.lastElementChild.innerHTML += '<figure class="' + (after ? 'new' : 'old') + '"><img src="' + file(id,after) +
+        '" alt="' + label + ' ' + which + '"><figcaption class="tag">' + which + '</figcaption></figure>';
+    }
+    $('overview').append(section);
+  }
+}
+function compare() {
+  let pos, group, opt, stop;
+  function show(index) {
+    pos = (index + scenes.length) % scenes.length;
+    const scene = scenes[pos], [id, name, label,,, note] = scene;
+    for (const [img,link,after] of [['old','a',false],['new','b',true]]) {
+      $(img).alt = name + ' ' + label + (after ? ' 擴展後' : ' 擴展前');
+      $(link).href = $(img).src = file(id,after);
+    }
+    $('title').textContent = name + ' · ' + label;
+    $('meta').textContent = stamp(scene) + '　·　1600 × 900';
+    $('caption').textContent = note;
+    $('choice').value = id;
+    $('count').textContent = digits(pos + 1) + ' / ' + scenes.length;
+    $('list').querySelector('[aria-current]')?.removeAttribute('aria-current');
+    const active = $('list').querySelectorAll('.items button')[pos];
+    active.setAttribute('aria-current','true');
+    for (const stop of document.querySelectorAll('.stop')) {
+      const current = stop.contains(active);
+      stop.classList.toggle('current', current);
+      stop.querySelector('.name').setAttribute('aria-expanded', String(current));
+      stop.querySelector('.items').hidden = !current;
+    }
+    if (location.hash.slice(1) !== id) location.hash = id;
+  }
+  function mode(name) {
+    $('stage').dataset.mode = name;
+    $('hint').hidden = name !== 'wipe';
+    document.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === name));
+  }
+  scenes.forEach(([id, name, label], i) => {
+    if (name !== group) {
+      stop = document.createElement('div');
+      stop.className = 'stop';
+      stop.innerHTML = '<button class="name"></button><div class="items" id="point-' + i + '"></div>';
+      const title = stop.firstElementChild;
+      title.textContent = group = name;
+      title.setAttribute('aria-controls', 'point-' + i);
+      title.onclick = () => show(i);
+      $('list').append(stop);
+      opt = document.createElement('optgroup');
+      opt.label = name;
+      $('choice').append(opt);
+    }
+    const b = document.createElement('button');
+    b.innerHTML = '<span class="num">' + digits(i + 1) + '</span>' + label;
+    b.onclick = () => show(i);
+    stop.lastElementChild.append(b);
+    opt.append(new Option(label,id));
+  });
+  $('choice').onchange = e => show(scenes.findIndex(s => s[0] === e.target.value));
+  $('dividerInput').oninput = e => $('stage').style.setProperty('--split', e.target.value + '%');
+  $('prev').onclick = () => show(pos - 1);
+  $('next').onclick = () => show(pos + 1);
+  document.querySelectorAll('[data-set]').forEach(b => b.onclick = () => mode(b.dataset.set));
+  const navigate = () => {
+    const i = Math.max(0,scenes.findIndex(s => s[0] === location.hash.slice(1)));
+    if (i !== pos) show(i);
+  };
+  window.onhashchange = navigate;
+  window.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|SELECT)$/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      show(pos + (e.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  mode('wipe');
+  navigate();
+}
+if (new URLSearchParams(location.search).has('overview')) overview(); else compare();
+</script>
+</html>

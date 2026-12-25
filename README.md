@@ -12,7 +12,7 @@
 
 Walk and drive around Singapore's Marina Bay with a plush sailor and friends, and fly over the whole island. The home screen has two big buttons, and each opens a page to choose from before anything starts. The trailer is there too, with its sound, and can be watched while the game loads.
 
-- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, from Tuas to Changi and out to the islands, or follow the lifebuoy route round the bay in **Fly the rounds**. A free flight can **start from** Marina Bay, Sentosa, Orchard Road, East Coast Park, Changi Airport, Pulau Ubin, Singapore Zoo, Jurong Lake or Buona Vista.
+- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, from Tuas to Changi and out to the islands, or follow the lifebuoy route round the bay in **Fly the rounds**. A free flight can **start from** Marina Bay, Sentosa, Orchard Road, East Coast Park, Changi Airport, Pulau Ubin, Singapore Zoo, Jurong Lake, Holland Village, Buona Vista or one-north.
 - **Street Mode**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
 
 Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character, plane or start.
@@ -42,7 +42,9 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 
 ### Flight Mode
 
-With the full map available, select **Buona Vista** under **Start from**, then **Free flight**. Look to the right for The Star Vista and beyond the tracks for blocks 22 and 23 on Ghim Moh Link. The [pilot comparison](output/playwright/buona-vista/compare.html) and [source and performance notes](outputs/buona-vista/report.md) cover this one flight sector.
+With the full map available, choose **Start from → Holland Village → Free flight**. Fly straight for about 37 seconds. Look left for the red market roof, right for The Star Vista beside the MRT, then left for the silver theatre at Fusionopolis. Choose **one-north** to fly back. See the [flight guide (PDF)](output/pdf/west-flight.pdf), [matched views](output/playwright/west-flight/compare.html) and [scenery and test notes](outputs/west-flight/report.md).
+
+For the original close approach, choose **Buona Vista**. Look to the right for The Star Vista and beyond the tracks for blocks 22 and 23 on Ghim Moh Link. The [pilot comparison](output/playwright/buona-vista/compare.html) and [source and performance notes](outputs/buona-vista/report.md) cover this one flight sector.
 
 | Keys | |
 |---|---|

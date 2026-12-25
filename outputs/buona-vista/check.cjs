@@ -4,7 +4,8 @@ const { chromium } = require('playwright');
 const { mkdirSync, writeFileSync, readFileSync } = require('node:fs');
 const { gzipSync } = require('node:zlib');
 const assert = require('node:assert/strict');
-const [root = 'dist', out = 'output/playwright/buona-vista', mode = 'shots'] = process.argv.slice(2);
+const area = require.main === module ? 'buona-vista' : 'west-flight';
+const [root = 'dist', out = 'output/playwright/' + area, mode = 'shots'] = process.argv.slice(2);
 const touch = mode.endsWith('touch'), verify = mode.startsWith('smoke');
 assert.ok(['shots', 'desktop', 'touch', 'low-touch', 'smoke', 'smoke-touch'].includes(mode));
 const size = touch ? { width: 390, height: 844 } : mode === 'shots' ? { width: 1600, height: 900 } : { width: 1280, height: 720 };
@@ -25,7 +26,7 @@ const views = {
   'area': [[-7600, 183, -2843], [-7877, 33, -2690], 46],
   'blue-hour': [[-7678, 1.65, -2507], [-7777, 37, -2577], 56, 'night'],
 };
-async function load(browser) {
+async function load(browser, flight) {
   const context = await browser.newContext({ viewport: size, screen: size, deviceScaleFactor: touch ? 3 : 1, hasTouch: touch, isMobile: touch });
   const errors = [];
   await context.route('**/*', route => {
@@ -55,12 +56,12 @@ async function load(browser) {
     k.setSky('clear', true);
   });
   await page.waitForFunction(() => window.__kopi.island.state === 'open');
-  const scene = await page.evaluate(async () => {
+  const scene = await page.evaluate(async flight => {
     const k = window.__kopi, { fly, island, renderer, S, post } = k;
     document.querySelector('#goFree').click();
     if (S.mode !== 'play') throw Error('Flight entry failed');
     document.body.classList.add('bare');
-    fly.set(-7900, 110, -2675, -0.94, 0, 0);
+    fly.set(...(flight?.focus || [-7900, 110, -2675, -0.94]), 0, 0);
     k.fleet.ride.root.visible = false;
     S.time = post.uniforms.uTime.value = 42;
     island.clock = 120;
@@ -79,24 +80,28 @@ async function load(browser) {
     if (!quiet || performance.now() - quiet <= 500) throw Error('Streaming did not settle ' + JSON.stringify(island.log));
     const gl = renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
     const site = island.sectors.find(s => s.c === 8 && s.r === 7);
-    const meshes = site.meshes.filter(m => m.userData.range !== undefined);
+    const areas = flight ? island.sectors.filter(s => s.r === 7 && (s.c === 8 || s.c === 9)) : [site];
+    if (areas.some(s => s.fade !== 1 || s.state !== 'ready')) throw Error('Incomplete scenery');
+    const meshes = areas.flatMap(s => s.meshes.filter(m => m.userData.range !== undefined));
     const bytes = a => a.reduce((sum, attr) => sum + attr.byteLength, 0);
     const meshBytes = meshes.map(m => bytes([m.geometry.index.array, ...Object.values(m.geometry.attributes).map(a => a.array)]));
-    const gridBytes = (site.patches || []).map(p => bytes(Object.values(p).filter(ArrayBuffer.isView)));
+    const gridBytes = areas.flatMap(s => s.patches || []).map(p => bytes(Object.values(p).filter(ArrayBuffer.isView)));
     const pilot = k.STARTS.some(p => p.id === 'buona-vista');
-    if (pilot !== !!site.patches || pilot && meshes.length !== 9) throw Error('Pilot swap failed');
+    const original = meshes.filter(m => /^(Star Vista |Ghim Moh )/.test(m.name));
+    if (pilot !== !!site.patches || pilot && original.length !== 9) throw Error('Pilot swap failed');
     return { gpu: info && gl.getParameter(info.UNMASKED_RENDERER_WEBGL), hour: k.env.time, sky: k.weather.name,
       dpr: devicePixelRatio, scale: k.scale, msaa: post.main.samples, mapBytes: island.log.bytes, requests: island.log.requests,
       failed: island.log.failed, sectors: island.sectors.filter(s => s.state === 'ready').length, pilot,
+      swaps: areas.map(s => s.replaced?.length || 0),
       local: { meshes: meshes.length, meshBytes, gridBytes, triangles: meshes.reduce((n, m) => n + m.geometry.index.count / 3, 0) } };
-  });
+  }, flight);
   assert.equal(scene.failed, 0);
   return { page, scene, errors };
 }
 
-async function shots(page) {
+async function shots(page, cameras = views) {
   const results = {};
-  for (const [name, view] of Object.entries(views)) {
+  for (const [name, view] of Object.entries(cameras)) {
     const { image, ...metrics } = await page.evaluate(([eye, target, fov, hour = 'day']) => {
       const { camera, fly, island, renderer, render, env } = window.__kopi;
       if (env.time !== hour) window.__kopi.setHour(hour);
@@ -125,8 +130,8 @@ async function shots(page) {
 
 // Exercise the menu with real pointer/touch input before testing the streaming
 // and collision boundaries in the running game with its existing test hooks.
-async function smoke(page) {
-  const click = async (id, screen) => {
+function menu(page) {
+  return async (id, screen) => {
     const el = page.locator('#' + id);
     await page.waitForTimeout(500);
     if (id === 'menuBtn' && !touch) await page.keyboard.press('p');
@@ -139,6 +144,9 @@ async function smoke(page) {
     else await el.click();
     await page.waitForFunction(name => document.body.dataset.screen === name, screen);
   };
+}
+
+async function smoke(page, { click }) {
   await click('goFlight', 'flight-pick');
   await page.waitForFunction(() => document.querySelector('#fpStart option[value="buona-vista"]:enabled'));
   await page.locator('#fpStart').selectOption('buona-vista');
@@ -166,7 +174,7 @@ async function smoke(page) {
     const k = window.__kopi, { S, fly, island, field, city, camera, THREE } = k;
     S.manual = true;
     const site = island.sectors.find(s => s.c === 8 && s.r === 7);
-    const models = () => site.meshes.filter(m => m.userData.range !== undefined);
+    const models = () => site.meshes.filter(m => /^(Star Vista |Ghim Moh )/.test(m.name));
     const waitFor = async ok => {
       const t = performance.now();
       while (!ok()) {
@@ -253,7 +261,7 @@ async function smoke(page) {
 
 // Time an actual free flight with the HUD, aircraft, streaming and normal game loop.
 // The baseline has no Buona Vista menu item, so set the same pose on both builds.
-async function bench(page) {
+async function bench(page, flight) {
   // Use the project's low-device CPU stress setting on the touch profile,
   // only during the warm-up and the timed flight. The GPU is still the host's.
   if (mode === 'low-touch') {
@@ -261,10 +269,12 @@ async function bench(page) {
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
     assert.equal(await page.evaluate(() => navigator.hardwareConcurrency), 4);
   }
-  const run = await page.evaluate(async () => {
+  const run = await page.evaluate(async flight => {
     const k = window.__kopi, { S, fly, field, renderer, island, post } = k;
-    const entry = [-7470, 172, -2370, -1.14];
-    const start = k.STARTS.find(p => p.id === 'buona-vista');
+    const entry = flight?.entry || [-7470, 172, -2370, -1.14];
+    const until = 42 + (flight?.seconds || 14);
+    const limit = Math.max(60000, (until - 42) * 3500);
+    const start = k.STARTS.find(p => p.id === (flight?.id || 'buona-vista'));
     if (start && start.at.some((v, i) => v !== entry[i])) throw Error('Different start');
     document.body.classList.remove('bare');
     k.fleet.ride.root.visible = true;
@@ -279,16 +289,16 @@ async function bench(page) {
     S.manual = false;
     // One unmeasured pass brings in the adjacent map cells and compiles materials.
     const started = performance.now();
-    while (S.time < 56) {
+    while (S.time < until) {
       await tick();
-      if (S.paused || performance.now() - started > 60000) throw Error('Warm-up stalled');
+      if (S.paused || performance.now() - started > limit) throw Error('Warm-up stalled');
     }
     reset();
     let then = await tick(), frame = renderer.info.render.frame, clearance = Infinity;
     const intervals = [], calls = [], triangles = [];
-    while (S.time < 56) {
+    while (S.time < until) {
       const now = await tick(), draw = renderer.info.render;
-      if (S.paused || S.mode !== 'play' || now - started > 120000) throw Error('Flight interrupted');
+      if (S.paused || S.mode !== 'play' || now - started > 2 * limit) throw Error('Flight interrupted');
       if (draw.frame === frame) continue;
       const { x, y, z } = fly.pos;
       clearance = Math.min(clearance, y - field.top(x, z, y));
@@ -301,10 +311,10 @@ async function bench(page) {
     S.manual = true;
     return { entry, end: fly.pos.toArray(), clearance, intervals, calls, triangles, resolution: [post.main.width, post.main.height],
       gameSeconds: S.time - 42, failures: island.log.failed, mapBytesEnd: island.log.bytes, requestsEnd: island.log.requests };
-  });
+  }, flight);
   const { intervals, calls, triangles, ...info } = run;
   assert.equal(info.failures, 0);
-  assert.ok(info.clearance > 0.8 && info.end[0] < -8100 && intervals.length > 100);
+  assert.ok(info.clearance > 0.8 && (flight ? info.end[2] > -1550 : info.end[0] < -8100) && intervals.length > 100);
   const quantile = (a, q) => [...a].sort((x, y) => x - y)[Math.ceil(a.length * q) - 1];
   const ms = intervals.reduce((a, b) => a + b);
   const timings = {
@@ -318,17 +328,21 @@ async function bench(page) {
   return { ...info, timings };
 }
 
-(async () => {
+async function run({ flight, cameras, test = smoke } = {}) {
   mkdirSync(out, { recursive: true });
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
-    const { page, scene, errors } = await load(browser);
+    const { page, scene, errors } = await load(browser, flight);
     const html = readFileSync(root + '/index.html');
     const summary = { node: process.version, chrome: browser.version(), size, bytes: html.length, gzip: gzipSync(html).length, ...scene };
     console.log(summary);
     if (mode === 'shots') Object.assign(summary, { seed: 831, sceneSeconds: 42, islandSeconds: 120 });
-    const results = verify ? await smoke(page) : mode === 'shots' ? await shots(page) : await bench(page);
+    const results = verify ? await test(page, { mode, out, touch, click: menu(page) }) :
+      mode === 'shots' ? await shots(page, cameras) : await bench(page, flight);
     assert.deepEqual(errors, []);
     writeFileSync(out + '/' + mode + '.json', JSON.stringify({ ...summary, results, errors }, null, 2) + '\n');
   } finally { await browser.close(); }
-})().catch(e => { console.error(e); process.exitCode = 1; });
+}
+
+module.exports = run;
+if (require.main === module) run().catch(e => { console.error(e); process.exitCode = 1; });
