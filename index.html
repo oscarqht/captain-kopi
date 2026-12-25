@@ -40,9 +40,10 @@
       <div id="crew" class="cards" role="group" aria-label="Who is flying"></div>
       <div id="rides" class="cards" role="group" aria-label="What to fly"></div>
       <p id="fpBy" aria-live="polite">Singapore by <span id="by">seaplane</span>, with <span id="with">a very old, very soft sailor</span>.</p>
+      <label class="from">Start from <select id="fpStart" data-set="start"></select></label>
       <div class="sky"><label>Weather <select data-set="sky"></select></label><label>Time <select data-set="hour"></select></label></div>
       <div class="sp-jobs">
-        <button id="goFree" class="primary"><b>Free flight</b><span>Go anywhere</span><small id="fpFree"></small></button>
+        <button id="goFree" class="primary"><b>Free flight</b><span id="fpFrom">Go anywhere</span><small id="fpFree"></small></button>
         <button id="goTour"><b>Fly the rounds</b><span>Lifebuoy route</span><small id="fpTour"></small></button>
       </div>
       <button id="fpBack" class="quiet">Back to the home screen</button>
@@ -50,8 +51,10 @@
   </section>
 
   <section id="hud" aria-hidden="true">
+    <div id="marks" aria-hidden="true"></div>
     <div id="task"><b id="taskMain"></b><span id="taskSub"></span></div>
     <div id="pointer"><svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path d="M20 4 34 32 20 25 6 32Z" /></svg><span></span></div>
+    <div id="goal" data-key="KeyN" hidden><p><b></b> <small></small></p><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 34 32 20 25 6 32Z" /></svg></div>
     <i id="aim" aria-hidden="true"></i>
     <div id="porthole"></div>
     <p id="speech"></p>
@@ -62,8 +65,9 @@
       <div><dt>Air</dt><dd><b id="gTemp">29</b> °C</dd></div>
       <div class="thr"><dt>Power</dt><dd><i id="gThr"></i></dd></div>
     </dl>
-    <canvas id="map" width="360" height="360" aria-label="Map"></canvas>
+    <canvas id="map" width="360" height="360" data-key="KeyN" aria-label="Map"></canvas>
     <p id="mapNote" role="status" hidden></p>
+    <button id="mapKey" data-key="KeyN"><kbd class="by-key">N</kbd> Set target</button>
     <p id="stamps"></p>
     <div id="postcard"><small>Postcard</small><b></b></div>
     <button id="menuBtn" data-key="Escape" aria-label="Pause">II</button>
@@ -81,7 +85,7 @@
     <h2 id="pauseTitle">Paused</h2>
     <div id="result" hidden></div>
     <div class="actions"><button id="resume" class="primary">Keep flying</button><button id="restart">Start again</button></div>
-    <div class="actions minor"><button id="change">Change character or plane</button><button id="quit">Home screen</button></div>
+    <div class="actions minor"><button id="change">Change character, plane or start</button><button id="setTarget">Set a target</button><button id="quit">Home screen</button></div>
     <div class="hours" role="group" aria-label="Weather" id="skies2"></div>
     <div class="actions minor by-thumb"><button id="lift">Back in the air</button><button data-tap="KeyT"></button><button data-tap="KeyF"></button><button data-tap="KeyM"></button></div>
     <table class="by-thumb">
@@ -89,6 +93,7 @@
       <tr><th>Drag the view</th><td>Look around</td></tr>
       <tr><th>Power + −</th><td>Hold for more or less power</td></tr>
       <tr><th>Boost, Roll</th><td>Hold for speed, tap for a barrel roll</td></tr>
+      <tr><th>Map, names</th><td>Tap to set a target</td></tr>
     </table>
     <table class="by-key">
       <tr><th><kbd>W</kbd> <kbd>S</kbd></th><td>Climb and dive</td><th><kbd>A</kbd> <kbd>D</kbd></th><td>Bank and turn</td></tr>
@@ -97,9 +102,27 @@
       <tr><th><kbd>C</kbd></th><td>Change view</td><th><kbd>T</kbd></th><td>Change the hour</td></tr>
       <tr><th><kbd>F</kbd></th><td>Smoke trail</td><th><kbd>R</kbd> <kbd>G</kbd></th><td>Cycle weather</td></tr>
       <tr><th><kbd>B</kbd></th><td>Back in the air</td><th><kbd>M</kbd> <kbd>H</kbd></th><td>Sound, hide display</td></tr>
+      <tr><th><kbd>N</kbd></th><td>Map, to set a target</td><th><kbd>X</kbd></th><td>Target what is ahead, or clear it</td></tr>
     </table>
     <label><input type="checkbox" id="invert" /> <span>Pull back to climb <span class="by-key">(S climbs, W dives)</span></span></label>
     <p class="credits">Map data © OpenStreetMap contributors (ODbL). Sentinel-2 cloudless 2016 by EOX, contains modified Copernicus Sentinel data (CC BY 4.0).</p>
+  </section>
+
+  <section id="atlas" role="dialog" aria-modal="true" aria-labelledby="atTitle">
+    <div id="atPanel">
+      <h2 id="atTitle">Where to?</h2>
+      <input id="atFind" type="search" role="combobox" aria-expanded="true" aria-controls="atList" aria-label="Find a landmark or MRT station" placeholder="Landmark or MRT station" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" />
+      <p id="atNone" hidden>Nothing by that name. Try part of it, or pick a spot on the map.</p>
+      <ul id="atList" role="listbox" aria-label="Places, the nearest first"></ul>
+    </div>
+    <canvas id="atMap" aria-label="Map of Singapore. Drag to move, scroll or pinch to zoom."></canvas>
+    <small id="atCredit">Map © OpenStreetMap contributors</small>
+    <div id="atCard">
+      <p aria-live="polite"><b id="atName"></b><span id="atAbout"></span></p>
+      <button id="atGo" class="primary">Set as target</button>
+      <button id="atClear">Clear target</button>
+      <button id="atBack">Back</button>
+    </div>
   </section>
 
   <section id="streetPick" aria-labelledby="spTitle">

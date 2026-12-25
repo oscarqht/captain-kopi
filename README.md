@@ -12,12 +12,12 @@
 
 Walk and drive around Singapore's Marina Bay with a plush sailor and friends, and fly over the whole island. The home screen has two big buttons, and each opens a page to choose from before anything starts. The trailer is there too, with its sound, and can be watched while the game loads.
 
-- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, from Tuas to Changi and out to the islands, or follow the lifebuoy route round the bay in **Fly the rounds**.
+- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, from Tuas to Changi and out to the islands, or follow the lifebuoy route round the bay in **Fly the rounds**. A free flight can **start from** Marina Bay, Sentosa, Orchard Road, East Coast Park, Changi Airport, Pulau Ubin, Singapore Zoo or Jurong Lake.
 - **Street Mode**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
 
-Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character or plane.
+Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character, plane or start.
 
-**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
+**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town, with three of the eight starts: Marina Bay, Sentosa and Orchard Road. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
 To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
 
 ### Street Mode
@@ -50,12 +50,16 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `T` | midday, golden hour, sunset, blue hour |
 | `R` or `G` | cycle the current weather: Clear → Light rain → Heavy rain → Storm → Snow → Passing storm → Clear |
 | `F` | airshow smoke (also on with boost) |
+| `N` | open the map to set a target |
+| `X` | make the place ahead the target, or clear it |
 | `B`, `Esc` | back in the air, pause |
 | `M`, `H` | sound, hide the display |
 
 Gamepads are supported in flight. To land, ease off the power and settle onto open water: the sea, or one of the reservoirs.
 
-In free flight the map of the island arrives a piece at a time, from the plane outwards. The little map shows where you are, with the MRT and LRT where they run in the open, and zooms out as you climb. Trains run on those tracks to a made-up timetable, and cars drive on the roads and wait at the lights. At **Changi**, 15 km east of the bay, and at Seletar in the north, planes land, taxi, dock, are pushed back and take off; go down among them for a closer look, but do not touch. If a piece is late or missing you fly on over a plainer ground, and the little map says so.
+Names hang over the landmarks and the MRT and LRT stations in view, each with its distance: a gold star for a landmark, a ring in the colours of its lines for a station. Where there is no room for a name, only the sign shows. In free flight any of them can be your **target**. Press `N` and pick it on the map or in the list, which can be searched, or click anywhere else on the map to drop a pin. A gold arrow then stands over the place. When it is out of view, the arrow waits at the side of the screen you have to turn to, and the little map draws a line there. It stays until you arrive, choose another or clear it.
+
+In free flight the map of the island arrives a piece at a time, from the plane outwards. The pieces round the start come in while you choose on the flight page. The little map shows where you are, with every landmark and station and the MRT and LRT where they run in the open, and zooms out as you climb. Trains run on those tracks to a made-up timetable, and cars drive on the roads and wait at the lights. At **Changi**, 15 km east of the bay, and at Seletar in the north, planes land, taxi, dock, are pushed back and take off; go down among them for a closer look, but do not touch. If a piece is late or missing you fly on over a plainer ground, and the little map says so.
 
 ### Mouse
 
@@ -77,6 +81,7 @@ Phones and tablets get controls on the screen, upright or on their side. On a la
 | Yellow button | get in or out of a car, start a job, get unstuck |
 | **Power +**, **Power −**, **Boost**, **Roll** | hold for power or speed, tap for a barrel roll |
 | Drag the view, **View** | look around, camera |
+| Little map, **Set target**, a name in view | open the map to set a target; tap a name to make that place the target |
 | **II** | pause; also the hour, weather, sound and smoke trail |
 
 ## Develop
@@ -90,7 +95,7 @@ traffic and port, `src/overlap.js` which building stands in front where the map 
 parked cars and cranes, `src/landmarks.js` the hand-built sights and captain's lines, `src/captain.js` the plush captain and the acting everyone shares,
 `src/characters.js` the pirate and the two young sailors, `src/crew.js` the choice of character and what each one says,
 `src/plane.js` the seaplane, `src/fleet.js` the choice of vehicles, how each one handles water and weather and how it poses for its picture on the flight page (the pictures are taken from the models while the game loads),
-`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/trailer.js` the trailer on the home screen, `src/rounds.js` the lifebuoy route, `src/lights.js` city lights and smoke, `src/post.js`
+`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/trailer.js` the trailer on the home screen, `src/rounds.js` the lifebuoy route, `src/starts.js` the places a free flight can start from, `src/places.js` the landmarks and stations with a name, `src/guide.js` those names in the air and the marker of the target, `src/atlas.js` the map to set one on, `src/lights.js` city lights and smoke, `src/post.js`
 clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightning, air temperature and the weather dial,
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.

@@ -1,0 +1,50 @@
+GTA Singapore, choosing where a free flight starts: verification
+Target: dist/index.html and dist/island/, production build (index.html sha256 begins baf74a035ce9ffbf). "Before" is commit 1531523. The repository has no test or type-check script; these ran from throwaway scripts outside it. All of it was run on this build, and the pictures and the recording are from it.
+Browser: headless Chrome 159 on an Apple M1 Pro, macOS 27, from a local web server. 1280x720 unless it says otherwise.
+Pictures could not be opened for viewing in this session. They were judged by drawing the same view again with every kind of thing in a flat colour of its own, by where known places fall in it, and by on-device image and text recognition. So nobody has looked at them yet: how it all looks is for you to judge.
+
+THE EIGHT PLACES. Each picked on the page, then flown from: 23 checks passed
+Place              Height  What is ahead on setting out
+Marina Bay         230 m   as before: Marina Bay Sands, the Flyer, Raffles Place to the left
+Sentosa            320 m   from the sea: Siloso and Palawan beaches, the resort, Mount Faber behind, the city to the right
+Orchard Road       330 m   along the road to ION Orchard, the city and Marina Bay Sands beyond
+East Coast Park    240 m   along the beach towards town, Marina Bay Sands dead ahead
+Changi Airport     320 m   Jewel, the control tower and Terminal 1 in the middle, a runway on either side, some 140 planes
+Pulau Ubin         300 m   across the water: the jetty and Pekan Quarry, Chek Jawa to the right
+Singapore Zoo      300 m   over the reservoir to the zoo, River Wonders and the Night Safari
+Jurong Lake        300 m   the lake, Chinese Garden to the left, Jurong East and its trains to the right
+- Positions come from OpenStreetMap, the same extract as the map.
+- The flight begins where and facing as listed, with that place's own greeting, no note about the map, and every sector within 2.6 km already drawn.
+- "Start again" goes back to the same place; the choice survives a reload; the rounds start where they always did, whatever is chosen. All four vehicles over the bay keep their own greeting and can start from Changi. Street Mode in between, and back to Changi.
+- Nobody touching the controls for a minute: nothing hit from any of them, 194 m or more to whatever is below. Through the whole half-hour timetable no airliner comes nearer than 320 m.
+
+WHEN THE MAP IS LATE, BROKEN OR OUT OF REACH: 26 checks passed
+- Opened straight from disk: Marina Bay, Sentosa and Orchard Road to choose from, the other five greyed out with "(needs the full map)". A place chosen before gives way to the bay without being forgotten.
+- List failing: the same, until it comes 20 s later; then the five are back and the one chosen before is chosen again, without leaving the page.
+- List 4 s late: off from Changi over the plain ground, "Loading map", and the map comes in. If it fails after all, the plane is turned back and told so until it does come.
+- Sectors failing: the page keeps quiet and asks again, 22 requests in 5 s; the flight starts over "Basic map" and mends 10 s after the server does.
+- Running through the list twice, a place every 0.12 s: 47 requests, 3.2 MB, nothing left over.
+
+THE REST OF THE GAME
+- 18 checks: the rounds with all 14 lifebuoys and the landing, Street Mode there and back, pause, vehicles, hours, weather. 25 checks of the map late, broken or out of reach, as for the build before. All passed.
+- The flight display at 7 screen sizes: passed.
+- The flight page at 16 sizes, from 320x568 to 1920x1080: everything on the screen, nothing on top of anything, nothing to scroll. On short windows the line "Singapore by seaplane..." makes room, on short phones the heading.
+- Safari's engine (WebKit on macOS), off screen: the eight places, flights from Changi, Jurong Lake and Sentosa, no errors.
+- The plan in .alpha-bro/preview.json, run as written on the working tree: up, from Changi, 140 planes, no errors.
+
+SPEED                                        before         now
+From the click to the first picture          0.32 s         0.28 to 0.34 s
+All of the map round the start there         1.7 s later    in the first picture (after 4 s on the page)
+  the same, starting at once                                1.5 s later over the bay, 2.0 s at Changi
+Sent on the flight page                      1.08 MB        1.8 MB (Sentosa) to 3.6 MB (Orchard Road); 2.27 MB for the bay
+Sent by 4 s into a flight from the bay       2.27 MB        2.27 MB: the same files, only sooner
+index.html                                   15,224 KB      15,227 KB
+Eight seconds of flight at a fixed 1280x720, late frames of some 480: none over the bay, Sentosa, East Coast, Changi, Ubin and Jurong. Orchard Road 37, and 40 at the same spot in the build before: with the whole city in view it takes 15 ms to draw, the bay 13. The zoo 5 to 27 now and 0 to 12 before, on a computer that was busy with other things.
+
+The same folder, another change
+- While this was being checked, another chat began adding a big map for picking a target to the same files. The build above holds this change alone.
+- The working tree with both, as it stood at 13:57, builds, and the 23 checks of the eight places and the 10 of a page from disk and a late list pass on it. The rest was not repeated there.
+
+Limits
+- Not tried on a real phone or tablet, nor in Firefox.
+- The list a browser opens for a dropdown is its own and does not show in the pictures or the recording.

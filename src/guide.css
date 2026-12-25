@@ -1,0 +1,37 @@
+/* What is around in flight (src/guide.js): a name over each place, and the gold marker of the target. */
+#marks { position: fixed; inset: 0; overflow: hidden; }
+.mk { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 1px 6px; border-radius: 13px; background: rgba(12, 35, 80, .82); color: var(--cream); font-size: 16px; line-height: 1; white-space: nowrap; text-shadow: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; } .mk.on { opacity: 1; visibility: visible; will-change: transform; }
+.mk::after { content: ''; position: absolute; left: calc(50% + var(--at, 0px)); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(12, 35, 80, .82); border-bottom: 0; }
+.mk b { font-weight: 600; } .mk small { font-size: 14px; opacity: .82; font-variant-numeric: tabular-nums; } .mk.sign { padding: 0 5px; } .mk.sign > :not(i) { display: none; }
+.stop > i { flex: none; width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; } /* a stop on the map of the network, in the colours of its lines */
+.sight > i { flex: none; width: 16px; height: 16px; background: var(--gold); clip-path: polygon(50% 2%, 63% 34%, 98% 37%, 71% 59%, 80% 94%, 50% 75%, 20% 94%, 29% 59%, 2% 37%, 37% 34%); }
+
+#goal { position: fixed; left: 0; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-shadow: none; will-change: transform; } #goal[hidden] { display: none; }
+#goal p { padding: 6px 12px 8px; border-radius: 7px; background: var(--gold); color: var(--ink); font-size: 18px; line-height: 1.1; white-space: nowrap; box-shadow: 0 3px 12px rgba(6, 20, 50, .5); } #goal b { font-weight: 700; } #goal small { margin-left: 5px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+#goal svg { flex: none; width: 34px; height: 34px; fill: var(--gold); filter: drop-shadow(0 2px 4px rgba(6, 20, 50, .7)); transform: rotate(180deg); }
+#goal[data-at=up] { flex-direction: column-reverse; } #goal[data-at=up] svg { transform: none; } #goal[data-at=left] { flex-direction: row-reverse; } #goal[data-at=left] svg { transform: rotate(-90deg); } #goal[data-at=right] { flex-direction: row; } #goal[data-at=right] svg { transform: rotate(90deg); }
+
+/* Beside the little map, clear of its rim, where the target shows: how to get to the big one. */
+#hud #mapKey { position: absolute; right: calc(var(--pad) + var(--map) / 2); bottom: calc(var(--pad) + var(--map) + 13px); transform: translateX(50%); padding: 5px 10px 6px; border-radius: 6px; font-size: 15px; white-space: nowrap; text-shadow: none; } #hud #mapKey:hover { background: #fff; } #mapKey kbd { margin-right: 3px; padding: 1px 6px; background: var(--ink); color: var(--cream); } #mapKey[hidden] { display: none; }
+.touch #map, .touch .mk.on, .touch #goal { pointer-events: auto; } .touch .mk::before { content: ''; position: absolute; inset: -9px 0; } /* as tall as a fingertip */
+.touch #hud #mapKey { top: calc(var(--pad) + var(--map) + 178px); bottom: auto; }
+@media (max-width: 760px), (max-height: 500px) { .mk { gap: 5px; height: 23px; padding: 0 8px 1px 5px; font-size: 14px; } .mk small { font-size: 13px; } .mk i { width: 14px; height: 14px; } .mk.sign { padding: 0 4px; } #goal p { font-size: 16px; } #goal small { font-size: 15px; } #goal svg { width: 28px; height: 28px; } }
+@media (max-height: 500px) and (orientation: landscape) { .touch #hud #mapKey { inset: var(--pad) calc(var(--pad) + 126px) auto auto; transform: none; height: 44px; } } /* in the row of buttons: below the map is the stick's */
+
+/* The big map (src/atlas.js): a list to search beside the map, or above it on anything upright. */
+[data-screen=map] #atlas { visibility: visible; opacity: 1; transition-property: opacity; } body:not([data-screen=map]) #atlas, body:not([data-screen=map]) #atlas * { pointer-events: none; }
+#atlas { display: grid; grid-template: minmax(0, 1fr) auto / min(380px, 40%) minmax(0, 1fr); background: #0a2a5c; }
+#atPanel { display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: var(--pad) 16px 0 var(--pad); } #atPanel h2 { font: 400 clamp(30px, 5vmin, 46px)/1 'Bowlby One', Impact, sans-serif; color: #fff; }
+#atFind { width: 100%; height: 46px; padding: 0 14px; -webkit-appearance: none; appearance: none; border: 0; border-radius: 6px; background: var(--cream); color: var(--ink); font: 600 18px 'Barlow Semi Condensed', system-ui, sans-serif; -webkit-user-select: text; user-select: text; } #atFind::placeholder { color: #55617c; opacity: 1; }
+#atList { flex: 1; min-height: 0; margin: 0 -8px; padding: 0; overflow: auto; list-style: none; touch-action: pan-y; overscroll-behavior: contain; }
+#atList li { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto; column-gap: 10px; align-items: center; padding: 8px 10px 9px 8px; border-radius: 6px; cursor: pointer; } #atList li:hover { background: rgba(255, 255, 255, .1); } #atList li[aria-selected=true] { background: var(--cream); color: var(--ink); }
+#atList b { grid-area: 1 / 2; font-size: 18px; font-weight: 600; line-height: 1.15; } #atList small { grid-area: 1 / 3; font-size: 16px; font-variant-numeric: tabular-nums; } #atList span { grid-area: 2 / 2 / 3 / 4; font-size: 15px; line-height: 1.2; opacity: .85; } #atList i { grid-area: 1 / 1; } #atList .stop[aria-selected=true] > i { border-color: var(--ink); } #atNone { padding: 4px 0; } #atNone[hidden] { display: none; }
+#atMap { grid-area: 1 / 2 / 3 / 3; width: 100%; height: 100%; min-height: 0; cursor: grab; touch-action: none; } #atMap.on { cursor: pointer; } #atMap:active { cursor: grabbing; }
+#atCredit { grid-area: 1 / 2 / 3 / 3; place-self: end; padding: 3px 8px 4px; border-radius: 6px 0 0 0; background: rgba(12, 35, 80, .72); font-size: 13px; pointer-events: none; }
+#atCard { display: grid; gap: 10px; padding: 14px 16px var(--pad) var(--pad); } #atCard p { display: grid; gap: 2px; min-height: 3em; align-content: start; } #atCard p b { font-size: 22px; line-height: 1.1; } #atCard p span { font-size: 16px; line-height: 1.25; } #atCard button { padding: 13px 16px; font-size: 18px; } #atCard button[hidden] { display: none; }
+#atClear, #atBack { background: rgba(247, 241, 226, .16); color: var(--cream); } #atClear:hover, #atBack:hover { background: rgba(247, 241, 226, .28); }
+@media (orientation: portrait) {
+  #atlas { grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); } #atPanel { max-height: 40vh; padding-right: var(--pad); gap: 9px; } #atMap, #atCredit { grid-area: 2 / 1; } #atMap { margin-top: 10px; height: calc(100% - 10px); }
+  #atCard { grid-template-columns: 1fr 1fr; padding: 12px var(--pad); gap: 9px; } #atCard p { grid-column: 1 / 3; min-height: 2.6em; } #atGo { grid-column: 1 / 3; }
+}
+@media (max-height: 500px) and (orientation: landscape) { #atPanel { gap: 7px; padding: 10px 10px 0 14px; } #atPanel h2 { display: none; } #atFind { height: 40px; } #atCard { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px 10px 10px 14px; } #atCard p { grid-column: 1 / 3; min-height: 0; } #atCard p b { font-size: 18px; } #atCard button { padding: 11px 8px; font-size: 16px; } #atGo { grid-column: 1 / 3; } }
