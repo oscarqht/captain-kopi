@@ -160,7 +160,7 @@ async function boot() {
   /** The big map opens over a free flight or its pause sheet, and closes to the same, or straight to the flight once a target is set. */
   let sheet = false; const openMap = () => { if (S.mode !== 'play' || S.kind !== 'free' || atlas.open) return; sheet = S.paused; S.paused = true; setScreen('map'); atlas.show(true, input.touch.on); }, closeMap = (off) => { atlas.show(false); pause(sheet && !off); };
   $('mapKey').onclick = $('setTarget').onclick = openMap; input.on('KeyN', () => (atlas.open ? closeMap() : openMap()));
-  input.on('KeyX', () => { if (!playing() || S.kind !== 'free') return; if (guide.target) { guide.set(null); say('No target, no hurry.'); return; } const p = guide.ahead(); if (p) aimAt(p); else say('Nothing with a name out there. Try the map.'); });
+  input.on('KeyX', () => { if (!playing() || S.kind !== 'free') return; if (guide.target) { guide.set(null); say('No target, no hurry.'); return; } const p = guide.ahead(); if (p) aimAt(p); else say('Nothing with a name nearby. Try the map.'); });
 
   // ---------------------------------------------------------------- cameras
   const camPos = V(0, 0, 0), camTo = V(0, 0, 0), a = V(0, 0, 0), b = V(0, 0, 0), up = V(0, 1, 0), q = new THREE.Quaternion(); let snap = true, camRoll = 0, shake = 0; const lean = { x: 0, y: 0 }; // lean: how far the view turns ahead of the plane, towards where the mouse points it

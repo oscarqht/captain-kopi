@@ -1,8 +1,8 @@
 /* What is around in flight (src/guide.js): a name over each place, and the gold marker of the target. */
 #marks { position: fixed; inset: 0; overflow: hidden; }
-.mk { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px 1px 6px; border-radius: 13px; background: rgba(12, 35, 80, .82); color: var(--cream); font-size: 16px; line-height: 1; white-space: nowrap; text-shadow: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; } .mk.on { opacity: 1; visibility: visible; will-change: transform; }
-.mk::after { content: ''; position: absolute; left: calc(50% + var(--at, 0px)); top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: rgba(12, 35, 80, .82); border-bottom: 0; }
-.mk b { font-weight: 600; } .mk small { font-size: 14px; opacity: .82; font-variant-numeric: tabular-nums; } .mk.sign { padding: 0 5px; } .mk.sign > :not(i) { display: none; }
+.mk { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 4px; height: 18px; padding: 0 7px 1px 4px; border-radius: 9px; background: rgba(12, 35, 80, .82); color: var(--cream); font-size: 13px; line-height: 1; white-space: nowrap; text-shadow: none; opacity: 0; visibility: hidden; transition: opacity .25s, visibility .25s; } .mk.on { opacity: 1; visibility: visible; will-change: transform; }
+.mk::after { content: ''; position: absolute; left: calc(50% + var(--at, 0px)); top: 100%; margin-left: -4px; border: 4px solid transparent; border-top-color: rgba(12, 35, 80, .82); border-bottom: 0; }
+.mk b { font-weight: 600; } .mk small { font-size: 12px; opacity: .82; font-variant-numeric: tabular-nums; } .mk.sign { padding: 0 3.5px; } #marks i { width: 11px; height: 11px; } #marks .stop > i { border-width: 2px; } .mk.sign > :not(i) { display: none; }
 .stop > i { flex: none; width: 16px; height: 16px; border: 3px solid #fff; border-radius: 50%; } /* a stop on the map of the network, in the colours of its lines */
 .sight > i { flex: none; width: 16px; height: 16px; background: var(--gold); clip-path: polygon(50% 2%, 63% 34%, 98% 37%, 71% 59%, 80% 94%, 50% 75%, 20% 94%, 29% 59%, 2% 37%, 37% 34%); }
 
@@ -13,9 +13,9 @@
 
 /* Beside the little map, clear of its rim, where the target shows: how to get to the big one. */
 #hud #mapKey { position: absolute; right: calc(var(--pad) + var(--map) / 2); bottom: calc(var(--pad) + var(--map) + 13px); transform: translateX(50%); padding: 5px 10px 6px; border-radius: 6px; font-size: 15px; white-space: nowrap; text-shadow: none; } #hud #mapKey:hover { background: #fff; } #mapKey kbd { margin-right: 3px; padding: 1px 6px; background: var(--ink); color: var(--cream); } #mapKey[hidden] { display: none; }
-.touch #map, .touch .mk.on, .touch #goal { pointer-events: auto; } .touch .mk::before { content: ''; position: absolute; inset: -9px 0; } /* as tall as a fingertip */
+.touch #map, .touch .mk.on, .touch #goal { pointer-events: auto; } .touch .mk::before { content: ''; position: absolute; inset: -13px -4px; } /* as tall as a fingertip */
 .touch #hud #mapKey { top: calc(var(--pad) + var(--map) + 178px); bottom: auto; }
-@media (max-width: 760px), (max-height: 500px) { .mk { gap: 5px; height: 23px; padding: 0 8px 1px 5px; font-size: 14px; } .mk small { font-size: 13px; } .mk i { width: 14px; height: 14px; } .mk.sign { padding: 0 4px; } #goal p { font-size: 16px; } #goal small { font-size: 15px; } #goal svg { width: 28px; height: 28px; } }
+@media (max-width: 760px), (max-height: 500px) { .mk { height: 17px; padding: 0 6px 1px 4px; font-size: 12px; } .mk.sign { padding: 0 3px; } #goal p { font-size: 16px; } #goal small { font-size: 15px; } #goal svg { width: 28px; height: 28px; } }
 @media (max-height: 500px) and (orientation: landscape) { .touch #hud #mapKey { inset: var(--pad) calc(var(--pad) + 126px) auto auto; transform: none; height: 44px; } } /* in the row of buttons: below the map is the stick's */
 
 /* The big map (src/atlas.js): a list to search beside the map, or above it on anything upright. */
