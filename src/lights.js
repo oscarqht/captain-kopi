@@ -14,7 +14,7 @@ export function createCityLights(lamps, spots) {
     vertexShader: 'attribute vec4 aC; varying vec4 vC; uniform float uPR,uTime; void main(){ vec4 m=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*m; float d=-m.z,s=5200./max(d,1.)*uPR; vC=aC; vC.a*=min(1.,s*s*.55+.12)*(.86+.14*sin(uTime*(3.+fract(position.x)*5.)+position.z))*smoothstep(25.,160.,d); gl_PointSize=clamp(s,1.7*uPR,7.*uPR); }',
     fragmentShader: 'varying vec4 vC; uniform float uNight; void main(){ float d=length(gl_PointCoord-.5)*2.; float a=smoothstep(1.,.0,d); gl_FragColor=vec4(vC.rgb*vC.a*a*a*13.*uNight,1.); }',
   }));
-  m.frustumCulled = false; m.renderOrder = 2; return { mesh: m, update(pr) { m.visible = U.uNight.value > 0; m.material.uniforms.uPR.value = pr; } };
+  m.frustumCulled = false; m.renderOrder = 2; return { mesh: m, material: m.material, update(pr) { m.visible = U.uNight.value > 0; m.material.uniforms.uPR.value = pr; } }; // material: also lights the rest of the island
 }
 
 /** Airshow smoke: overlapping lit puffs that swell and drift behind the vehicle. */

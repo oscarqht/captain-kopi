@@ -1,5 +1,4 @@
-import { inside } from './street/map.js';
-import { outset } from './street/kit.js';
+import { inside, outset } from './outline.js';
 
 const STEP = 0.03, NEAR = 0.1; // metres. STEP: kept between two surfaces that would share a plane, too little to notice and plenty for the depth buffer. NEAR: how far apart two walls can be and still be meant as one
 const CELL = 60, turn = (a, b, c) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);

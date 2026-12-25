@@ -10,14 +10,14 @@
 
 **The Kopi Job**, the trailer: three kopi, three minutes. It plays here without sound; [download it](https://github.com/oscarqht/captain-kopi/raw/main/public/trailer.mp4) (21 MB) to hear the music.
 
-Walk, drive and fly around Singapore's Marina Bay with a plush sailor and friends. The home screen has two big buttons, and each opens a page to choose from before anything starts. The trailer is there too, with its sound, and can be watched while the game loads.
+Walk and drive around Singapore's Marina Bay with a plush sailor and friends, and fly over the whole island. The home screen has two big buttons, and each opens a page to choose from before anything starts. The trailer is there too, with its sound, and can be watched while the game loads.
 
-- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, or follow the lifebuoy route in **Fly the rounds**.
+- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, from Tuas to Changi and out to the islands, or follow the lifebuoy route round the bay in **Fly the rounds**.
 - **Street Mode**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
 
 Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character or plane.
 
-**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. The trailer is two video files next to them, and without those the home screen just leaves it out.
+**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
 To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
 
 ### Street Mode
@@ -53,7 +53,9 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `B`, `Esc` | back in the air, pause |
 | `M`, `H` | sound, hide the display |
 
-Gamepads are supported in flight. To land, ease off the power and settle onto open water.
+Gamepads are supported in flight. To land, ease off the power and settle onto open water: the sea, or one of the reservoirs.
+
+In free flight the map of the island arrives a piece at a time, from the plane outwards. The little map shows where you are, with the MRT and LRT where they run in the open, and zooms out as you climb. Trains run on those tracks to a made-up timetable, and cars drive on the roads and wait at the lights. At **Changi**, 15 km east of the bay, and at Seletar in the north, planes land, taxi, dock, are pushed back and take off; go down among them for a closer look, but do not touch. If a piece is late or missing you fly on over a plainer ground, and the little map says so.
 
 ### Mouse
 
@@ -93,6 +95,8 @@ clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightni
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.
 
+The island beyond the middle of town lives in `src/island/` and `public/island/`. [docs/island-map.md](docs/island-map.md) has its sources and licences, what it covers and leaves out, how to host it and how to rebuild it.
+
 Street Mode, or Street Play as the code calls it, lives in `src/street/` and only runs while someone is in it. `map.js` has the streets, the edge of the quarter and the distance fields that everything walks, drives and collides on,
 `ground.js` roads, kerbs, steps and paint, `places.js` the landmarks and where everything goes, `facade.js` the towers' windows, ledges and fins, `fronts.js` their shops and lobbies, `roadside.js` and `kerbside.js` what stands along the streets, `furniture.js` hedges, benches and cafe tables, `bits.js` the small parts it is all made of, `art.js` posters, maps and screens, `merlion.js` and `flora.js` the statue and the trees, `kit.js` shared materials and signs, `surface.js` photographed surfaces and shop windows, `probe.js` street reflections, `assets.js` loads the lot. [docs/street-assets.md](docs/street-assets.md) lists where the props and textures come from and how to rebuild them,
 `people.js` the list of five locals, `locals.js` how each is sewn, `wardrobe.js` the hair, hats, clothes and bags they share, `extras.js` the plush passers-by (one light mesh each, dyed to order), `gait.js` how everybody walks, runs and sits, `body.js` car bodies, `cars.js` handling and traffic, `crowd.js` passers-by, `missions.js` the rules of both jobs and
@@ -112,7 +116,7 @@ The game does not load it.
 Run `build:showroom` after `build`, which empties `dist` first. Drag or use the arrow keys to turn the characters, pick a
 name (or press `1` to `4`) for a closer look, and press `Esc` to see all four again.
 
-To refresh the map: run `tools/fetch_map.py` and `tools/fetch_detail.py` in an empty folder, then `tools/bake_map.py <that folder> src/data`.
+To refresh the map: run `tools/fetch_map.py` and `tools/fetch_detail.py` in an empty folder, then `tools/bake_map.py <that folder> src/data`, and the island after it (see [docs/island-map.md](docs/island-map.md)).
 
 The loading screen is the home screen over a still of its first frame: `src/data/loading-home.webp` (2.2 to 1) and `src/data/loading-home-portrait.webp` (3 to 4). Shoot them again when the view over the bay changes.
 
