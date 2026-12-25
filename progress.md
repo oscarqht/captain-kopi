@@ -73,3 +73,24 @@ node outputs/performance-check/check.cjs dist low
 ```
 
 ![生产构建中切入自由飞行并操控飞机](outputs/performance-check/flight.jpg)
+
+## Buona Vista 飞行场景试点
+
+原版基线为 ae9f742，保留独立生产构建和原有 4 项单元测试结果。此环境默认跳过开发依赖，使用 `npm ci --include=dev`。只在飞行地图 08_07 分区处理 The Star Vista 和 Ghim Moh Link 22、23 座。三幢原楼均在内置建筑网格，分区另存碰撞轮廓。HDB Property Information 的两条记录均为 40 层。固定机位取证沿用生产页面和现有调试接口。
+
+已用原版和试点各取一轮 1600×900 日间晴天截图。试点接管分区加载和释放时的网格切换，按外轮廓确认楼宇，保留行车及铁路。第一轮浏览器检查通过，地图库无失败请求。近看仍需改善中庭前地、植物轮廓和起飞时的机身遮挡。
+
+2026-12-25 已完成本区试点。调整了起飞位置、开放中庭、露台和入口绿化，补齐 22、23 座窗带、走廊和天台，以及约 151 米的路缘和人行道。完整地图可从 Flight Mode → Start from → Buona Vista → Free flight 进入。直接打开文件时保留三个基本起点。固定地面机位只用于截图。
+
+- 运行 `npm run build`、`npm run build:showroom` 和 `node --test tests/*.test.js`。两次生产构建逐文件相同，10 项测试通过。与原版相比，地图文件未变，主页面按 Node 默认 gzip 计算增加 8,034 字节。
+- [取证脚本](outputs/buona-vista/check.cjs)在生产页面验证桌面和触控入口、暂停、中庭净空、原楼隐藏、细节距离和离区释放。60 秒无操作飞行最低净空 82 米。原有桌面、触控及低性能三套回归检查均通过。
+- [13 组固定机位](output/playwright/buona-vista/compare.html)包括 1.65 米地面视角和夜景。[四页报告](output/pdf/buona-vista.pdf)和[来源、复测方法](outputs/buona-vista/report.md)列出参考、估算和限制。共 24 次计时。桌面后两轮受共享主机高负载干扰。触控模拟不等于手机实测，四倍 CPU 降速时两个版本均低于 30 FPS。扩大前需复核真机和近期外墙颜色。
+
+2026-12-26　Phase 1 + 2. Extend only Flight Mode on the Holland Village → Buona Vista → one-north corridor. Keep the hand-built Star, both Ghim Moh towers and the existing comparison. Use the actual road vectors and building outlines, verified HDB counts and district references. No island-wide change, map service, purchase or gameplay change.
+
+- Baseline 84b58f5 built in an isolated directory. 28 tests and the original Buona Vista desktop flight check passed. Both 08_07 and 09_07 contain matching base outlines and collision-only copies. Verified 20 additional residential blocks against HDB Property Information (Holland Ave and Holland Dr).
+- The two sectors now own their model swaps, collision spans, road corridors and releases independently. City and map seeds stay intact. Three housing styles, village shophouses, two markets, One Holland Village, The Metropolis and Fusionopolis use the existing map worker and material layout.
+- Tested both new starts by keyboard and touch. The touch pause event hides its target on pointerdown, so both harnesses now share the existing physical tap helper. Moved the flight line west after in-game inspection to keep landmarks clear of the aircraft. Refined edge joins at acute junctions, cut back the roof corner over a driveway and limited shop awnings near service lanes.
+- Main and showroom production builds passed, with 214 unchanged map files. All 36 tests passed, including the real sector, seam, collision and road checks. Desktop, touch and low-end regressions passed, as did the disk fallback and the original Buona Vista start. The new starts clear the whole route in both directions with a minimum sampled margin of 73.9 m.
+- [Flight guide](output/pdf/west-flight.pdf), [20 matched views](output/playwright/west-flight/compare.html) and [sources, limitations and retest steps](outputs/west-flight/report.md). Checked six viewer sizes. In 12 warm runs, the extension averaged 60 FPS on desktop and touch profiles and 59.36 FPS under 4× CPU throttling. Page gzip increased by 13,065 bytes without extra map transfers.
+- Separate menu activation from frame delivery when checking startup. The first animation timestamp can precede audio initialization. Measured click to first submitted frame at 328 ms on desktop and 325 ms in touch emulation. The unprimed throttled flight had two intervals above 50.5 ms, peaking at 57 ms. Test sustained flight on a midrange physical phone before considering another district.

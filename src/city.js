@@ -150,8 +150,8 @@ export function facadeMaterial() {
   return m;
 }
 
-/** keep: return the footprints inside this rectangle, for Street Play. */
-export async function createBuildings(tick, detail, keep) {
+/** keep: return the footprints inside this rectangle, for Street Play. locate: find the stand-ins to replace when their flight sector arrives. */
+export async function createBuildings(tick, detail, keep, locate) {
   const buf = await load(buildingData), dv = new DataView(buf), n = dv.getUint32(0, true);
   const CH = 1100, chunks = new Map(); let o = 4;
   const blank = () => ({ p: new Buf(Float32Array), n: new Buf(Int8Array), c: new Buf(Uint8Array), i: new Buf(Uint8Array), w: new Buf(Float32Array), x: new Buf(Uint32Array) });
@@ -248,7 +248,7 @@ export async function createBuildings(tick, detail, keep) {
       if (on) { kept.set(b, x.array.slice(a, a + k)); x.array.fill(0, a, a + k); } else { x.array.set(kept.get(b), a); kept.delete(b); } x.addUpdateRange(a, k); x.needsUpdate = true;
     }
   };
-  return { group, count: n, spots, plots, hide };
+  return { group, count: n, spots, plots, hide, lots: locate?.(all) ?? [] };
 }
 
 // ------------------------------------------------------------------ trees

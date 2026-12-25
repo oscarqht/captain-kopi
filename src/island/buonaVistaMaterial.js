@@ -1,0 +1,152 @@
+import * as THREE from 'three';
+import { U, NOISE_GLSL } from '../env.js';
+import { FINISH as M } from './buonaVistaSite.js';
+
+// The airport vertex layout, with local surface coordinates and a finish per face.
+// Shared across the active scenery sectors. No image requests or texture atlas.
+export function vistaMaterial() {
+  const m = new THREE.MeshStandardMaterial();
+  m.onBeforeCompile = s => {
+    s.uniforms.uNight = U.uNight;
+    s.uniforms.uWet = U.uWet;
+    const vars = 'varying vec4 vTone; varying vec2 vAt; flat varying vec2 vStuff; varying vec3 vWp;';
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', `#include <common>\nattribute vec4 aTone,aStuff; attribute vec2 aAt; ${vars}`)
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTone=aTone; vAt=aAt; vStuff=aStuff.xy; vWp=position;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', /* glsl */`#include <common>
+        ${NOISE_GLSL}
+        ${vars}
+        uniform float uNight,uWet;
+        float finishR, finishM;
+        vec3 lamps;
+        float stripe(float x, float period, float radius, float px) {
+          float d=abs(fract(x/period+.5)-.5)*period;
+          return clamp(.5+(radius-d)/px,0.,1.)*min(1.,2.*radius/px);
+        }
+        float inset(float x, float a, float b, float px) {
+          return clamp(.5+min(x-a,b-x)/px,0.,1.);
+        }
+      `)
+      .replace('#include <color_fragment>', /* glsl */`
+      {
+        int kind=int(vStuff.x+.5);
+        vec3 c=vTone.rgb, light=vec3(1.,.76,.45);
+        float u=vAt.x, v=vAt.y, dx=max(.0001,fwidth(u)), dy=max(.0001,fwidth(v));
+        float dist=length(vWp-cameraPosition), seed=vStuff.y;
+        float grain=vnoise((vWp.xz+vWp.y)*.81);
+        finishR=.72; finishM=0.; lamps=c*vTone.a*uNight*2.;
+        if(kind==${M.panel}){
+          float joint=max(stripe(u,2.,.014,dx),stripe(v,.87,.018,dy));
+          c*=(1.-joint*.32)*(.955+.065*hash21(floor(vAt/vec2(2.,.87))));
+          finishR=.45; finishM=.12;
+        } else if(kind==${M.shop}||kind==${M.curtain}){
+          bool shop=kind==${M.shop};
+          float w=shop?1.65:1.42, h=shop?4.8:1.25;
+          float bar=max(stripe(u,w,.039,dx),stripe(v,h,.036,dy));
+          float pane=hash21(floor(vAt/vec2(w,h)));
+          float sky=smoothstep(-.18,.45,(vWp.y-cameraPosition.y)/max(dist,.01));
+          vec3 tint=mix(c*.51,c*1.45+vec3(.05,.09,.12),sky);
+          tint*=.78+.17*pane+.24*vnoise(vec2(u*.1,v*.18));
+          if(shop) {
+            float head=inset(v,3.7,4.55,dy);
+            tint=mix(tint,mix(vec3(.19,.06,.032),vec3(.14,.25,.22),hash11(floor(u/7.5))),head);
+            bar=max(bar,stripe(u,8.25,.12,dx));
+          } else {
+            bar=max(bar,.6*stripe(v,.4167,.018,dy));
+          }
+          float lit=hash21(floor(vAt/vec2(6.6,3.2)));
+          float interior=shop?(.07+.54*lit+.78*inset(v,3.52,3.75,dy)):(.038+.07*lit);
+          lamps=light*(interior+uNight*(.06+.39*lit))*vTone.a*(1.-bar);
+          c=mix(tint,vec3(.53,.60,.59),bar);
+          finishR=mix(.14,.57,bar); finishM=.28*(1.-bar);
+        } else if(kind==${M.office}){
+          // Metres along the glass, one unit per floor up the towers.
+          float bay=floor(u/1.55), floorNo=floor(v);
+          float pane=hash21(vec2(bay,floorNo)+seed);
+          float reflection=vnoise(vec2(u*.035,v*.32)+seed);
+          float sky=smoothstep(-.2,.32,(vWp.y-cameraPosition.y)/max(dist,.01));
+          vec3 glass=mix(.53*c,c*1.28+vec3(.08,.1,.11),sky);
+          glass*=.76+.42*reflection+.16*pane;
+          float spandrel=inset(fract(v),.035,.24,dy);
+          float bars=max(stripe(u,1.55,.035,dx),stripe(v,.5,.009,dy));
+          c=mix(glass,c*.74+vec3(.04,.058,.06),spandrel);
+          c=mix(c,vec3(.57,.62,.64),max(bars,stripe(v,1.,.021,dy)));
+          float suite=hash21(vec2(floor(bay/4.),floorNo)+seed);
+          float interior=.018+.44*step(.57,suite)*(.54+.46*pane);
+          lamps=mix(vec3(.72,.85,1.),light,pane)*uNight*interior*(1.-bars)*(1.-spandrel);
+          finishR=.21; finishM=.27;
+        } else if(kind==${M.tiles}){
+          float rib=stripe(u,.245,.034,dx), course=stripe(v,.31,.015,dy);
+          c*=(.82+.19*grain+.22*rib)*(1.-.41*course);
+          finishR=.74-.43*uWet;
+        } else if(kind==${M.flats}||kind==${M.corridor}||kind==${M.walkup}||kind==${M.gallery}||kind==${M.brickwork}){
+          // u counts bays along this face. Each integer of v is one real storey.
+          vec2 id=floor(vAt);
+          float x=fract(u), y=fract(v), room=hash21(id+seed), pane=hash21(vec2(floor(u*5.),id.y)+seed);
+          float daylight=1.-uNight;
+          bool clay=kind==${M.walkup}||kind==${M.gallery}||kind==${M.brickwork};
+          if(clay) {
+            vec2 p=kind==${M.brickwork}?vAt:vAt*vec2(3.5,3.15);
+            p.x+=.12*mod(floor(p.y/.08),2.);
+            vec2 w=max(fwidth(p),vec2(.001));
+            float joint=max(stripe(p.x,.24,.005,w.x),stripe(p.y,.08,.005,w.y));
+            c=mix(c*(.81+.28*hash21(floor(p/vec2(.24,.08)))),vec3(.52,.41,.33),joint*.57);
+          }
+          if(kind==${M.gallery}||kind==${M.corridor}){
+            float hole=(clay?inset(x,.015,.985,dx):inset(x,.23,.77,dx))*inset(y,.32,.93,dy);
+            float handrail=stripe(v-.44,1.,.018,dy);
+            float reveal=max(inset(x,.23,.274,dx),inset(y,.86,.93,dy));
+            vec3 recess=mix(vec3(.025,.042,.049),vec3(.20,.21,.20),step(y,.47));
+            recess=mix(recess,vec3(.27,.29,.30),reveal*.82);
+            handrail=max(handrail,stripe(u,.125,.004,dx)*step(y,.45));
+            c=mix(c,mix(recess,vec3(.49),handrail),hole);
+            lamps=light*hole*uNight*.14;
+          } else if(kind!=${M.brickwork}){
+            float win=(clay?inset(x,.14,.86,dx):inset(x,.064,.936,dx))*inset(y,.23,.84,dy);
+            float rim=max(stripe(u-.064,1.,.013,dx),stripe(u+.064,1.,.013,dx));
+            float bars=max(stripe((x-.064)/.872,.2,.009,dx*1.15),stripe(v-.56,1.,.013,dy));
+            bars=max(bars,max(rim,max(stripe(v-.25,1.,.023,dy),stripe(v-.82,1.,.022,dy))));
+            float grille=stripe(v,.061,.006,dy)*step(.72,room);
+            float blind=step(.80,pane)*step(.52,y);
+            vec3 paneCol=mix(vec3(.012,.062,.076),vec3(.165,.35,.30),.23*room+.77*pane);
+            paneCol=mix(paneCol,vec3(.52,.49,.40),blind*.77);
+            paneCol*=.8+.2*daylight;
+            c*=.88+.09*room-.20*stripe(v,.082,.005,dy);
+            c=mix(c,mix(paneCol,vec3(.73,.78,.75),max(bars,grille)),win);
+            if(!clay) c=mix(c,vec3(.76,.79,.77),max(stripe(u,1.,.036,dx),stripe(v-.19,1.,.023,dy)));
+            lamps=light*step(.62,room)*win*(1.-bars)*uNight*(.23+.4*pane);
+            finishR=mix(.75,.24,win*(1.-bars));
+          }
+        } else if(kind==${M.vent}){
+          float cut=inset(v,.38,3.55,dy)*(1.-stripe(u,3.2,.24,dx));
+          c=mix(vec3(.66,.69,.69),vec3(.16,.18,.18)*(1.-.68*stripe(v,.11,.026,dy)),cut);
+        } else if(kind==${M.grille}){
+          c*=.6+.4*stripe(v,.09,.018,dy);
+          finishM=.3;
+        } else if(kind==${M.bricks}||kind==${M.paving}||kind==${M.stone}){
+          bool brick=kind==${M.bricks};
+          vec2 span=brick?vec2(.26,.13):kind==${M.paving}?vec2(.58,.42):vec2(.9,.9);
+          vec2 uv=vAt/span;
+          if(brick) uv.x+=.5*mod(floor(uv.y),2.);
+          float w=brick?.005:.008;
+          float seam=max(stripe(uv.x*span.x,span.x,w,dx),stripe(v,span.y,w,dy));
+          float soften=smoothstep(.03,.22,max(dx,dy));
+          float cell=hash21(floor(uv));
+          c*=mix((.80+.36*cell)*(1.-seam*.63),.92,soften);
+          c*=.82+.25*grain+.15*(hash21(floor(vAt*80.))-.5)*(1.-soften);
+          finishR=.88-.55*uWet;
+        } else if(kind==${M.grass}){
+          c*=.65+.36*grain+.45*vnoise(vWp.xz*8.+vWp.y);
+        } else c*=.97+.055*grain;
+        // Soft warm fill from the paved court and the void decks, where the sun is occluded.
+        lamps+=c*vec3(.23,.16,.082)*(1.-uNight);
+        diffuseColor.rgb=c;
+      }
+      `)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=finishR;')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor=finishM;')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=lamps;');
+  };
+  return m;
+}

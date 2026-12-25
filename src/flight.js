@@ -33,7 +33,7 @@ export function createFlight() {
       s.turn = (Math.tan(s.bank) * 9.8 * 2.1) / Math.max(48, s.speed); s.heading += s.turn * dt; s.g = 1 / Math.max(0.4, Math.cos(s.bank)); s.apply();
       const sink = Math.max(0, 40 - s.speed) * 0.16 + Math.abs(Math.sin(s.bank)) * 1.6; s.vy = s.fwd.y * s.speed - sink; s.pos.x += s.fwd.x * s.speed * dt; s.pos.z += s.fwd.z * s.speed * dt; s.pos.y += s.vy * dt;
       if (s.spin) s.spin = Math.max(0, s.spin - dt / 1.15) || 0;
-      const top = field.top(s.pos.x, s.pos.z);
+      const top = field.top(s.pos.x, s.pos.z, s.pos.y);
       if ((top > 0 && s.pos.y < top + 0.8) || field.solids.some((f) => f(s.pos))) ev = 'crash';
       else if (!land && s.pos.y < ground + s.rig.float + 0.1) { if (s.vy > -13 && Math.abs(s.bank) < 0.62) { s.water = true; s.spin = 0; s.pos.y = ground + s.rig.float; ev = s.vy < -5 ? 'splash' : 'touchdown'; } else { s.pos.y = ground + s.rig.float + 1; s.pitch = 0.3; s.bank *= 0.3; s.speed *= 0.75; ev = 'skip'; } }
       else if (land && s.pos.y < ground + 3) { s.pos.y = ground + 3.05; s.pitch = Math.max(s.pitch, 0.24); s.iy = Math.max(s.iy, 0.5); s.speed = Math.max(34, s.speed * 0.985); ev = 'bump'; }

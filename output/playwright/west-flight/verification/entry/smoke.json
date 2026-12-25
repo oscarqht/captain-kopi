@@ -1,0 +1,42 @@
+{
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "bytes": 15339520,
+  "gzip": 10276607,
+  "results": {
+    "id": "holland-village",
+    "stress": false,
+    "initial": [
+      0,
+      28
+    ],
+    "firstMs": 56,
+    "readyMs": 717,
+    "end": [
+      4,
+      28
+    ],
+    "failed": 0,
+    "settings": "balanced",
+    "sizes": [
+      "1280x720"
+    ],
+    "seconds": 38.01516666666656,
+    "position": [
+      -8290.422734088144,
+      116,
+      -1419.302789811092
+    ],
+    "frames": 2277,
+    "fps": 59.53,
+    "p95": 16.7,
+    "p99": 16.8,
+    "max": 300,
+    "over50ms": 1
+  },
+  "errors": []
+}

@@ -1,0 +1,295 @@
+{
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "size": {
+    "width": 1600,
+    "height": 900
+  },
+  "bytes": 15292931,
+  "gzip": 10257916,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "hour": "day",
+  "sky": "clear",
+  "dpr": 1,
+  "scale": 1,
+  "msaa": 4,
+  "mapBytes": 3178635,
+  "requests": 24,
+  "failed": 0,
+  "sectors": 12,
+  "pilot": true,
+  "local": {
+    "meshes": 9,
+    "meshBytes": [
+      179272,
+      78168,
+      604760,
+      148856,
+      508440,
+      148312,
+      577296,
+      357256,
+      339952
+    ],
+    "gridBytes": [
+      96552,
+      6600,
+      6710
+    ],
+    "triangles": 37310
+  },
+  "seed": 831,
+  "sceneSeconds": 42,
+  "islandSeconds": 120,
+  "results": {
+    "star-flight": {
+      "view": [
+        [
+          -7634,
+          72,
+          -2475
+        ],
+        [
+          -7794,
+          32,
+          -2582
+        ],
+        44
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 536,
+      "triangles": 4415217
+    },
+    "star-ground": {
+      "view": [
+        [
+          -7682,
+          1.65,
+          -2506
+        ],
+        [
+          -7777,
+          37,
+          -2577
+        ],
+        56
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 566,
+      "triangles": 4639319
+    },
+    "atrium": {
+      "view": [
+        [
+          -7721,
+          1.65,
+          -2546
+        ],
+        [
+          -7772,
+          14,
+          -2576
+        ],
+        60
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 571,
+      "triangles": 4611674
+    },
+    "valley-flight": {
+      "view": [
+        [
+          -7966,
+          70,
+          -2960
+        ],
+        [
+          -8074,
+          60,
+          -2820
+        ],
+        53
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 420,
+      "triangles": 2948617
+    },
+    "valley-ground": {
+      "view": [
+        [
+          -8025,
+          1.65,
+          -2887
+        ],
+        [
+          -8076,
+          46,
+          -2821
+        ],
+        76
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 448,
+      "triangles": 3060713
+    },
+    "block-22": {
+      "view": [
+        [
+          -8087,
+          1.65,
+          -2872
+        ],
+        [
+          -8106,
+          11,
+          -2851
+        ],
+        56
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 416,
+      "triangles": 3022810
+    },
+    "windows": {
+      "view": [
+        [
+          -8078,
+          34,
+          -2883
+        ],
+        [
+          -8100,
+          31,
+          -2848
+        ],
+        48
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 418,
+      "triangles": 2858380
+    },
+    "block-23": {
+      "view": [
+        [
+          -8024,
+          1.65,
+          -2821
+        ],
+        [
+          -8040,
+          11,
+          -2796
+        ],
+        56
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 438,
+      "triangles": 2951274
+    },
+    "roof": {
+      "view": [
+        [
+          -8010,
+          184,
+          -2910
+        ],
+        [
+          -8076,
+          106,
+          -2820
+        ],
+        46
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 375,
+      "triangles": 2814684
+    },
+    "path-flight": {
+      "view": [
+        [
+          -8108,
+          23,
+          -2894
+        ],
+        [
+          -8101,
+          3,
+          -2857
+        ],
+        47
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 462,
+      "triangles": 3685045
+    },
+    "path-ground": {
+      "view": [
+        [
+          -8094.8,
+          1.65,
+          -2871.35
+        ],
+        [
+          -8058,
+          -1.3,
+          -2845.4
+        ],
+        61
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 848,
+      "triangles": 6743560
+    },
+    "area": {
+      "view": [
+        [
+          -7600,
+          183,
+          -2843
+        ],
+        [
+          -7877,
+          33,
+          -2690
+        ],
+        46
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 422,
+      "triangles": 3177055
+    },
+    "blue-hour": {
+      "view": [
+        [
+          -7678,
+          1.65,
+          -2507
+        ],
+        [
+          -7777,
+          37,
+          -2577
+        ],
+        56,
+        "night"
+      ],
+      "hour": "night",
+      "sky": "clear",
+      "calls": 592,
+      "triangles": 4694955
+    }
+  },
+  "errors": []
+}

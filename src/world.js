@@ -41,9 +41,10 @@ export const field = {
     if (u < 0 || u >= 1 || v < 0 || v >= 1) return false;
     return this.farLand[((v * this.fh) | 0) * this.fw + ((u * this.fw) | 0)] > 128;
   },
-  top(x, z) {
+  // A flight under an overhang only sees the floor. Rescue still asks for the highest roof.
+  top(x, z, altitude) {
     const c = ((x - CORE.x) / this.G) | 0, r = ((z - CORE.z) / this.G) | 0, h = c >= 0 && r >= 0 && c < this.gw && r < this.gh ? this.height[r * this.gw + c] : 0, s = this.sector?.(x, z);
-    return s ? Math.max(h, s.top(x, z)) : h;
+    return s ? Math.max(h, s.top(x, z, altitude)) : h;
   },
   stamp(x, z, h, rad = 0) {
     const n = Math.ceil(rad / this.G), c0 = ((x - CORE.x) / this.G) | 0, r0 = ((z - CORE.z) / this.G) | 0;

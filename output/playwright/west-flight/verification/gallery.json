@@ -1,0 +1,47 @@
+{
+  "chrome": "159.0.8154.113",
+  "results": [
+    {
+      "width": 320,
+      "height": 568,
+      "touch": true,
+      "scenes": 20,
+      "errors": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "touch": true,
+      "scenes": 20,
+      "errors": []
+    },
+    {
+      "width": 768,
+      "height": 1024,
+      "touch": false,
+      "scenes": 20,
+      "errors": []
+    },
+    {
+      "width": 1110,
+      "height": 700,
+      "touch": false,
+      "scenes": 20,
+      "errors": []
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "touch": false,
+      "scenes": 20,
+      "errors": []
+    },
+    {
+      "width": 1440,
+      "height": 900,
+      "touch": false,
+      "scenes": 20,
+      "errors": []
+    }
+  ]
+}

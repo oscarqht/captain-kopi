@@ -1,0 +1,433 @@
+{
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "size": {
+    "width": 1600,
+    "height": 900
+  },
+  "bytes": 15312184,
+  "gzip": 10263542,
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "hour": "day",
+  "sky": "clear",
+  "dpr": 1,
+  "scale": 1,
+  "msaa": 2,
+  "mapBytes": 3178635,
+  "requests": 24,
+  "failed": 0,
+  "sectors": 12,
+  "pilot": true,
+  "swaps": [
+    0,
+    0
+  ],
+  "local": {
+    "meshes": 9,
+    "meshBytes": [
+      179272,
+      78168,
+      604760,
+      148856,
+      508440,
+      148312,
+      577296,
+      357256,
+      339952
+    ],
+    "gridBytes": [
+      96552,
+      6600,
+      6710
+    ],
+    "triangles": 37310
+  },
+  "seed": 831,
+  "sceneSeconds": 42,
+  "islandSeconds": 120,
+  "results": {
+    "market": {
+      "view": [
+        [
+          -6989,
+          47,
+          -3096
+        ],
+        [
+          -7080,
+          6,
+          -3049
+        ],
+        36
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 416,
+      "triangles": 3572076
+    },
+    "front": {
+      "view": [
+        [
+          -7063.3,
+          1.65,
+          -3021.6
+        ],
+        [
+          -7074,
+          3,
+          -3047
+        ],
+        62
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 543,
+      "triangles": 4515951
+    },
+    "garden": {
+      "view": [
+        [
+          -7128,
+          38,
+          -3096
+        ],
+        [
+          -7164,
+          8,
+          -3040
+        ],
+        50
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 431,
+      "triangles": 3614907
+    },
+    "village": {
+      "view": [
+        [
+          -6934,
+          85,
+          -3190
+        ],
+        [
+          -7094,
+          15,
+          -3044
+        ],
+        45
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 433,
+      "triangles": 3802311
+    },
+    "gate": {
+      "view": [
+        [
+          -7064,
+          1.65,
+          -3028
+        ],
+        [
+          -7080,
+          4.35,
+          -3045
+        ],
+        58,
+        "night"
+      ],
+      "hour": "night",
+      "sky": "clear",
+      "calls": 613,
+      "triangles": 4605278
+    },
+    "vista": {
+      "view": [
+        [
+          -6958,
+          80,
+          -3030
+        ],
+        [
+          -7170,
+          34,
+          -2842
+        ],
+        41
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 422,
+      "triangles": 3431004
+    },
+    "windows": {
+      "view": [
+        [
+          -7082,
+          34,
+          -2952
+        ],
+        [
+          -7107,
+          34,
+          -2888
+        ],
+        44
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 431,
+      "triangles": 3300149
+    },
+    "court": {
+      "view": [
+        [
+          -7273,
+          110,
+          -2864
+        ],
+        [
+          -7400,
+          56,
+          -3025
+        ],
+        51
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 541,
+      "triangles": 3984404
+    },
+    "market-walk": {
+      "view": [
+        [
+          -7272,
+          1.65,
+          -2759
+        ],
+        [
+          -7318,
+          5,
+          -2786
+        ],
+        59
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 578,
+      "triangles": 4227864
+    },
+    "drive": {
+      "view": [
+        [
+          -7375,
+          15,
+          -2706
+        ],
+        [
+          -7324,
+          4,
+          -2732
+        ],
+        50
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 743,
+      "triangles": 6310066
+    },
+    "station": {
+      "view": [
+        [
+          -7263,
+          139,
+          -2800
+        ],
+        [
+          -7581,
+          37,
+          -2526
+        ],
+        42
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 421,
+      "triangles": 2986442
+    },
+    "office": {
+      "view": [
+        [
+          -7632,
+          84,
+          -2627
+        ],
+        [
+          -7467,
+          49,
+          -2485
+        ],
+        46
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 616,
+      "triangles": 5703265
+    },
+    "star": {
+      "view": [
+        [
+          -7590,
+          65,
+          -2434
+        ],
+        [
+          -7790,
+          27,
+          -2583
+        ],
+        38
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 541,
+      "triangles": 4285138
+    },
+    "paving": {
+      "view": [
+        [
+          -7750.61,
+          1.65,
+          -2523.24
+        ],
+        [
+          -7729.56,
+          2.6,
+          -2540.32
+        ],
+        54
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 765,
+      "triangles": 6720306
+    },
+    "road-ground": {
+      "view": [
+        [
+          -7661,
+          1.65,
+          -2422
+        ],
+        [
+          -7596,
+          3,
+          -2461
+        ],
+        60
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 789,
+      "triangles": 6917096
+    },
+    "one-north": {
+      "view": [
+        [
+          -7760,
+          147,
+          -2086
+        ],
+        [
+          -7895,
+          42,
+          -1736
+        ],
+        39
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 367,
+      "triangles": 3152524
+    },
+    "west": {
+      "view": [
+        [
+          -8059,
+          72,
+          -1816
+        ],
+        [
+          -7898,
+          58,
+          -1745
+        ],
+        42
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 652,
+      "triangles": 5698063
+    },
+    "pod": {
+      "view": [
+        [
+          -7975,
+          1.65,
+          -1780
+        ],
+        [
+          -7907,
+          25,
+          -1752
+        ],
+        58
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 729,
+      "triangles": 6177420
+    },
+    "avenue": {
+      "view": [
+        [
+          -8008.95,
+          1.65,
+          -1699.57
+        ],
+        [
+          -7985.27,
+          2.6,
+          -1686.37
+        ],
+        54
+      ],
+      "hour": "day",
+      "sky": "clear",
+      "calls": 677,
+      "triangles": 5740574
+    },
+    "fp-blue": {
+      "view": [
+        [
+          -8021,
+          53,
+          -1895
+        ],
+        [
+          -7892,
+          56,
+          -1743
+        ],
+        40,
+        "night"
+      ],
+      "hour": "night",
+      "sky": "clear",
+      "calls": 499,
+      "triangles": 4313851
+    }
+  },
+  "errors": []
+}

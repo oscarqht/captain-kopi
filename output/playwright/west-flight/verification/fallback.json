@@ -1,0 +1,29 @@
+{
+  "chrome": "159.0.8154.113",
+  "list": [
+    "bay",
+    "sentosa",
+    "orchard"
+  ],
+  "record": {
+    "map": "none",
+    "mode": "play",
+    "at": [
+      -926.6084971725028,
+      230,
+      2297.6199264327583
+    ],
+    "speed": 67.8970983322127,
+    "sky": "clear"
+  },
+  "showroom": {
+    "title": "GTA Singapore: character showroom",
+    "rendered": {
+      "w": 1280,
+      "h": 720,
+      "visible": true,
+      "context": true
+    }
+  },
+  "errors": []
+}

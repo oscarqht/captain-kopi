@@ -12,14 +12,14 @@
 
 Walk and drive around Singapore's Marina Bay with a plush sailor and friends, and fly over the whole island. The home screen has two big buttons, and each opens a page to choose from before anything starts. The trailer is there too, with its sound, and can be watched while the game loads.
 
-- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, from Tuas to Changi and out to the islands, or follow the lifebuoy route round the bay in **Fly the rounds**. A free flight can **start from** Marina Bay, Sentosa, Orchard Road, East Coast Park, Changi Airport, Pulau Ubin, Singapore Zoo or Jurong Lake.
+- **Flight Mode**: pick who flies (Captain Kopi, the pirate, the sailor girl or the sailor boy) and what (a 1930s-style floatplane, an open-top hover roadster, a magic carpet or a flying banana; `1` to `4` work too). Then explore at your own pace in **Free flight**, from Tuas to Changi and out to the islands, or follow the lifebuoy route round the bay in **Fly the rounds**. A free flight can **start from** Marina Bay, Sentosa, Orchard Road, East Coast Park, Changi Airport, Pulau Ubin, Singapore Zoo, Jurong Lake, Holland Village, Buona Vista or one-north.
 - **Street Mode**: walk and drive a real corner of Singapore, from the Merlion along Collyer Quay to Raffles Place.
 
 Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character, plane or start.
 
 For lower laptop load, choose **Graphics → Low power · 30 fps** on the Flight Mode or Street Mode setup screen. You can also change **Flight graphics** or **Street graphics** while paused. Each mode remembers its own choice when local storage is available. **Balanced** is the default and caps gameplay at 60 fps. **Full detail** removes the gameplay cap. See the [flight measurements](outputs/flight-load/README.md) and [street measurements](outputs/street-load/README.md) for the trade-offs.
 
-**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town, with three of the eight starts: Marina Bay, Sentosa and Orchard Road. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
+**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town, with three of the nine starts: Marina Bay, Sentosa and Orchard Road. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
 To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
 
 ### Street Mode
@@ -41,6 +41,10 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `Q`, `Esc` | horn, pause |
 
 ### Flight Mode
+
+With the full map available, choose **Start from → Holland Village → Free flight**. Fly straight for about 37 seconds. Look left for the red market roof, right for The Star Vista beside the MRT, then left for the silver theatre at Fusionopolis. Choose **one-north** to fly back. See the [flight guide (PDF)](output/pdf/west-flight.pdf), [matched views](output/playwright/west-flight/compare.html) and [scenery and test notes](outputs/west-flight/report.md).
+
+For the original close approach, choose **Buona Vista**. Look to the right for The Star Vista and beyond the tracks for blocks 22 and 23 on Ghim Moh Link. The [pilot comparison](output/playwright/buona-vista/compare.html) and [source and performance notes](outputs/buona-vista/report.md) cover this one flight sector.
 
 | Keys | |
 |---|---|

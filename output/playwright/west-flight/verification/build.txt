@@ -1,0 +1,76 @@
+
+> captain-kopi@1.0.0 build
+> vite build --emptyOutDir false
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 118 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-CvVT-Bs9.js
+[plugin vite:singlefile] Inlining: style-DAwMVzJO.css
+computing gzip size...
+dist/index.html  15,339.52 kB │ gzip: 10,290.20 kB
+
+✓ built in 765ms
+
+> captain-kopi@1.0.0 build:showroom
+> vite build --config vite.showroom.config.js
+
+vite v8.4.5 building client environment for production...
+transforming...
+✓ 20 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: showroom-BsWFkGeQ.js
+[plugin vite:singlefile] Inlining: style-Ce6U5Gxv.css
+computing gzip size...
+dist/showroom.html  1,031.44 kB │ gzip: 466.64 kB
+
+✓ built in 199ms
+✔ three local outlines, including the two corresponding Ghim Moh Link addresses (0.498167ms)
+✔ each tower has one void deck, 39 upper levels on both bay types and a screened crown (1.461541ms)
+✔ collision follows both spans of the mall, the crowns and the edges of the site (0.238625ms)
+✔ both elevated tracks clear the mall at train and canopy height (7.44725ms)
+✔ kerbs leave the mapped carriageway and its service loop open (16.93775ms)
+✔ the worker returns finite, nondegenerate triangles with consistent winding (8.596667ms)
+✔ reusing a city shadow preserves its depth and projection while the plane moves (3.15775ms)
+✔ switching profiles and visiting the street keeps depth and colour sizes in sync (0.829875ms)
+✔ street keeps the fixed and middle shadow projections when only the near map refreshes (0.5575ms)
+✔ dense and large screens stay within the selected output pixel budget (1.083542ms)
+✔ street blending keeps its resolution at the 30 fps target and reacts to slower frames (0.269666ms)
+✔ street ignores two warm-up windows and preserves the uncapped dense-display starting ratio (0.0705ms)
+✔ game cadence respects the chosen rate on standard and high-refresh panels (2.173167ms)
+✔ fractional refresh drift does not turn 30 fps into alternating long and short frames (6.891917ms)
+✔ a missed display tick at 30 fps does not force a 16 ms catch-up frame (0.443958ms)
+✔ a stall drops missed frames and a reset draws immediately on resume (0.135875ms)
+✔ an intentional 30 fps cap does not trigger repeated resolution drops (0.113458ms)
+✔ quality hints allow unknown memory and select touch or constrained devices (0.288667ms)
+✔ a screen change drops stale samples and a lone 250 ms stall does not force a step (0.37375ms)
+✔ flight downscales in bounded steps and never supersamples the output (0.205958ms)
+✔ 60 Hz recovery requires sustained headroom and backs off after a failed probe (0.051833ms)
+✔ pictures are listed newest first, even after the clock is put back (19.6905ms)
+✔ deleting takes the file with it and leaves the others (19.39225ms)
+✔ a picture there is no room for is not listed, and says why (18.454208ms)
+✔ storage that is refused is reported, and tried again next time (7.461875ms)
+✔ one press takes one picture, only while playing (0.173959ms)
+✔ a picture keeps the size it was drawn at, and its small copy the shape (0.456083ms)
+✔ downloads are named after the mode and the local time (0.973833ms)
+✔ only two sectors opt in, each with independent city replacements and road zones (2.354083ms)
+✔ ambiguous, inner or stale matches retain the base model and collision independently (21.760625ms)
+✔ 20 Holland blocks keep one entrance level plus the recorded number of upper storeys on both facades (23.984625ms)
+✔ the theatre and three bridges leave separate vertical gaps, even on light devices (0.391708ms)
+✔ road and service-lane centrelines stay clear of projecting awnings and buildings (21.531709ms)
+✔ both sides and the centre of each elevated MRT span clear the local collision grids (10.483792ms)
+✔ road dressing can run alone and clips at sector seams, driveways and junctions (1.755333ms)
+✔ light mode cuts geometry and preserves collisions, triangle winding and finite coordinates (37.382ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 902.409291
