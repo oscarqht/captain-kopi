@@ -29,7 +29,7 @@ function cloudNoise(n = 64) {
   const t = new THREE.Data3DTexture(d, n, n, n); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.needsUpdate = true; return t;
 }
 
-export function createPost(renderer) {
+export function createPost(renderer, light = false) {
   const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1), tri = new THREE.BufferGeometry(), scene = new THREE.Scene();
   tri.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); tri.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
   const quad = new THREE.Mesh(tri); quad.frustumCulled = false; scene.add(quad);
@@ -193,12 +193,17 @@ export function createPost(renderer) {
     loose: null, // what floats in the street's air: drawn over the finished frame, so blending with earlier ones cannot smear it
     /** On foot, blending frames does most of the smoothing, so two samples a pixel do the work of four. */
     set samples(n) { if (main.samples !== n) { main.samples = n; main.dispose(); } },
-    /** Street Play may draw a smaller frame and build the full picture from several of them. Flight always uses 1. */
+    /** Both modes scale the scene independently of the output. Only Street Play blends earlier frames. */
     get ratio() { return ratio; }, set ratio(r) { if (r !== ratio) { ratio = r; fit(); } },
     warm: 0, // how far shadows lean to the colour of paving rather than sky: Street Play is lit by its surroundings
     main, port, uniforms: F, view: V, full, lens, cinema: cine, setWeather(w) { weather = w; },
     resize(w, h) {
-      W = Math.max(2, w | 0); H = Math.max(2, h | 0); wetView.setSize(W, H); soft.forEach((m, i) => m.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1)))); weather?.resize(W, H); lens.resize(innerWidth, innerHeight); F.uPx.value.set(1 / W, 1 / H); F.uRes.value.set(W, H); fit();
+      W = Math.max(2, w | 0); H = Math.max(2, h | 0);
+      // Keep the glass simulation and refraction buffers stable across resolution steps.
+      const k = light ? 0.75 : 1, rw = Math.max(2, Math.round(W * k)), rh = Math.max(2, Math.round(H * k));
+      wetView.setSize(rw, rh);
+      soft.forEach((m, i) => m.setSize(Math.max(2, rw >> (i + 1)), Math.max(2, rh >> (i + 1))));
+      lens.resize(innerWidth * k, innerHeight * k); F.uRes.value.set(W, H); fit();
       mips.forEach((m, i) => m.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1)))); ups.forEach((m, i) => m.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1))));
     },
     render(camera, preset, dt = 1) {
@@ -207,7 +212,7 @@ export function createPost(renderer) {
       aoMat.uniforms.uProj.value = camera.projectionMatrix.elements[0] * 0.5; pass(aoMat, aoA); pass(aoBlur, aoB); let pic = full, top = full;
       if (street) { cine.before(this.sun, preset); pass(resolveStreet, full); pic = cine.settle(); if (weather?.visible || this.loose) { if (over.width !== W || over.height !== H) over.setSize(W, H); cine.copy(pic, over); pic = top = over; } }
       else { if (V.uCloudOn.value) pass(cloudMat, cloud); pass(resolveMat, full); } eyeMat.uniforms.tA.value = pic.texture;
-      if (weather?.visible) { const ac = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(top); renderer.render(weather.scene, camera); renderer.autoClear = ac; }
+      if (weather?.visible) { weather.resize(top.width, top.height); const ac = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(top); renderer.render(weather.scene, camera); renderer.autoClear = ac; }
       if (street && this.loose) { const ac = renderer.autoClear; renderer.autoClear = false; renderer.setRenderTarget(top); renderer.render(this.loose, camera); renderer.autoClear = ac; }
       // Meter a new time of day immediately, then adapt at the same rate at any FPS.
       eyeMat.uniforms.tB.value = eyes[eye].texture;
@@ -217,7 +222,7 @@ export function createPost(renderer) {
       if (street && this.focus) pic = cine.focus(pic, this.focus);
       let shot = pic; const wet = weather && lens.update(weather.frozen ? 0 : Math.min(dt, 0.05), weather.glass);
       if (wet) { let s = pic; downMat.uniforms.uFirst.value = 0; for (const m of soft) { downMat.uniforms.tA.value = s.texture; downMat.uniforms.uT.value.set(1 / s.width, 1 / s.height); pass(downMat, m); s = m; } lens.draw(pic, soft[0], soft[2], wetView); shot = wetView; F.uSpeed.value *= 0.25; }
-      F.tA.value = shot.texture; portMat.uniforms.uLens.value = wet ? 1 : 0;
+      F.tA.value = shot.texture; F.uPx.value.set(1 / shot.width, 1 / shot.height); portMat.uniforms.uLens.value = wet ? 1 : 0;
       let src = shot; mips.forEach((m, i) => { downMat.uniforms.tA.value = src.texture; downMat.uniforms.uT.value.set(1 / src.width, 1 / src.height); downMat.uniforms.uFirst.value = i || street ? 0 : preset.moon ? 0.5 : preset.night ? 0.8 : 1.5; pass(downMat, m); src = m; });
       let up = mips[5]; for (let i = 4; i >= 0; i--) { upMat.uniforms.tA.value = up.texture; upMat.uniforms.tB.value = mips[i].texture; upMat.uniforms.uT.value.set(1 / up.width, 1 / up.height); pass(upMat, ups[i]); up = ups[i]; }
       camera.getWorldDirection(fwd); sunV.copy(U.uSun.value).multiplyScalar(1000).add(V.uEye.value).project(camera); const vis = Math.max(0, fwd.dot(U.uSun.value));

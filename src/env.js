@@ -184,7 +184,7 @@ export class CityShadow {
     /** The block's map sits out the frames marked skip, but is always redrawn (whole) after a cut. */
     s.turn = () => { if (!s._cascadeData[0].w || s.still) { s.half = false; return; } s.half = s.skip && !s.whole; s.whole = false; s.fence(false); };
     /** Between flight's two maps and the street's three. */
-    s.setStreet = (on, limit = 16384) => { const n = on ? Math.min(3072, Math.floor(limit / 3)) : wide; s.mapSize.set(n, n); s._frameExtents.set(on ? 3 : 2, 1); s._cascadeData[0].w = on ? 1 : 0; const w = n * s._frameExtents.x; s.map.setSize(w, n); Object.assign(s.map.depthTexture.image, { width: w, height: n }); s.half = false; s.whole = true; s.fence(!on); }; // the depth picture must change size too, or flight comes back without shadows
+    s.setStreet = (on, limit = 16384) => { const n = on ? Math.min(wide, 3072, Math.floor(limit / 3)) : wide; s.mapSize.set(n, n); s._frameExtents.set(on ? 3 : 2, 1); s._cascadeData[0].w = on ? 1 : 0; const w = n * s._frameExtents.x; s.map.setSize(w, n); Object.assign(s.map.depthTexture.image, { width: w, height: n }); s.half = false; s.whole = true; s.fence(!on); }; // the depth picture must change size too, or flight comes back without shadows
     /** Keep the fixed picture out of reach of the clear that starts every frame. */
     s.fence = (open) => { if (!s.map) return; const n = s.mapSize.x; s.map.scissorTest = !open; if (s.still) s.map.scissor.set(n * 2, 0, n, n); else s.map.scissor.set(0, 0, open ? n * s._frameExtents.x : s.half ? n : n * 2, n); };
     s.updateMatrices = function (l, cam) {
@@ -201,7 +201,7 @@ export class CityShadow {
   }
 }
 
-export function createEnvironment(renderer, scene) {
+export function createEnvironment(renderer, scene, light = false) {
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
     uniforms: U,
@@ -227,7 +227,7 @@ export function createEnvironment(renderer, scene) {
 
   const sun = new SunLight(0xffffff, 1);
   sun.castShadow = true; sun.layers.enable(1);
-  CityShadow.attach(sun);
+  CityShadow.attach(sun, { mapSize: Math.min(light ? 2048 : 4096, Math.floor(renderer.capabilities.maxTextureSize / 2)) });
   scene.add(sun);
   // Shadow maps write their depth into the colour picture too, where Street Play can read how far away a caster is. The renderer keeps its
   // depth material to itself, so the first thing it draws, a speck out of sight, sets it up on the way past.
