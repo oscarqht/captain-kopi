@@ -27,7 +27,8 @@ button.quiet { background: none; color: var(--cream); padding: 10px 0; text-alig
 #sMap { width: clamp(170px, 31vmin, 280px); height: clamp(104px, 19vmin, 172px); border-radius: 9px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .16), 0 6px 22px rgba(0, 0, 0, .4); background: #23292c; }
 #sMenu { position: absolute; right: var(--pad); top: var(--pad); width: 40px; height: 36px; padding: 0; font-weight: 700; font-size: 14px; letter-spacing: 2px; text-shadow: none; background: rgba(0, 0, 0, .38); color: #fff; } #sMenu:hover { background: rgba(0, 0, 0, .6); }
 .bare #street > * { opacity: 0; }
-#streetPause { background: rgba(10, 30, 70, .66); padding: var(--pad); overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; }
+#streetPause { background: rgba(10, 30, 70, .66); padding: var(--pad); overflow: auto; touch-action: pan-y; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 20px; }
+#streetPause .from { max-width: 100%; }
 #streetPause .actions { justify-content: center; } #stResult { font-size: 22px; font-weight: 600; text-align: center; max-width: 26em; } .minor { justify-content: center; } .minor button { background: rgba(247, 241, 226, .16); color: var(--cream); } .minor button:hover { background: rgba(247, 241, 226, .28); }
 #street [hidden], #streetPause [hidden] { display: none; }
 
@@ -40,7 +41,22 @@ button.quiet { background: none; color: var(--cream); padding: 10px 0; text-alig
 @media (max-height: 640px) { #streetPause .by-key { display: none; } }
 #title { touch-action: pan-y; }
 @media (max-width: 760px) and (max-height: 700px) { #title .credit span { display: none; } }
-@media (max-height: 520px) { #spTitle { display: none; } }
+@media (max-height: 620px), (max-width: 760px) and (max-height: 700px) {
+  #spTitle, #spBy { display: none; } #streetPick .sp-panel { gap: 8px; }
+  #spWho button { padding-block: 10px; } #spFree { padding-block: 13px; }
+}
+@media (min-width: 761px) and (max-width: 980px) and (orientation: landscape) { #streetPick .sp-panel { width: 41vw; gap: 8px; } }
+@media (max-width: 360px), (min-width: 761px) and (max-width: 980px) and (min-height: 481px) and (orientation: landscape) {
+  #streetPick .sky label { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 4px; }
+}
+@media (max-height: 700px), (max-width: 400px) {
+  #streetPause { gap: 10px; } #streetPause .actions { gap: 8px; } #streetPause .actions button { font-size: 17px; padding: 12px; }
+}
+@media (max-height: 410px) and (orientation: landscape) {
+  #streetPick small { display: none; }
+  #spBack { position: absolute; right: 14px; bottom: 10px; width: 190px; text-align: center; background: rgba(12, 35, 80, .82); }
+  #streetPause { padding-block: 10px; gap: 8px; } #streetPause .actions button { font-size: 16px; padding-inline: 9px; }
+}
 @media (max-height: 480px) {
   #title { gap: 6px; } #title .credit { text-align: right; } #title .credit span { display: block; } #title h1 { font-size: 38px; } #title h1 span { display: inline; }
   .sp-panel { width: min(520px, 60%); gap: 8px; } #streetPick, #flightPick { padding: 10px 14px; } #spWho { grid-template-columns: repeat(5, 1fr); gap: 5px; } #spWho button { font-size: 15px; padding: 8px 2px; } #spBy { font-size: 17px; } #spFree { font-size: 19px; padding: 11px; } .sp-jobs button { padding: 8px 12px; gap: 2px; } button.quiet { padding: 4px 0; }

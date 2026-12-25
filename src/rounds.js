@@ -41,6 +41,7 @@ export function createEffects() {
   const group = new THREE.Group(); group.add(pts, ...ribbons); const r = () => Math.random() * 2 - 1, tip = V3(), side = V3(), W = [0.95, 0.97, 1]; let last = V3();
   return {
     group,
+    clear() { life.fill(0); ribbons.forEach((m, k) => { hist[k].length = 0; m.material.uniforms.uA.value = 0; }); },
     /** Colour of the two trails: vapour, or the car's tail lights. */
     trail(c) { ribbons.forEach((m, k) => { m.material.uniforms.uC.value.set(...c); hist[k].length = 0; }); },
     /** Something leaving the vehicle at a local point: steam off the thrusters, drips, powder snow. */

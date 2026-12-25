@@ -149,9 +149,16 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
     if (fading.size) { for (const o of fading) { o.fade = Math.min(1, o.fade + dt * 1.4); mask(o); if (o.fade >= 1) fading.delete(o); } }
     return true;
   }
-  function update(dt, fly, camera, still = false) {
+  let trafficTime = 0;
+  function update(dt, fly, camera, still = false, trafficHz = 0) {
     const eye = camera.position; if (!supply(dt, fly)) return; if (turn++ % 6 === 0) sift(eye);
-    for (const o of group.children) if (o.userData.lamps) o.visible = U.uNight.value > 0; if (trains) trains.update(still ? 0 : dt, eye); const dots = glints.material.uniforms.uPR.value; cars.update(still ? 0 : dt, fly, eye, camera.quaternion, dots); if (!still) clock += dt;
+    for (const o of group.children) if (o.userData.lamps) o.visible = U.uNight.value > 0; if (trains) trains.update(still ? 0 : dt, eye); const dots = glints.material.uniforms.uPR.value;
+    // Above the rooftops, batch distant car updates. Preserve elapsed time and refresh on cuts.
+    if (!still) { clock += dt; trafficTime += dt; }
+    if (still || !trafficHz || eye.y < 260 || trafficTime >= 1 / trafficHz - 0.001) {
+      cars.update(still ? 0 : trafficTime, fly, eye, camera.quaternion, dots);
+      if (!still) trafficTime = 0;
+    }
     if (airliners) { airliners.update(clock, eye, camera.quaternion, dots); for (const o of airports) if (o.field) o.field.update(clock, eye, (2 * Math.tan((camera.fov * Math.PI) / 360)) / renderer.getDrawingBufferSize(SIZE2).y, dots); }
     const here = under(fly.pos.x, fly.pos.z); late = here && !here.shore && here.state !== 'failed' ? late + dt : 0;
   }

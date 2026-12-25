@@ -17,6 +17,8 @@ Walk and drive around Singapore's Marina Bay with a plush sailor and friends, an
 
 Both pages have the **Weather** and the **Time**, which carry over from one mode to the other. Pause a flight to change character, plane or start.
 
+For lower laptop load, choose **Graphics → Low power · 30 fps** on the Flight Mode or Street Mode setup screen. You can also change **Flight graphics** or **Street graphics** while paused. Each mode remembers its own choice when local storage is available. **Balanced** is the default and caps gameplay at 60 fps. **Full detail** removes the gameplay cap. See the [flight measurements](outputs/flight-load/README.md) and [street measurements](outputs/street-load/README.md) for the trade-offs.
+
 **Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town, with three of the eight starts: Marina Bay, Sentosa and Orchard Road. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
 To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
 

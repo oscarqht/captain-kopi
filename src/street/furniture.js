@@ -38,8 +38,8 @@ export function furnish(group, spots, assets) {
   const small = { flower: 45, fern: 70, calathea: 60, anthurium: 60, board: 80, chair: 80, manhole: 90 }, cells = [];
   for (const [n, all] of Object.entries(spots)) {
     const d = assets.mesh[n], bins = new Map(), CELL = small[n] ? 34 : 70; if (!d) continue; for (const p of all) { const k = `${Math.floor(p[0] / CELL)},${Math.floor(p[2] / CELL)}`; (bins.get(k) || bins.set(k, []).get(k)).push(p); }
-    for (const list of bins.values()) { const I = new THREE.InstancedMesh(d.geometry, d.plant ? soft : hard, list.length); list.forEach(([x, y, z, yaw, k], i) => I.setMatrixAt(i, m.compose(V3(x, y, z), q.setFromAxisAngle(Y, yaw), V3(k, k, k)))); I.castShadow = n !== 'manhole' && n !== 'flower'; I.receiveShadow = true; I.computeBoundingSphere(); I.name = n; group.add(I); cells.push({ I, c: I.boundingSphere.center, far: (small[n] || 150) + I.boundingSphere.radius }); }
+    for (const list of bins.values()) { const I = new THREE.InstancedMesh(d.geometry, d.plant ? soft : hard, list.length); list.forEach(([x, y, z, yaw, k], i) => I.setMatrixAt(i, m.compose(V3(x, y, z), q.setFromAxisAngle(Y, yaw), V3(k, k, k)))); I.castShadow = n !== 'manhole' && n !== 'flower'; I.receiveShadow = true; I.computeBoundingSphere(); I.name = n; group.add(I); cells.push({ I, c: I.boundingSphere.center, far: small[n] || 150 }); }
   }
   /** Small things are only worth drawing up close. */
-  return { all: cells.map((c) => c.I), fine: cells.filter((c) => small[c.I.name]).map((c) => c.I), cull: (x, z) => { for (const { I, c, far } of cells) I.visible = Math.hypot(c.x - x, c.z - z) < far; } };
+  return { all: cells.map((c) => c.I), fine: cells.filter((c) => small[c.I.name]).map((c) => c.I), cull: (x, z, range = 1) => { for (const { I, c, far } of cells) I.visible = Math.hypot(c.x - x, c.z - z) < far * range + I.boundingSphere.radius; } };
 }

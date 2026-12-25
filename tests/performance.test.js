@@ -1,6 +1,88 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { lightDevice, flightResolution, frameWindow } from '../src/performance.js';
+import { GRAPHICS, outputScale, framePacer, lightDevice, flightResolution, streetResolution, frameWindow } from '../src/performance.js';
+
+test('dense and large screens stay within the selected output pixel budget', () => {
+  for (const profile of Object.values(GRAPHICS)) {
+    for (const [w, h, dpr] of [[1512, 900, 2], [3840, 2160, 1], [390, 844, 1]]) {
+      const scale = outputScale(profile, w, h, dpr);
+      assert.ok(w * h * scale * scale <= profile.pixels + 1);
+      assert.ok(scale > 0 && scale <= Math.min(dpr, profile.dpr));
+    }
+  }
+  assert.equal(outputScale(GRAPHICS.full, 1512, 900, 2), 1.5);
+  assert.equal(outputScale(GRAPHICS.low, 1280, 720, 2), 1);
+});
+
+test('street blending keeps its resolution at the 30 fps target and reacts to slower frames', () => {
+  const ratio = streetResolution(1, GRAPHICS.low.fps);
+  for (let i = 0; i < 120; i++) assert.equal(ratio(1000 / 30), 1);
+  assert.equal(ratio(46), 0.9);
+  assert.equal(ratio(), 0.9);
+  for (let i = 0; i < 5; i++) assert.equal(ratio(33.4), 0.9);
+  assert.ok(ratio(33.4) > 0.9);
+  for (let i = 0; i < 20; i++) ratio(65);
+  assert.equal(ratio(), 0.5);
+});
+
+test('street ignores two warm-up windows and preserves the uncapped dense-display starting ratio', () => {
+  for (const fps of [GRAPHICS.balanced.fps, GRAPHICS.full.fps]) {
+    const ratio = streetResolution(1, fps);
+    assert.equal(ratio(), 1);
+    assert.equal(ratio(40), 1);
+    assert.equal(ratio(40), 1);
+    assert.equal(ratio(40), 0.8);
+  }
+  assert.equal(streetResolution(1.5, 0)(), 0.7);
+});
+
+test('game cadence respects the chosen rate on standard and high-refresh panels', () => {
+  for (const hz of [30, 60, 90, 120, 144]) {
+    for (const fps of [0, 20, 30, 60]) {
+      const pacer = framePacer();
+      let draws = 0;
+      for (let i = 0; i < 10 * hz; i++) {
+        if (pacer.due(5000 + 1000 * i / hz + (i % 2) * 0.1, fps)) draws++;
+      }
+      assert.equal(draws, 10 * Math.min(hz, fps || hz), hz + ' Hz at ' + fps + ' fps');
+    }
+  }
+});
+
+test('fractional refresh drift does not turn 30 fps into alternating long and short frames', () => {
+  for (const hz of [59.94, 60.002, 119.88, 120.004]) {
+    const pacer = framePacer(), stride = Math.round(hz / 30);
+    for (let i = 0; i < 180 * hz; i++) {
+      const timestamp = 5000 + Math.round(10000 * i / hz) / 10;
+      assert.equal(pacer.due(timestamp, 30), i % stride === 0, hz + ' Hz at tick ' + i);
+    }
+  }
+});
+
+test('a missed display tick at 30 fps does not force a 16 ms catch-up frame', () => {
+  const pacer = framePacer();
+  const ticks = [100, 116.7, 150, 166.7, 183.3, 200, 216.7];
+  assert.deepEqual(ticks.filter(t => pacer.due(t, 30)), [100, 150, 183.3, 216.7]);
+});
+
+test('a stall drops missed frames and a reset draws immediately on resume', () => {
+  const pacer = framePacer();
+  assert.ok(pacer.due(100, 30));
+  assert.ok(!pacer.due(117, 30));
+  assert.ok(pacer.due(555, 30));
+  assert.ok(!pacer.due(571, 30));
+  pacer.reset();
+  assert.ok(pacer.due(572, 30));
+});
+
+test('an intentional 30 fps cap does not trigger repeated resolution drops', () => {
+  const ratio = flightResolution(1, 30);
+  for (let i = 0; i < 100; i++) assert.equal(ratio(1000 / 30), 1);
+  assert.equal(ratio(50), 0.8);
+  for (let i = 0; i < 8; i++) ratio(1000 / 30);
+  assert.equal(ratio(1000 / 30), 1);
+  assert.equal(flightResolution(1, 0)(25), 0.8);
+});
 
 test('quality hints allow unknown memory and select touch or constrained devices', () => {
   const desktop = { coarse: false, cores: 8, maxTextureSize: 16384 };

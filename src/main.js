@@ -4,7 +4,7 @@ import '@fontsource/barlow-semi-condensed/600.css';
 import '@fontsource/barlow-semi-condensed/700.css';
 import './style.css';
 import * as THREE from 'three';
-import { lightDevice, frameWindow, flightResolution } from './performance.js';
+import { GRAPHICS, outputScale, lightDevice, framePacer, frameWindow, flightResolution, streetResolution } from './performance.js';
 import { U, createEnvironment, TIMES, TIME_ORDER } from './env.js';
 import { createGround, createReflection } from './ground.js';
 import { createBuildings, createTrees, createRoads, createHarbour, carGeometry, carMaterial } from './city.js';
@@ -47,7 +47,13 @@ async function boot() {
   renderer.toneMapping = THREE.NoToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.info.autoReset = false;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(56, 1, 0.6, 60000); scene.add(camera);
   const light = lightDevice({ coarse: matchMedia('(pointer: coarse)').matches, cores: navigator.hardwareConcurrency, memory: navigator.deviceMemory, maxTextureSize: renderer.capabilities.maxTextureSize });
-  const env = createEnvironment(renderer, scene, light), refl = createReflection(1024); env.setTime('golden'); const kit = loadStreetAssets(); // decodes in the background while the city goes up
+  const profiles = Object.keys(GRAPHICS), savedGraphics = key => {
+    const value = store.get(key);
+    return profiles.includes(value) ? value : 'balanced';
+  };
+  let graphics = savedGraphics('flightGraphics'), streetGraphics = savedGraphics('streetGraphics');
+  const env = createEnvironment(renderer, scene, light, GRAPHICS[graphics].shadow), refl = createReflection(1024); env.setTime('golden'); const kit = loadStreetAssets(); // decodes in the background while the city goes up
+  env.sun.shadow.streetSize = GRAPHICS[streetGraphics].shadow;
   await document.fonts.load('700 84px "Barlow Semi Condensed"').catch(() => {});
 
   await progress(0.06, 'Unrolling the charts'); const ground = await createGround(renderer, refl); scene.add(ground.mesh);
@@ -76,10 +82,10 @@ async function boot() {
 
   const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
   let seen = 0, pressed, clicked = -1e3; // when the screen now up was first drawn, when a finger or a mouse button last went down on it, and when that last did something
-  const timings = frameWindow();
-  let last = 0, nextHome = 0, redraw = true, sleeping = false;
+  const timings = frameWindow(), pacer = framePacer();
+  let last = 0, redraw = true, sleeping = false;
   const invalidate = () => {
-    redraw = true; last = nextHome = 0; timings.reset();
+    redraw = true; last = 0; timings.reset(); pacer.reset();
     if (sleeping) { sleeping = false; requestAnimationFrame(loop); }
   };
   /** Something new is coming up under the pointer. */
@@ -221,41 +227,69 @@ async function boot() {
 
   // ---------------------------------------------------------------- resolution follows the frame rate
   const fixed = +new URLSearchParams(location.search).get('scale') || 0;
-  const scale = fixed || Math.min(devicePixelRatio, light ? 1 : 1.5), flightRatio = flightResolution(scale);
-  const resize = () => {
+  const deviceScale = () => Math.min(devicePixelRatio, light ? 1 : 1.5);
+  let scale, flightRatio, flightOutput, airborne = 1, streetRatio, streetOutput;
+  const resize = (onFoot = S.mode === 'street') => {
     invalidate();
-    renderer.setDrawingBufferSize(innerWidth, innerHeight, scale);
-    post.resize(innerWidth * scale, innerHeight * scale);
-    const mirror = scale * (light ? 0.38 : 0.55);
+    const choice = onFoot ? streetGraphics : graphics, profile = GRAPHICS[choice], reduced = light || choice === 'low';
+    scale = fixed || outputScale(profile, innerWidth, innerHeight, deviceScale());
+    if (onFoot && streetOutput !== scale) {
+      streetOutput = scale;
+      streetRatio = streetResolution(scale, profile.fps);
+    }
+    if (!onFoot && flightOutput !== scale) {
+      flightOutput = scale; airborne = 1;
+      flightRatio = flightResolution(scale, profile.fps);
+    }
+    if (renderer.getPixelRatio() !== scale || canvas.width !== Math.floor(innerWidth * scale) || canvas.height !== Math.floor(innerHeight * scale)) {
+      renderer.setDrawingBufferSize(innerWidth, innerHeight, scale);
+    }
+    post.ratio = fixed ? 1 : onFoot ? streetRatio() : airborne;
+    post.resize(innerWidth * scale, innerHeight * scale, reduced);
+    const portSize = graphics === 'full' ? 384 : 224;
+    post.port.samples = graphics === 'full' ? 4 : 2;
+    post.port.setSize(portSize, portSize);
+    const mirror = scale * (reduced ? 0.38 : 0.55);
     refl.rt.setSize(Math.round(clamp(innerWidth * mirror, 256, 1100)), Math.round(clamp(innerHeight * mirror, 192, 720)));
     camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  };
-  addEventListener('resize', resize); resize();
-  // On foot the picture keeps its full size. What follows the frame rate is the share of it drawn afresh each time; earlier frames supply the rest.
-  // A 60 Hz screen never shows more than 60 frames, however much time is left over, so now and then it asks for a little more and waits longer each time that turns out too much.
-  let share = scale > 1.2 ? 0.7 : 1, airborne = 1, idle = 0, calm = 3, wait = 5, rose = false;
-  const adaptStreet = (ms) => {
-    if (idle-- > 0) return;
-    if (ms > 17.6 && share > 0.5) { if (rose) wait = Math.min(80, wait * 2); rose = false; calm = wait; share = Math.max(0.5, share * (ms > 28 ? 0.8 : ms > 20.5 ? 0.9 : 0.94)); }
-    else if (ms < 17.2 && share < 1 && --calm < 0) { rose = true; calm = ms < 13 ? 3 : wait; share = Math.min(1, share * 1.07); } else return; post.ratio = share;
+    ranges(onFoot);
   };
   const ranges = (onFoot) => {
-    const reduced = light || post.ratio <= 0.8;
-    if (onFoot) { trees.setRange(reduced ? 130 : 170, reduced ? 1350 : 1900); detail.setRange(reduced ? 460 : 620); }
-    else { trees.setRange(reduced ? 340 : 560, reduced ? 3200 : 5200); detail.setRange(reduced ? 900 : 1500); }
+    const reduced = light || post.ratio <= 0.8 || (onFoot && streetGraphics === 'low');
+    if (onFoot) {
+      trees.setRange(reduced ? 130 : 170, reduced ? 1350 : 1900); detail.setRange(reduced ? 460 : 620);
+      street.setRange(streetGraphics === 'low' ? 0.65 : streetGraphics === 'balanced' ? 0.85 : 1);
+    }
+    else if (graphics === 'low') { trees.setRange(250, 2400); detail.setRange(750); }
+    else if (reduced) { trees.setRange(340, 3200); detail.setRange(900); }
+    else if (graphics === 'balanced') { trees.setRange(400, 3600); detail.setRange(1100); }
+    else { trees.setRange(560, 5200); detail.setRange(1500); }
   };
-  const land = (on) => {
-    if (on) idle = 2;
-    if (!fixed) post.ratio = on ? share : airborne;
-    ranges(on);
-  };
-  ranges(false);
+  const showGraphics = dropdowns('power', profiles, n => GRAPHICS[n].label, n => {
+    graphics = n; store.set('flightGraphics', n); showGraphics(n);
+    env.sun.shadow.setFlightSize(GRAPHICS[n].shadow);
+    flightOutput = undefined; // reset the timing budget even when the output size is unchanged
+    resize();
+  });
+  const showStreetGraphics = dropdowns('streetPower', profiles, n => GRAPHICS[n].label, n => {
+    streetGraphics = n; store.set('streetGraphics', n); showStreetGraphics(n);
+    env.sun.shadow.streetSize = GRAPHICS[n].shadow;
+    streetOutput = undefined;
+    if (S.mode === 'street') {
+      street.light.open(); // resizing the atlas also invalidates the fixed city shadow
+      post.cinema.cut();
+      resize();
+    }
+  });
+  showGraphics(graphics);
+  showStreetGraphics(streetGraphics);
+  addEventListener('resize', () => resize()); resize();
   const adapt = (dt) => {
     if (fixed || document.hidden) return;
     const ms = timings.sample(dt);
     if (!ms) return;
     const previous = post.ratio;
-    if (S.mode === 'street') adaptStreet(ms);
+    if (S.mode === 'street') post.ratio = streetRatio(ms);
     else post.ratio = airborne = flightRatio(ms);
     if (previous !== post.ratio) ranges(S.mode === 'street');
   };
@@ -303,31 +337,56 @@ async function boot() {
   const portCam = new THREE.PerspectiveCamera(33, 1, 0.3, 60000); portCam.layers.set(1); scene.add(portCam); let frame = 0;
   const hideRefl = [ground.mesh, trees.group, roads.group, detail.group, streets.group, glints.mesh, smoke.mesh]; let hideStreet = hideRefl;
   function render(dt) {
-    glints.update(scale * post.ratio); renderer.info.reset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); trees.update(camera.position); detail.update(camera.position); streets.update(camera.position); const onFoot = S.mode === 'street'; env.sun.shadow.focus.copy(onFoot ? street.focus : fly.pos); env.sun.shadow.split = onFoot ? 128 : 46; post.film = onFoot ? 1 : 0; post.focus = onFoot ? street.portrait : 0; post.samples = onFoot || light ? 2 : 4; post.sun = env.sun; refl.on.value = !onFoot || street.waterfront ? 1 : 0; // no mirror pass between the towers
-    if (onFoot) { const c = post.cinema; if (street.cuts !== S.cuts) { S.cuts = street.cuts; c.cut(); env.sun.shadow.whole = true; } c.aim(camera); c.movers(street.movers()); if (U.uNight.value > 0.02) c.glows(street.places.lamps, camera); }
+    glints.update(scale * post.ratio); renderer.info.reset(); camera.updateProjectionMatrix(); camera.updateMatrixWorld(); trees.update(camera.position); detail.update(camera.position); streets.update(camera.position); const onFoot = S.mode === 'street'; env.sun.shadow.focus.copy(onFoot ? street.focus : fly.pos); env.sun.shadow.split = onFoot ? 128 : 46; post.film = onFoot ? 1 : 0; post.focus = onFoot ? street.portrait : 0; post.samples = onFoot || light || graphics !== 'full' ? 2 : 4; post.sun = env.sun;
+    const backAtBay = !refl.on.value && onFoot && street.waterfront;
+    refl.on.value = !onFoot || street.waterfront ? 1 : 0; // no mirror pass between the towers
+    if (onFoot) {
+      const c = post.cinema;
+      if (street.cuts !== S.cuts) { S.cuts = street.cuts; c.cut(); env.sun.shadow.whole = true; }
+      c.aim(camera); c.movers(street.movers());
+      if (U.uNight.value > 0.02) c.glows(street.places.lamps, camera);
+      street.prepareView(streetGraphics === 'full');
+    }
+    // Share one traversal across the main camera, the bay and the paint/glass probe.
     scene.updateMatrixWorld();
-    const odd = frame % 2 === 1;
+    scene.matrixWorldAutoUpdate = false;
     if (onFoot) {
       street.reflect();
-      if (odd || redraw || env.sun.shadow.whole) refl.render(renderer, scene, camera, hideStreet);
-      env.sun.shadow.skip = odd;
-    } else if (redraw || odd || (!light && post.ratio > 0.8) || S.mode === 'title' || S.manual) {
-      // Under load, alternate the mirror with the captain's porthole.
-      refl.render(renderer, scene, camera, island.group.visible ? [...hideRefl, ...island.hidden] : hideRefl);
+      // Stagger the bay and middle-distance shadows. Keep the near shadow live
+      // and the original faster refresh while driving or using Full detail.
+      const interval = streetGraphics === 'full' || street.you.car ? 2 : streetGraphics === 'low' ? 3 : 4;
+      const refresh = redraw || env.sun.shadow.whole || S.manual;
+      if (refresh || backAtBay || frame % interval === 1) refl.render(renderer, scene, camera, hideStreet);
+      env.sun.shadow.skip = !refresh && frame % interval !== 0;
+    } else {
+      const stagger = S.mode === 'play' && !S.manual && !redraw && (graphics !== 'full' || light || post.ratio <= 0.8);
+      // At cruising altitude the distant view changes slowly. Keep close shadows live.
+      const interval = graphics === 'balanced' && fly.pos.y > 150 ? 4 : 2;
+      env.sun.shadow.skip = stagger && frame % interval !== 0;
+      if (!stagger || frame % interval === 1) refl.render(renderer, scene, camera, island.group.visible ? [...hideRefl, ...island.hidden] : hideRefl);
     }
     renderer.setRenderTarget(post.main); renderer.clear(); renderer.render(scene, camera);
     const showPort = document.body.dataset.screen === 'play' && !document.body.classList.contains('bare') && $('porthole').offsetWidth > 0; // phones do without it
     if (showPort && frame % 2 === 0) { a.set(0.5, 2.35, -4.6).add(seatOff()).applyQuaternion(fly.quat).add(fly.pos); b.set(0, 2.32, 0.2).add(off).applyQuaternion(fly.quat).add(fly.pos); portCam.position.copy(a); portCam.up.set(0, 1, 0).applyQuaternion(fly.quat).lerp(up.set(0, 1, 0), 0.35).normalize(); portCam.lookAt(b); portCam.updateMatrixWorld(); const sh = renderer.shadowMap.autoUpdate; renderer.shadowMap.autoUpdate = false; renderer.setRenderTarget(post.port); renderer.clear(); renderer.render(scene, portCam); renderer.shadowMap.autoUpdate = sh; }
+    scene.matrixWorldAutoUpdate = true;
     post.render(camera, env.preset, S.manual ? 1 : dt);
     if (shutter.take()) gallery.shoot(canvas, onFoot ? 'street' : 'flight'); // before the porthole goes on top; everything else on the display is not on the canvas at all
     if (showPort) { const r = $('porthole').getBoundingClientRect(); post.drawPort(r.left, innerHeight - r.bottom, r.width); }
     frame++;
   }
 
+  let roadTime = 0;
   /** Street Play runs its own player, camera and display; only the sky, sea and city keep going here. */
   function updateStreet(dt) {
-    S.time += dt; U.uTime.value += dt; const live = !street.paused; env.setLift(1); post.warm = STREET_WARM[env.time]; fx.update(dt, fly, false); smoke.update(dt, fly, false); street.update(dt, S.time);
-    roads.update(live ? dt : 0, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); weather.frozen = !live; for (const b of weather.update(dt, camera, 0, !live)) audio.thunder(b.d); post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = live && street.you.car ? smoothstep(street.you.speed, 9, 27) * 0.55 : 0;
+    S.time += dt; U.uTime.value += dt; const live = !street.paused; env.setLift(1); post.warm = STREET_WARM[env.time]; street.update(dt, S.time);
+    // Only the background cars outside the playable streets are batched.
+    const fps = GRAPHICS[streetGraphics].fps;
+    if (live) roadTime += dt;
+    if (redraw || S.manual || !fps || street.cuts !== S.cuts || roadTime >= 2 / fps - 0.001) {
+      roads.update(roadTime, camera.position);
+      roadTime = 0;
+    }
+    harbour.update(U.uTime.value); marks.update(U.uTime.value); weather.frozen = !live; for (const b of weather.update(dt, camera, 0, !live)) audio.thunder(b.d); post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = live && street.you.car ? smoothstep(street.you.speed, 9, 27) * 0.55 : 0;
     audio.update({ ride: 'plane', beat: 0, steer: 0, throttle: 0, speed: 0, engine: 0, water: street.you.z < -300 ? 0.7 : 0.3, paused: !live, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
   }
   function update(dt) {
@@ -336,7 +395,10 @@ async function boot() {
     const body = fleet.ride.root; body.position.copy(fly.pos); body.quaternion.copy(fly.quat); body.updateMatrix(); SNOW.uSnowInv.value.copy(body.matrix).invert(); const thr = S.mode === 'title' ? 0 : Math.max(0.25, fly.throttle + fly.boost * 0.4); PLUME.value = 1 - 0.45 * U.uNight.value; if (!S.paused) fleet.update(S.time, dt, thr, S.mode === 'play', !field.isLand(fly.pos.x, fly.pos.z));
     furWind.value = lerp(furWind.value, S.mode === 'title' ? 0.12 : clamp(fly.speed / 95, 0.1, 1.1), 0.08); if (speechT > 0 && (speechT -= dt) <= 0) talkTo.classList.remove('on');
     if (!S.paused) captain.update(S.time, dt, { roll: S.mode === 'title' ? 0 : fly.ix, pitch: fly.iy, talking: speechT > 0.6, stand: S.mode === 'title' && fleet.id === 'plane' }); if (!S.paused) { actT -= dt; armW = lerp(armW, actT > 0 ? 0 : 1, 1 - Math.exp(-dt * 6)); fleet.arms(S.time, armW); }
-    roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt); if (S.mode === 'play') island.update(dt, fly, camera, S.paused); else if (S.choosing) scout(dt); weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
+    roads.update(S.paused ? 0 : dt, camera.position); harbour.update(U.uTime.value); marks.update(U.uTime.value); gates.update(U.uTime.value); cameraUpdate(dt);
+    if (S.mode === 'play') island.update(dt, fly, camera, S.paused, redraw || S.manual ? 0 : GRAPHICS[graphics].fps / 2);
+    else if (S.choosing) scout(dt);
+    weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
     if (weather.name !== 'snow') S.iced = false; else if (!S.iced && playing() && weather.glass.frost > 0.45) { S.iced = true; say(who.iced, 'hold'); }
     post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
     audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
@@ -352,11 +414,9 @@ async function boot() {
       atlas.update(); last = now;
       return;
     }
-    const home = S.mode === 'title' && !S.choosing;
-    if (home) {
-      if (now + 1 < nextHome) return;
-      nextHome = Math.max(now, nextHome) + 50;
-    }
+    const rate = S.mode === 'title' ? (S.choosing ? 30 : 20)
+      : street.mode === 'pick' ? 30 : GRAPHICS[S.mode === 'street' ? streetGraphics : graphics].fps;
+    if (!pacer.due(now, rate)) return;
     const raw = last ? Math.min(0.25, (now - last) / 1000) : 1 / 60;
     if (!paused && last && (playing() || street.mode === 'play')) adapt(raw);
     last = now;
@@ -394,7 +454,16 @@ async function boot() {
   await progress(0.985, 'Sweeping the pavements');
   const remote = [], farShadows = (on) => remote.forEach((o) => { o.castShadow = on; }); // ships and landmarks stand too far off to throw a shadow into the quarter
   street = await createStreet({ step: (p) => progress(0.985 + p * 0.007), renderer, assets: (await Promise.all([kit, readyExtras()]))[0], scene, env, camera, view: post.view, size: post.uniforms.uRes, chart: ground.chart, city, trees, streets, roads, harbour, detail, marks, crew: CREW, cast, audio, input, store, screen: setScreen,
-    onEnter() { env.setStreet(true); land(true); farShadows(false); S.mode = 'street'; S.paused = S.done = false; setSmoke(false); gates.group.visible = false; fleet.ride.root.visible = false; speechT = 0; talkTo.classList.remove('on'); smoke.clear(); }, onHome() { land(false); farShadows(true); fleet.ride.root.visible = true; env.setLift(1); env.setStreet(false); post.warm = 0; title(); $('goStreet').focus(); } });
+    onEnter() {
+      roadTime = 0; env.setStreet(true); resize(true); farShadows(false); S.mode = 'street'; S.paused = S.done = false;
+      // Park flight-only objects, including any streamed sectors, until the next visit home.
+      scene.remove(island.group, fleet.ride.root, gates.group, fx.group, smoke.mesh);
+      setSmoke(false); smoke.clear(); fx.clear(); speechT = 0; talkTo.classList.remove('on');
+    },
+    onHome() {
+      scene.add(island.group, fleet.ride.root, gates.group, fx.group, smoke.mesh);
+      resize(false); farShadows(true); env.setLift(1); env.setStreet(false); post.warm = 0; title(); $('goStreet').focus();
+    } });
   post.loose = street.effects.scene; hideStreet = [...hideRefl, street.effects.group, street.ground, ...street.places.minor, street.crowd.group, ...Object.values(street.dolls).map((d) => d.root), ...[...street.cars, ...street.traffic.list].map((c) => c.root)]; // the deck hides them from the water
   for (const g of [harbour.group, marks.group, roads.group]) g.traverse((o) => o.castShadow && remote.push(o));
   await progress(0.992, 'Waking the neighbours'); { const was = S.mode; S.mode = 'street'; street.group.visible = true; renderer.setRenderTarget(post.main); await renderer.compileAsync(street.group, camera, scene); street.dressRehearsal(() => render(0.016)); S.mode = was; fleet.seat(); greet(); }

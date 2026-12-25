@@ -197,13 +197,14 @@ export function createPost(renderer, light = false) {
     get ratio() { return ratio; }, set ratio(r) { if (r !== ratio) { ratio = r; fit(); } },
     warm: 0, // how far shadows lean to the colour of paving rather than sky: Street Play is lit by its surroundings
     main, port, uniforms: F, view: V, full, lens, cinema: cine, setWeather(w) { weather = w; },
-    resize(w, h) {
+    resize(w, h, reduced = light) {
       W = Math.max(2, w | 0); H = Math.max(2, h | 0);
       // Keep the glass simulation and refraction buffers stable across resolution steps.
-      const k = light ? 0.75 : 1, rw = Math.max(2, Math.round(W * k)), rh = Math.max(2, Math.round(H * k));
+      const k = reduced ? 0.75 : 1, rw = Math.max(2, Math.round(W * k)), rh = Math.max(2, Math.round(H * k));
       wetView.setSize(rw, rh);
       soft.forEach((m, i) => m.setSize(Math.max(2, rw >> (i + 1)), Math.max(2, rh >> (i + 1))));
-      lens.resize(innerWidth * k, innerHeight * k); F.uRes.value.set(W, H); fit();
+      // W and H already include the pixel ratio and the selected output cap.
+      lens.resize(rw, rh); F.uRes.value.set(W, H); fit();
       mips.forEach((m, i) => m.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1)))); ups.forEach((m, i) => m.setSize(Math.max(2, W >> (i + 1)), Math.max(2, H >> (i + 1))));
     },
     render(camera, preset, dt = 1) {

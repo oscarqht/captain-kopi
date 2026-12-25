@@ -32,7 +32,7 @@ export function createTouch() {
   addEventListener('pointermove', (e) => { if (e.pointerId === finger) { aim(e); return; } const h = held.get(e.pointerId); if (!h?.b.closest('.pad')) return; const b = document.elementFromPoint(e.clientX, e.clientY)?.closest('.pad [data-key]'); if (b && b !== h.b) { lift(e.pointerId); push(e.pointerId, b); } }); // a thumb can slide from one pedal to the next
   for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { if (e.pointerId === finger) rest(); lift(e.pointerId); });
   addEventListener('keydown', (e) => { if (e.isTrusted && /^(Key|Arrow|Space|Shift)/.test(e.code)) show(false); }, true); addEventListener('blur', () => s.letGo());
-  addEventListener('touchstart', (e) => { if (e.target.closest?.('#touch, #view, [data-key]')) e.preventDefault(); }, { passive: false }); // no zooming, text loupe or swiping back a page mid-game
+  addEventListener('touchstart', (e) => { if (e.cancelable && e.target.closest?.('#touch, #view, [data-key]')) e.preventDefault(); }, { passive: false }); // no zooming, text loupe or swiping back a page mid-game
   for (const b of document.querySelectorAll('[data-tap]')) b.addEventListener('click', () => s.tap(b.dataset.tap));
   return s;
 }

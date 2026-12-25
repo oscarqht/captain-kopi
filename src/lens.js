@@ -134,7 +134,7 @@ export function createLens(renderer, mk, pass) {
 
   const lens = {
     L, beads, drops, flow, wash, get active() { return idle < 26; }, get count() { return D.length; }, get pile() { return pile; }, set pile(v) { pile = v; },
-    resize(w, h) { const H = Math.round(Math.min(1080, Math.max(420, h * Math.min(devicePixelRatio || 1, 1.5) * 0.85))), a = w / h, W = Math.round(H * a); if (beads.width === W && beads.height === H) return; const k = a / asp; D.forEach((d) => (d.x *= k)); asp = uAsp.value = a; beads.setSize(W, H); drops.setSize(W, H); cling.setSize(W, H); flow.forEach((f) => f.setSize(W >> 1, H >> 1)); L.uE.value = 2.4 / (H >> 1); const keep = D, bank = pile; wash(); D = keep; pile = bank; },
+    resize(w, h) { const H = Math.round(Math.min(1080, Math.max(420, h * 0.85))), a = w / h, W = Math.round(H * a); if (beads.width === W && beads.height === H) return; const k = a / asp; D.forEach((d) => (d.x *= k)); asp = uAsp.value = a; beads.setSize(W, H); drops.setSize(W, H); cling.setSize(W, H); flow.forEach((f) => f.setSize(W >> 1, H >> 1)); L.uE.value = 2.4 / (H >> 1); const keep = D, bank = pile; wash(); D = keep; pile = bank; },
     /** w: rain and sheet 0..1, gx gy gravity on the glass, fx fy the point we fly toward, air airstream 0..1, spec glint colour; snow falling, melt how much of it turns to water, frost 0..1, thaw warmth */
     update(dt, sky) {
       const w = { ...sky, rain: Math.max(sky.rain, sky.melt), ice: THREE.MathUtils.smoothstep(sky.frost, 0.2, 0.6) };

@@ -31,7 +31,9 @@ function fur(mesh, { len = 0.05, layers = 12, density = 46, wind = 1 } = {}) {
   };
   mat.customProgramCacheKey = () => 'fur'; // one program for every pile: the measurements travel in uFur
   const shells = new THREE.InstancedMesh(mesh.geometry, mat, layers), I = new THREE.Matrix4(); for (let i = 0; i < layers; i++) shells.setMatrixAt(i, I);
-  shells.receiveShadow = true; shells.frustumCulled = false; mesh.add(shells); return mesh;
+  // The shader moves each hair by at most len. Let off-screen cameras cull all its layers.
+  shells.computeBoundingSphere(); shells.boundingSphere.radius += len;
+  shells.receiveShadow = true; mesh.add(shells); return mesh;
 }
 export const furWind = { value: 0 };
 

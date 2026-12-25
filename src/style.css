@@ -66,6 +66,8 @@ h1 { font: 400 min(clamp(54px, 11.5vmin, 138px), 13.8vw)/.9 'Bowlby One', Impact
 .bare #hud > * { opacity: 0; }
 
 #pause { background: rgba(10, 30, 70, .66); padding: var(--pad); overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 24px; touch-action: auto; }
+#pause label.from { max-width: 100%; padding: 5px 5px 5px 10px; }
+@media (max-height: 800px) { #pause { gap: 14px; } }
 #pause h2 { font: 400 clamp(36px, 6vmin, 62px)/1 'Bowlby One', Impact, sans-serif; text-align: center; } #result { font-size: 23px; text-align: center; font-weight: 600; }
 table { border-spacing: 14px 9px; } th { text-align: right; font-weight: 600; white-space: nowrap; } td { padding-right: 18px; } kbd { font: 600 15px 'Barlow Semi Condensed', sans-serif; background: var(--cream); color: var(--ink); border-radius: 4px; padding: 3px 8px; }
 label { display: flex; gap: 9px; align-items: center; cursor: pointer; } input { width: 19px; height: 19px; accent-color: var(--red); } .credits { font-size: 14px; max-width: 46em; text-align: center; }
@@ -80,8 +82,16 @@ label { display: flex; gap: 9px; align-items: center; cursor: pointer; } input {
 @media (max-width: 360px) { #flightPick .sp-jobs b { font-size: 18px; } }
 @media (max-width: 760px) and (max-height: 700px) and (orientation: portrait) { #fpTitle { display: none; } .cards canvas { aspect-ratio: 8 / 5; } } /* leave the vehicle some room */
 @media (max-width: 760px) and (max-height: 600px) and (orientation: portrait) { #flightPick .sp-panel { gap: 8px; } #flightPick small { display: none; } .cards canvas { aspect-ratio: 2 / 1; } }
-@media (min-height: 481px) and (max-height: 680px) and (orientation: landscape) { #fpBy { display: none; } #flightPick .sp-panel { gap: 9px; } } /* all of it without scrolling on a small laptop */
+@media (min-height: 481px) and (max-height: 760px) and (orientation: landscape) { #flightPick .sp-panel { gap: 10px; } }
+@media (min-height: 481px) and (max-height: 680px) and (orientation: landscape) { #fpBy { display: none; } section#flightPick, #pause { padding-block: 12px; } #pause { gap: 10px; } } /* all of it without scrolling on a small laptop */
+@media (min-height: 481px) and (max-height: 630px) and (orientation: landscape) { #flightPick .sp-panel { gap: 7px; } .cards canvas { height: clamp(38px, 50vh - 237px, 76px); } }
+@media (min-height: 481px) and (max-height: 539px) and (orientation: landscape) { #fpTitle, #flightPick small { display: none; } }
 @media (max-height: 480px) and (orientation: landscape) { .start { --tile: 68px; } .modes b { font-size: min(28px, 3.6vw); } .modes span { display: none; } #flightPick .sp-panel { width: min(520px, 62%); margin: 0; justify-content: safe center; } #fpTitle, #fpBy { display: none; } .cards button { gap: 4px; padding-bottom: 6px; } .cards canvas { aspect-ratio: 11 / 4; } .sky { inset: 10px 14px auto auto; width: 190px; grid-template-columns: 1fr; gap: 5px; } }
+@media (max-height: 410px) and (orientation: landscape) {
+  #fpBack { position: absolute; right: 14px; bottom: 10px; width: 190px; text-align: center; background: rgba(12, 35, 80, .82); }
+  #flightPick small { display: none; }
+  #flightPick .sp-panel { gap: 6px; } .cards button { padding: 4px 2px; gap: 2px; } .cards canvas { aspect-ratio: 3; }
+}
 @media (max-width: 760px) { .hours button { font-size: 14px !important; padding: 11px 9px !important; } #gauges { bottom: auto; top: calc(var(--pad) + 74px); left: var(--pad); transform: none; gap: 14px; } .thr { display: none; } #stamps { top: calc(var(--pad) + 52px); right: var(--pad); } #speech { max-width: 46vw; font-size: 16px; } #task { max-width: 62vw; } table { font-size: 15px; border-spacing: 8px 6px; } }
 @media (prefers-reduced-motion: reduce) { section, .load-status, #speech, #postcard, button, .start button, #stick * { transition: none; } }
 
