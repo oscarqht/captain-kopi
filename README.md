@@ -51,13 +51,13 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `R` or `G` | cycle the current weather: Clear → Light rain → Heavy rain → Storm → Snow → Passing storm → Clear |
 | `F` | airshow smoke (also on with boost) |
 | `N` | open the map to set a target |
-| `X` | make the place ahead the target, or clear it |
+| `X` | make the place whose name is straight ahead the target, or clear it |
 | `B`, `Esc` | back in the air, pause |
 | `M`, `H` | sound, hide the display |
 
 Gamepads are supported in flight. To land, ease off the power and settle onto open water: the sea, or one of the reservoirs.
 
-Names hang over the landmarks and the MRT and LRT stations in view, each with its distance: a gold star for a landmark, a ring in the colours of its lines for a station. Where there is no room for a name, only the sign shows. In free flight any of them can be your **target**. Press `N` and pick it on the map or in the list, which can be searched, or click anywhere else on the map to drop a pin. A gold arrow then stands over the place. When it is out of view, the arrow waits at the side of the screen you have to turn to, and the little map draws a line there. It stays until you arrive, choose another or clear it.
+Come near a landmark or an MRT or LRT station and a small name hangs over it, with its distance: a gold star for a landmark, from 2 km away, and a ring in the colours of its lines for a station, from 1.2 km. From high up it is half as far again. The nearest six (four on a phone) get a name if there is room for it, others nearby only the sign. In free flight any place on the map can be your **target**, near or far. Press `N` and pick it on the map or in the list, which can be searched, or click anywhere else on the map to drop a pin. A gold arrow then stands over the place. When it is out of view, the arrow waits at the side of the screen you have to turn to, and the little map draws a line there. It stays until you arrive, choose another or clear it.
 
 In free flight the map of the island arrives a piece at a time, from the plane outwards. The pieces round the start come in while you choose on the flight page. The little map shows where you are, with every landmark and station and the MRT and LRT where they run in the open, and zooms out as you climb. Trains run on those tracks to a made-up timetable, and cars drive on the roads and wait at the lights. At **Changi**, 15 km east of the bay, and at Seletar in the north, planes land, taxi, dock, are pushed back and take off; go down among them for a closer look, but do not touch. If a piece is late or missing you fly on over a plainer ground, and the little map says so.
 

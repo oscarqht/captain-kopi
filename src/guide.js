@@ -3,12 +3,12 @@ import './guide.css';
 import { PLACES, stripes, metres } from './places.js';
 
 const { clamp, lerp, smoothstep } = THREE.MathUtils, $ = (id) => document.getElementById(id);
-const REACH = { sight: [9000, 16000], station: [4500, 8000] }; // metres within which a place is named, low down and from high up
-const NAMES = [10, 6], SIGNS = [10, 6]; // names at once, and places with no room for theirs that keep just the sign: on a computer, on a phone
-const PACE = 0.1, TAIL = 6, ROOM = 5, EDGE = 14; // seconds between two choices of names; pixels: the point under a name, the space kept round it, and the space beside the marker of the target at the edge of the screen
+const REACH = { sight: [2000, 3000], station: [1200, 1800] }; // metres within which a place is named, low down and from high up: only what is near, or the sky fills with names
+const NAMES = [6, 4], SIGNS = [6, 4]; // names at once, and places with no room for theirs that keep just the sign: on a computer, on a phone
+const PACE = 0.1, TAIL = 4, ROOM = 5, EDGE = 14; // seconds between two choices of names; pixels: the point under a name, the space kept round it, and the space beside the marker of the target at the edge of the screen
 
 /**
- * Tells whoever flies what is around: names over the landmarks and stations in view, and one gold marker for the target, the place somebody chose to
+ * Tells whoever flies what is around: names over the landmarks and stations nearby, and one gold marker for the target, the place somebody chose to
  * fly to. That one never leaves the screen: while the target is out of view it waits at the edge, on the side to turn to.
  * open(): is there a map of the whole island? tap(place): a finger on a name.
  */
@@ -26,7 +26,7 @@ export function createGuide({ camera, fly, open, tap }) {
   // ---------------------------------------------------------------- names over what is around
   function make(m) {
     const e = document.createElement('div'), sign = document.createElement('i'), name = document.createElement('b'), d = document.createElement('small'); e.className = `mk ${m.p.lines ? 'stop' : 'sight'}`;
-    if (m.p.lines) sign.style.background = stripes(m.p.lines); name.textContent = m.p.name; d.textContent = '88.8 km'; e.append(sign, name, d); layer.append(e); m.el = e; m.d = d; m.w = e.offsetWidth; m.h = e.offsetHeight;
+    if (m.p.lines) sign.style.background = stripes(m.p.lines); name.textContent = m.p.name; d.textContent = '8.8 km'; e.append(sign, name, d); layer.append(e); m.el = e; m.d = d; m.w = e.offsetWidth; m.h = e.offsetHeight;
   }
   const aside = (m, by) => clamp(m.x + by, 4 + m.w / 2, innerWidth - 4 - m.w / 2); // the middle of a name, which stops at the side of the screen. Its point stays on the place
   function show(m, mode) { if (m.mode === mode) return; m.mode = mode; m.age = 0; m.slide = m.want; m.el.classList.toggle('on', mode > 0); if (mode) m.el.classList.toggle('sign', mode === 1); else m.fade = 0.3; }
@@ -78,6 +78,12 @@ export function createGuide({ camera, fly, open, tap }) {
   }
 
   layer.addEventListener('click', (e) => { const m = marks.find((o) => o.el?.contains(e.target)); if (m) tap(m.p); });
+  // On a touch screen the stick has the lower left to itself, names and all. A tap there that neither lasts nor moves steers nothing, so it is for the name under it
+  const zone = $('stick'); let touch = null; zone.addEventListener('pointerdown', (e) => { touch = e.target === zone ? e : null; }); // not on the ring, which no name covers
+  zone.addEventListener('pointerup', ({ pointerId, clientX: x, clientY: y, timeStamp }) => {
+    if (touch?.pointerId !== pointerId || timeStamp - touch.timeStamp > 300 || Math.hypot(x - touch.clientX, y - touch.clientY) > 10) return;
+    let best = null, least = 14; for (const m of marks) if (m.mode) { const r = m.el.getBoundingClientRect(), d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)); if (d < least) { least = d; best = m; } } if (best) tap(best.p);
+  });
   addEventListener('resize', () => { for (const m of marks) { m.el?.remove(); m.el = m.at = null; m.mode = m.fade = 0; } half = wait = 0; }); // the names may come out at another size
   return {
     set, get target() { return target; }, marks,

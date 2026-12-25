@@ -8,12 +8,12 @@ transforming...
 rendering chunks...
 [plugin vite:singlefile] 
 
-[plugin vite:singlefile] Inlining: index-C48lqf_n.js
-[plugin vite:singlefile] Inlining: style-D_fEb43s.css
+[plugin vite:singlefile] Inlining: index-CJwbUye-.js
+[plugin vite:singlefile] Inlining: style-Ch2zItsp.css
 computing gzip size...
-dist/index.html  15,270.65 kB │ gzip: 10,262.19 kB
+dist/index.html  15,271.06 kB │ gzip: 10,262.40 kB
 
-✓ built in 896ms
+✓ built in 799ms
 
 > captain-kopi@1.0.0 build:showroom
 > vite build --config vite.showroom.config.js
@@ -29,4 +29,4 @@ rendering chunks...
 computing gzip size...
 dist/showroom.html  1,031.40 kB │ gzip: 466.62 kB
 
-✓ built in 213ms
+✓ built in 226ms
