@@ -12,8 +12,9 @@ export function createProbe(renderer, scene, mirrors) {
   const develop = () => { const target = renderer.getRenderTarget(), fresh = pm.fromCubemap(rt.texture); renderer.setRenderTarget(target); for (const m of mirrors) { if (!m.envMap) m.needsUpdate = true; m.envMap = fresh.texture; m.envMapIntensity = 1; } out?.dispose(); out = fresh; };
   return {
     get ready() { return !!out; },
-    update(x, y, z, hide, now) {
+    update(x, y, z, prepare, now) {
       if (face > 5) { const env = scene.environment?.uuid; if (!now && Math.hypot(at.x - x, at.z - z) < STEP && hour === env && hue === scene.environmentIntensity) return; hour = env; hue = scene.environmentIntensity; at.set(x, y, z); next.set(x, y, z); rig.position.copy(next); rig.updateMatrixWorld(true); face = 0; }
+      const hide = prepare(); // only build the all-direction tree list when a face will be drawn
       do shoot(face++, hide); while (now && face < 6); if (face > 5) develop();
     },
   };

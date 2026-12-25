@@ -50,6 +50,8 @@ export async function createStreet({ step, renderer, assets, scene, env, camera,
 
   // ------------------------------------------------ the quarter itself
   const group = new THREE.Group(); group.visible = false; scene.add(group);
+  // Hidden children still update their world transforms. Park the whole block between visits.
+  const park = () => { group.visible = false; group.removeFromParent(); };
   const kerbside = (road, s, out = 0, side = -1) => { const r = ROADS[road], a = track(r.line).at(s), o = side * (r.w > 11 ? r.w / 2 - 1.12 : r.w / 2 + 0.3) + out; return [a.x - a.dz * o, a.z + a.dx * o, Math.atan2(a.dx, a.dz)]; };
   const BAYS = [['hatch', 0, 40], ['cabrio', 0, 128], ['taxi', 1, 70], ['van', 3, 236], ['hatch', 6, 58, '#1d2b2a'], ['cabrio', 8, 62, '#7d8488'], ['taxi', 9, 44, '#c9a21a'], ['van', 10, 40], ['hatch', 3, 60, '#d9d9d6']]; // type, street, metres along it, paint
   const ground = createStreetGround(M, chart), places = createPlaces(M, plots, spots, assets, BAYS.map(([, road, s]) => kerbside(road, s))), grid = new Map(), HASH = 8;
@@ -111,7 +113,7 @@ export async function createStreet({ step, renderer, assets, scene, env, camera,
   const show = (n) => { screen(n); $('street').setAttribute('aria-hidden', String(n !== 'street')); };
   function stand(x, z, yaw) { if (you.car) exit(true); Object.assign(you, { x, z, y: M.height(x, z), yaw, vx: 0, vz: 0, vy: 0, aloft: false, speed: 0 }); face = null; safe = [x, z]; cam.yaw = yaw; cam.pitch = 0.10; cam.snap = true; cam.rest = 9; }
   /** The home screen's Street Mode button lands here: pick somebody, pick something to do. Nothing starts yet. */
-  function open() { if (mode === 'off') { onEnter(); swap(true); group.visible = true; light.open(); whole = false; hourLit = env.time; } missions.stop(); if (you.car) exit(true); keys.clear(); mode = 'pick'; paused = false; act = 0; wear(); choose(who.id); $('sSpeech').classList.remove('on'); talk = 0; const b = missions.best; text($('spDelivery'), b.delivery ? `Best: ${fmt(b.delivery)} to spare` : 'No deliveries yet'); text($('spLap'), b.lap ? `Best lap ${fmt(b.lap)}` : 'No laps yet'); show('street-pick'); $('spFree').focus(); }
+  function open() { if (mode === 'off') { onEnter(); swap(true); scene.add(group); group.visible = true; light.open(); whole = false; hourLit = env.time; } missions.stop(); if (you.car) exit(true); keys.clear(); mode = 'pick'; paused = false; act = 0; wear(); choose(who.id); $('sSpeech').classList.remove('on'); talk = 0; const b = missions.best; text($('spDelivery'), b.delivery ? `Best: ${fmt(b.delivery)} to spare` : 'No deliveries yet'); text($('spLap'), b.lap ? `Best lap ${fmt(b.lap)}` : 'No laps yet'); show('street-pick'); $('spFree').focus(); }
   function begin(kind) {
     audio.start(); keys.clear(); input.look.x = input.look.y = 0; mode = 'play'; paused = false; stuck = buried = quiet = after = 0; hinted = ''; missions.stop(); wear(); if (kind === 'free') stand(...SPAWN); else setup(kind); show('street'); document.activeElement?.blur?.(); if (kind === 'free') say(any(LINES.hello), 'wave', true);
   }
@@ -126,7 +128,7 @@ export async function createStreet({ step, renderer, assets, scene, env, camera,
     show(on ? 'street-pause' : 'street'); if (on) (result && m ? $('stRetry') : $('stResume')).focus(); else { audio.start(); document.activeElement?.blur?.(); if (m && m.state !== 'run') missions.stop(); } // phones cut the sound when you switch apps
   }
   /** Hand the city back exactly as flight left it. */
-  function leave() { if (mode === 'off') return; missions.stop(); if (you.car) exit(true); for (const c of cars) c.place(...c.home); drop(); fx.clear(); keys.clear(); input.look.x = input.look.y = 0; mode = 'off'; paused = false; group.visible = false; whole = true; outlook.look(null); swap(false); light.close(); $('sSpeech').classList.remove('on'); $('street').setAttribute('aria-hidden', 'true'); audio.street(null); camera.near = FLIGHT_NEAR; }
+  function leave() { if (mode === 'off') return; missions.stop(); if (you.car) exit(true); for (const c of cars) c.place(...c.home); drop(); fx.clear(); keys.clear(); input.look.x = input.look.y = 0; mode = 'off'; paused = false; park(); whole = true; outlook.look(null); swap(false); light.close(); $('sSpeech').classList.remove('on'); $('street').setAttribute('aria-hidden', 'true'); audio.street(null); camera.near = FLIGHT_NEAR; }
   const home = () => { leave(); onHome(); };
 
   for (const p of people) { const b = document.createElement('button'); b.textContent = p.name; b.dataset.id = p.id; b.onclick = () => choose(p.id); $('spWho').append(b); }
@@ -141,7 +143,7 @@ export async function createStreet({ step, renderer, assets, scene, env, camera,
   }
   const PLAIN = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight']);
   addEventListener('keydown', (e) => {
-    if (mode === 'off' || e.metaKey || e.ctrlKey || e.altKey) return; if (mode === 'pick') { if (e.code === 'Escape' && !e.repeat && !e.target.closest?.('select')) home(); return; }
+    if (mode === 'off' || e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('select')) return; if (mode === 'pick') { if (e.code === 'Escape' && !e.repeat) home(); return; }
     if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { if (!(paused && missions.run && missions.run.state !== 'run')) pause(!paused); else pause(false); return; } if (paused) return; if (PLAIN.has(e.code)) { keys.add(e.code); e.preventDefault(); } if (e.repeat) return;
     if (e.code === 'KeyE' || e.code === 'Enter') offer()?.go(); else if (e.code === 'KeyR') recover(); else if (e.code === 'KeyC') { cam.far = (cam.far + 1) % 3; } else if (e.code === 'KeyQ' && you.car) audio.honk(); else if (e.code === 'Space' && !you.car && !you.aloft) { you.vy = 5.4; you.aloft = true; }
   });
@@ -206,8 +208,9 @@ export async function createStreet({ step, renderer, assets, scene, env, camera,
     const run = missions.run, goal = missions.target, lap = run?.id === 'lap'; marker.visible = (!!goal && !lap) || (!run && mode === 'play'); if (marker.visible) { const p = goal ? goal.now : places.cart, r = goal ? (run.step ? 2.2 : 1.5) : 2.6; marker.position.set(p.x, M.height(p.x, p.z), p.z); column.scale.set(r, goal ? 5.5 : 1.1, r); disc.scale.setScalar(r * (1 + 0.04 * Math.sin(t * 4))); arrow.position.y = 3.6 + Math.sin(t * 3) * 0.18; arrow.rotation.y = t * 1.5; arrow.visible = !!goal; }
     gates.forEach((g, i) => { const p = lap && goal && (i ? goal.next : goal.now); g.visible = !!p; if (!p) return; const s = M.street(p.x, p.z), r = s.w / 2 + 0.7; g.position.set(s.x, 0.05, s.z); g.rotation.y = Math.atan2(s.dx, s.dz); g.scale.setScalar(r); }); flags.userData.wave(t);
   }
+  let range = 1;
   function update(dt, t) {
-    time = t; if (mode === 'off') return; if (!paused) places.update(t, camera.position); for (const c of live) c.trim(camera.position); quiet -= dt; if (talk > 0 && (talk -= dt) <= 0) $('sSpeech').classList.remove('on');
+    time = t; if (mode === 'off') return; if (!paused) places.update(t); quiet -= dt; if (talk > 0 && (talk -= dt) <= 0) $('sSpeech').classList.remove('on');
     if (mode === 'pick') { doll.root.position.set(PICK.x, DECK, PICK.z); doll.root.rotation.set(0, Math.atan2(PICK.eye.x - PICK.x, PICK.eye.z - PICK.z), 0); act -= dt; doll.update(t, dt, { stand: true }); gait.pose(doll, t, dt, { speed: 0, acting: true }); focus.copy(doll.root.position); traffic.update(dt, t, []); crowd.update(dt, t, { x: 0, z: 0 }, null, camera.position); for (const c of cars) c.settle(M, dt); marks3(t); marker.visible = false; portrait(); fx.update(dt, t, { eye: camera.position, camera, threats: [] }); audio.street(null); furWind.value = lerp(furWind.value, 0.14, 0.08); SNOW.uSnowInv.value.copy(doll.root.matrixWorld).invert(); return; }
     if (paused) { audio.street(null); return; }
     const car = you.car, up = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown') || thumb(car), right = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft') || input.touch.x, n = Math.max(1, Math.ceil(dt * 120)), h = dt / n;
@@ -224,9 +227,26 @@ export async function createStreet({ step, renderer, assets, scene, env, camera,
     act -= dt; doll.update(t, dt, { talking: talk > 0.6 }); const bob = gait.pose(doll, t, dt, { speed: Math.max(you.speed, you.pivot), aloft: you.aloft, seated: !!car, steer: car?.steer || 0, turn: you.turn, acting: act > 0 && !car }); if (!car) { doll.root.position.set(you.x, you.y + bob, you.z); doll.root.rotation.set(0, you.yaw, 0); if (gait.step) audio.step(you.speed > 4 ? 0.9 : 0.5); }
     audio.street(car ? { speed: you.speed, top: car.def.top, gas: Math.abs(up), slip: car.slip } : null); furWind.value = lerp(furWind.value, clamp(you.speed / (car ? 26 : 9), 0.12, 0.9), 0.08); focus.set(you.x, you.y, you.z); doll.root.updateWorldMatrix(true, false); SNOW.uSnowInv.value.copy(doll.root.matrixWorld).invert(); marks3(t); follow(dt); hud(dt); fx.update(dt, t, { eye: camera.position, camera, car, hand: !!down('Space'), threats: [{ x: you.x, z: you.z, r: car ? 7.5 : 3.4 }, ...traffic.list.map((c) => ({ x: c.x, z: c.z, r: 3.6 }))] });
   }
+  // Choose the visible blocks before computing the shared world transforms.
+  const prepareView = (refineLight) => {
+    places.cull(camera.position, range);
+    for (const c of live) c.trim(camera.position, range);
+    if (env.time !== hourLit) { hourLit = env.time; light.retake(); }
+    light.update(camera.position, refineLight);
+    if (!whole) outlook.look(camera.position.x, camera.position.z);
+  };
+  const prepareProbe = () => {
+    places.flora.view(camera, true, range);
+    return [fx.group, crowd.group, doll.root, marker, ...live.map(c => c.root), ...gates];
+  };
   /** Refresh what paint and glass reflect, a face at a time, whenever the surroundings have changed enough. */
-  const reflect = (now) => { if (mode === 'off' && !now) return; if (!now) { if (env.time !== hourLit) { hourLit = env.time; light.retake(); } light.update(camera.position); if (!whole) outlook.look(camera.position.x, camera.position.z); } const c = now ? PICK.eye : camera.position; const seen = [fx.group, crowd.group, doll.root, marker, ...live.map((x) => x.root), ...gates]; places.flora.view(camera, true); probe.update(now ? c.x : you.car || mode === 'play' ? you.x : c.x, (mode === 'play' ? you.y : DECK) + 1.7, now ? c.z : you.car || mode === 'play' ? you.z : c.z, seen, now); places.flora.view(camera); };
+  const reflect = (now) => {
+    if (mode === 'off' && !now) return;
+    const at = now ? PICK.eye : mode === 'play' ? you : camera.position;
+    probe.update(at.x, (mode === 'play' ? you.y : DECK) + 1.7, at.z, prepareProbe, now);
+    places.flora.view(camera, false, range);
+  };
   /** Draw everybody once behind the loading screen, so nothing hitches later. */
-  const dressRehearsal = (draw) => { group.visible = true; light.open(); reflect(true); const was = mode; mode = 'pick'; for (const p of people) { drop(); who = p; doll = dolls[p.id]; wear(); update(0.016, 0); draw(p); } drop(); mode = was; who = people.find((p) => p.id === store.get('stroller', 'captain')) || people[0]; doll = dolls[who.id]; group.visible = false; light.close(); camera.near = FLIGHT_NEAR; };
-  return { effects: fx, reflect, light, outlook, lookouts, movers, get cuts() { return cuts; }, probe, open, begin, leave, pause, update, choose, recover, enter, exit, group, focus, ground: ground.group, people, dolls, dressRehearsal, get mode() { return mode; }, get paused() { return paused; }, get portrait() { return mode === 'pick' ? Math.hypot(PICK.eye.x - PICK.x, PICK.eye.z - PICK.z) : 0; }, get waterfront() { return mode === 'pick' || waterfront; }, get who() { return who; }, you, cam, cars, traffic, crowd, missions, places, M, world, keys, canWalk, canDrive, lapFlag, roads: ROADS, stats: { ...places.stats, ...ground.stats, hidden: stash.reduce((s, q) => s + q.ids.length, 0) }, setup, offer, get astray() { return astray(you.car ? M.wheel : M.foot, you.car ? canDrive : canWalk); } };
+  const dressRehearsal = (draw) => { group.visible = true; light.open(); reflect(true); const was = mode; mode = 'pick'; for (const p of people) { drop(); who = p; doll = dolls[p.id]; wear(); update(0.016, 0); draw(p); } drop(); mode = was; who = people.find((p) => p.id === store.get('stroller', 'captain')) || people[0]; doll = dolls[who.id]; park(); light.close(); camera.near = FLIGHT_NEAR; };
+  return { effects: fx, setRange(k) { range = k; }, prepareView, reflect, light, outlook, lookouts, movers, get cuts() { return cuts; }, probe, open, begin, leave, pause, update, choose, recover, enter, exit, group, focus, ground: ground.group, people, dolls, dressRehearsal, get mode() { return mode; }, get paused() { return paused; }, get portrait() { return mode === 'pick' ? Math.hypot(PICK.eye.x - PICK.x, PICK.eye.z - PICK.z) : 0; }, get waterfront() { return mode === 'pick' || waterfront; }, get who() { return who; }, you, cam, cars, traffic, crowd, missions, places, M, world, keys, canWalk, canDrive, lapFlag, roads: ROADS, stats: { ...places.stats, ...ground.stats, hidden: stash.reduce((s, q) => s + q.ids.length, 0) }, setup, offer, get astray() { return astray(you.car ? M.wheel : M.foot, you.car ? canDrive : canWalk); } };
 }

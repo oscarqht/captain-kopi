@@ -143,13 +143,14 @@ const STREET_PLAIN = /* glsl */`
 
 /** Two shadow cascades: a crisp one hugging the plane and a wide one for the city. */
 export class CityShadow {
-  static attach(light, { mapSize = 4096, near = 46, far = 2600 } = {}) {
+  static attach(light, { mapSize = 4096, maxSize = mapSize, near = 46, far = 2600 } = {}) {
     const s = light.shadow;
     s.mapSize.set(mapSize, mapSize);
     s.camera.near = 1; s.camera.far = far;
     s.bias = -0.0004; s.normalBias = 0.6; s.radius = 1.6;
     s.focus = new THREE.Vector3();
     s.split = near;
+    s.streetSize = 3072;
     const O = new THREE.Matrix4(), V = new THREE.Vector3(), D = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), F = new THREE.Vector3();
     s.updateMatrices = function (l, cam) {
       if (!cam) return;
@@ -157,7 +158,8 @@ export class CityShadow {
       D.setFromMatrixPosition(l.matrixWorld).normalize();
       O.lookAt(D, V.set(0, 0, 0), up);
       cam.getWorldDirection(F);
-      for (let i = 0; i < 2; i++) {
+      // A reused far shadow needs its original projection as well as its pixels.
+      for (let i = 0; i < (this.half ? 1 : 2); i++) {
         this._viewports[i].set(i + inset, inset, 1 - 2 * inset, 1 - 2 * inset);
         const r = i ? this.camera.far * 0.62 : this.split * 0.36, c = V;
         if (i) c.setFromMatrixPosition(cam.matrixWorld).addScaledVector(F, this.camera.far * 0.46); else c.copy(this.focus);
@@ -175,16 +177,30 @@ export class CityShadow {
     };
 
     // Street Play swaps in three smaller maps. The third holds only what never moves, so it is drawn once an hour and kept.
-    const flight = s.updateMatrices, wide = s.mapSize.x, T = new THREE.Matrix4(), one = (i) => (s.still ? 2 : i);
+    const flight = s.updateMatrices, T = new THREE.Matrix4(), one = (i) => (s.still ? 2 : i);
+    let wide = mapSize;
     while (s._cameras.length < 3) { s._cameras.push(new THREE.OrthographicCamera()); s._matrices.push(new THREE.Matrix4()); s._frustums.push(new THREE.Frustum()); s._cascadeData.push(new THREE.Vector4()); } while (s._viewports.length < 3) s._viewports.push(new THREE.Vector4());
     Object.assign(s, { drawing: false, cast: null, still: false, half: false, skip: false, whole: true, fine: [], quarter: new THREE.Box3(new THREE.Vector3(-940, 0, -440), new THREE.Vector3(-380, 190, 140)) });
     s.getViewportCount = () => (!s.drawing ? 3 : s.still || s.half ? 1 : 2); s.getCamera = (i = 0) => s._cameras[one(i)]; s.getViewport = (i) => s._viewports[one(i)];
     // small things (fine) only throw shadows into the sharpest map; the wider ones could not show them. cast(k, camera) lets the trees say which of them stand in map k
     s.getFrustum = (i = 0) => { const k = one(i); if (s.drawing && s._cascadeData[0].w) { for (const o of s.fine) o.castShadow = k === 0; s.cast?.(k, s._cameras[k]); } return s._frustums[k]; };
-    /** The block's map sits out the frames marked skip, but is always redrawn (whole) after a cut. */
-    s.turn = () => { if (!s._cascadeData[0].w || s.still) { s.half = false; return; } s.half = s.skip && !s.whole; s.whole = false; s.fence(false); };
+    /** Keep the wider map between updates. Always redraw both after a cut. */
+    s.turn = () => { if (s.still) { s.half = false; return; } s.half = s.skip && !s.whole; s.whole = false; s.fence(!s._cascadeData[0].w && !s.half); };
+    s.setFlightSize = (size) => {
+      const n = Math.min(maxSize, size);
+      if (n === wide) return;
+      wide = n;
+      if (!s._cascadeData[0].w) s.setStreet(false);
+    };
     /** Between flight's two maps and the street's three. */
-    s.setStreet = (on, limit = 16384) => { const n = on ? Math.min(wide, 3072, Math.floor(limit / 3)) : wide; s.mapSize.set(n, n); s._frameExtents.set(on ? 3 : 2, 1); s._cascadeData[0].w = on ? 1 : 0; const w = n * s._frameExtents.x; s.map.setSize(w, n); Object.assign(s.map.depthTexture.image, { width: w, height: n }); s.half = false; s.whole = true; s.fence(!on); }; // the depth picture must change size too, or flight comes back without shadows
+    s.setStreet = (on, limit = 16384) => {
+      const n = on ? Math.min(s.streetSize, maxSize, 3072, Math.floor(limit / 3)) : wide;
+      s.mapSize.set(n, n); s._frameExtents.set(on ? 3 : 2, 1); s._cascadeData[0].w = on ? 1 : 0;
+      const w = n * s._frameExtents.x;
+      s.map.setSize(w, n);
+      Object.assign(s.map.depthTexture.image, { width: w, height: n });
+      s.half = false; s.whole = true; s.fence(!on);
+    };
     /** Keep the fixed picture out of reach of the clear that starts every frame. */
     s.fence = (open) => { if (!s.map) return; const n = s.mapSize.x; s.map.scissorTest = !open; if (s.still) s.map.scissor.set(n * 2, 0, n, n); else s.map.scissor.set(0, 0, open ? n * s._frameExtents.x : s.half ? n : n * 2, n); };
     s.updateMatrices = function (l, cam) {
@@ -201,7 +217,7 @@ export class CityShadow {
   }
 }
 
-export function createEnvironment(renderer, scene, light = false) {
+export function createEnvironment(renderer, scene, light = false, flightShadow = 4096) {
   const skyMat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, depthTest: false,
     uniforms: U,
@@ -227,7 +243,8 @@ export function createEnvironment(renderer, scene, light = false) {
 
   const sun = new SunLight(0xffffff, 1);
   sun.castShadow = true; sun.layers.enable(1);
-  CityShadow.attach(sun, { mapSize: Math.min(light ? 2048 : 4096, Math.floor(renderer.capabilities.maxTextureSize / 2)) });
+  const maxSize = Math.min(light ? 2048 : 4096, Math.floor(renderer.capabilities.maxTextureSize / 2));
+  CityShadow.attach(sun, { mapSize: Math.min(flightShadow, maxSize), maxSize });
   scene.add(sun);
   // Shadow maps write their depth into the colour picture too, where Street Play can read how far away a caster is. The renderer keeps its
   // depth material to itself, so the first thing it draws, a speck out of sight, sets it up on the way past.

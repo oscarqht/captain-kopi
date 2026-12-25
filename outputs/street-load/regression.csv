@@ -1,0 +1,53 @@
+suite,device,browser,viewport,scenario,graphics,fps,frozen,sky,atlas_width,pixel_ratio,throttle,errors
+general,desktop,Chrome 159.0.8154.113,1280x720,home,balanced,20,false,clear,4096,,1,0
+general,desktop,Chrome 159.0.8154.113,1280x720,flight,balanced,60,false,clear,4096,,1,0
+general,desktop,Chrome 159.0.8154.113,1280x720,pause,balanced,0,true,clear,4096,,1,0
+general,desktop,Chrome 159.0.8154.113,1280x720,map,balanced,0,true,clear,4096,,1,0
+general,desktop,Chrome 159.0.8154.113,1280x720,storm,balanced,60,false,storm,4096,,1,0
+general,desktop,Chrome 159.0.8154.113,1280x720,street,balanced,60,false,clear,6144,,1,0
+general,desktop,Chrome 159.0.8154.113,1280x720,streetPause,balanced,0,true,clear,6144,,1,0
+general,desktop,Chrome 159.0.8154.113,1280x720,streetResume,balanced,60,false,clear,6144,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,home,balanced,19.9,false,clear,4096,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,flight,balanced,60,false,clear,4096,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,pause,balanced,0,true,clear,4096,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,map,balanced,0,true,clear,4096,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,storm,balanced,60,false,storm,4096,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,street,balanced,60,false,clear,6144,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,streetPause,balanced,0,true,clear,6144,,1,0
+general,touch,Chrome 159.0.8154.113,390x844,streetResume,balanced,60,false,clear,6144,,1,0
+general,low,Chrome 159.0.8154.113,1280x720,home,balanced,19.9,false,clear,4096,,1,0
+general,low,Chrome 159.0.8154.113,1280x720,flight,balanced,55.2,false,clear,4096,,4,0
+general,low,Chrome 159.0.8154.113,1280x720,pause,balanced,0,true,clear,4096,,1,0
+general,low,Chrome 159.0.8154.113,1280x720,map,balanced,0,true,clear,4096,,1,0
+general,low,Chrome 159.0.8154.113,1280x720,storm,balanced,60,false,storm,4096,,1,0
+general,low,Chrome 159.0.8154.113,1280x720,street,balanced,60,false,clear,6144,,1,0
+general,low,Chrome 159.0.8154.113,1280x720,streetPause,balanced,0,true,clear,6144,,1,0
+general,low,Chrome 159.0.8154.113,1280x720,streetResume,balanced,60,false,clear,6144,,1,0
+street,desktop,Chrome 159.0.8154.113,1512x900,setup,balanced,30.3,false,clear,6144,1.0843,1,0
+street,desktop,Chrome 159.0.8154.113,1512x900,walk,low,30.3,false,clear,4608,0.8675,1,0
+street,desktop,Chrome 159.0.8154.113,1512x900,pause,low,0,true,storm,4608,0.8675,1,0
+street,desktop,Chrome 159.0.8154.113,1512x900,pause after changes,low,0,true,storm,4608,0.8675,1,0
+street,desktop,Chrome 159.0.8154.113,1512x900,drive,low,30,false,storm,4608,0.8675,1,0
+street,desktop,Chrome 159.0.8154.113,1512x900,lap paused,balanced,0,true,storm,6144,1.0843,1,0
+street,desktop,Chrome 159.0.8154.113,1512x900,result,low,0,true,storm,4608,0.8675,1,0
+street,touch,Chrome 159.0.8154.113,390x844,setup,balanced,30.3,false,clear,6144,1,1,0
+street,touch,Chrome 159.0.8154.113,390x844,walk,low,30,false,clear,4608,1,1,0
+street,touch,Chrome 159.0.8154.113,390x844,pause,low,0,true,clear,4608,1,1,0
+street,touch,Chrome 159.0.8154.113,390x844,pause after changes,low,0,true,storm,4608,1,1,0
+street,touch,Chrome 159.0.8154.113,390x844,drive,low,30.3,false,storm,4608,1,1,0
+street,touch,Chrome 159.0.8154.113,390x844,lap paused,balanced,0,true,storm,6144,1,1,0
+street,touch,Chrome 159.0.8154.113,390x844,result,low,0,true,storm,4608,1,1,0
+street,low,Chrome 159.0.8154.113,1512x900,setup,balanced,30,false,clear,6144,1,1,0
+street,low,Chrome 159.0.8154.113,1512x900,walk,low,29.7,false,clear,4608,0.8675,4,0
+street,low,Chrome 159.0.8154.113,1512x900,pause,low,0,true,clear,4608,0.8675,1,0
+street,low,Chrome 159.0.8154.113,1512x900,pause after changes,low,0,true,storm,4608,0.8675,1,0
+street,low,Chrome 159.0.8154.113,1512x900,drive,low,30.3,false,storm,4608,0.8675,1,0
+street,low,Chrome 159.0.8154.113,1512x900,lap paused,balanced,0,true,storm,6144,1,1,0
+street,low,Chrome 159.0.8154.113,1512x900,result,low,0,true,storm,4608,0.8675,1,0
+street,webkit,WebKit 27.2,1512x900,setup,balanced,30.5,false,clear,6144,1.0843,1,0
+street,webkit,WebKit 27.2,1512x900,walk,low,30,false,clear,4608,0.8675,1,0
+street,webkit,WebKit 27.2,1512x900,pause,low,0,true,clear,4608,0.8675,1,0
+street,webkit,WebKit 27.2,1512x900,pause after changes,low,0,true,storm,4608,0.8675,1,0
+street,webkit,WebKit 27.2,1512x900,drive,low,30.5,false,storm,4608,0.8675,1,0
+street,webkit,WebKit 27.2,1512x900,lap paused,balanced,0,true,storm,6144,1.0843,1,0
+street,webkit,WebKit 27.2,1512x900,result,low,0,true,storm,4608,0.8675,1,0

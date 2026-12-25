@@ -42,6 +42,7 @@
       <div id="rides" class="cards" role="group" aria-label="What to fly"></div>
       <p id="fpBy" aria-live="polite">Singapore by <span id="by">seaplane</span>, with <span id="with">a very old, very soft sailor</span>.</p>
       <label class="from">Start from <select id="fpStart" data-set="start"></select></label>
+      <label class="from">Graphics <select data-set="power"></select></label>
       <div class="sky"><label>Weather <select data-set="sky"></select></label><label>Time <select data-set="hour"></select></label></div>
       <div class="sp-jobs">
         <button id="goFree" class="primary"><b>Free flight</b><span id="fpFrom">Go anywhere</span><small id="fpFree"></small></button>
@@ -89,6 +90,7 @@
     <div class="actions"><button id="resume" class="primary">Keep flying</button><button id="restart">Start again</button></div>
     <div class="actions minor"><button id="change">Change character, plane or start</button><button id="setTarget">Set a target</button><button data-gallery>Gallery</button><button id="quit">Home screen</button></div>
     <div class="hours" role="group" aria-label="Weather" id="skies2"></div>
+    <label class="from">Flight graphics <select data-set="power"></select></label>
     <div class="actions minor by-thumb"><button id="lift">Back in the air</button><button data-tap="KeyT"></button><button data-tap="KeyF"></button><button data-tap="KeyM"></button></div>
     <table class="by-thumb">
       <tr><th>Stick</th><td>Climb, dive, bank and turn</td></tr>
@@ -134,6 +136,7 @@
       <h2 id="spTitle">Street Mode</h2>
       <div id="spWho" role="group" aria-label="Who is walking"></div>
       <p id="spBy" aria-live="polite"></p>
+      <label class="from">Graphics <select data-set="streetPower"></select></label>
       <div class="sky"><label>Weather <select data-set="sky"></select></label><label>Time <select data-set="hour"></select></label></div>
       <button id="spFree" class="primary">Explore freely</button>
       <div class="sp-jobs">
@@ -161,6 +164,7 @@
     <p id="stResult" hidden></p>
     <div class="actions"><button id="stRetry" hidden>Try again</button><button id="stResume" class="primary">Keep exploring</button><button id="stDrop" hidden>Drop the job</button><button id="stDelivery">Start the Kopi Run</button><button id="stLap">Start the Bay Lap</button></div>
     <div class="actions minor"><button id="stWho">Change character</button><button data-gallery>Gallery</button><button id="stHome">Home screen</button></div>
+    <label class="from">Street graphics <select data-set="streetPower"></select></label>
     <div class="actions minor by-thumb"><button id="stFree">Back to the street</button><button data-tap="KeyT"></button><button data-tap="KeyG"></button><button data-tap="KeyM"></button></div>
     <table class="by-thumb">
       <tr><th>Stick</th><td>Walk; push further to run. Steers a car</td></tr>

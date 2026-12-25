@@ -40,7 +40,13 @@ export function buildCar(type, paint, npc = false) {
   const beam = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 13).rotateX(-Math.PI / 2).rotateY(Math.PI).translate(0, 0.03, 8.6), P.beam); beam.renderOrder = 1; root.add(beam); const trim = body.children.filter((o) => o.isMesh && o.material.map);
   return { type, def: d, root, body, wheels, helm, seat: d.seat, roof: shape.roof, length: shape.z, brake(on) { stop.value = on ? 1 : 0; },
     /** Leave out what would not show: headlight pools by day, lettering across the square. */
-    trim(eye) { beam.visible = U.uNight.value > 0.02; const near = Math.hypot(root.position.x - eye.x, root.position.z - eye.z) < 42; for (const o of trim) o.visible = near; } };
+    trim(eye, range = 1) {
+      const d = Math.hypot(root.position.x - eye.x, root.position.z - eye.z);
+      root.visible = range === 1 || d < 340 * range;
+      beam.visible = U.uNight.value > 0.02;
+      helm.visible = range === 1 || d < 42;
+      for (const o of trim) o.visible = d < 42;
+    } };
 }
 
 /** Handling for one drivable car: quick steering, a loose tail under the handbrake, and walls that shove rather than stop. */

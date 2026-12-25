@@ -42,7 +42,7 @@ export function createBits({ chunk = 60, far = 105 } = {}) {
     material: mat,
     build(group) {
       const list = [], geo = {}; for (const b of bins.values()) { const n = b.c.length / 3, g = (geo[b.shape] ??= SHAPES[b.shape]()).clone(); g.setAttribute('aSkin', new THREE.InstancedBufferAttribute(b.s.done(), 4)); const I = new THREE.InstancedMesh(g, mat, 0); I.instanceMatrix = new THREE.InstancedBufferAttribute(b.m.done(), 16); I.instanceColor = new THREE.InstancedBufferAttribute(b.c.done(), 3); I.count = n; I.computeBoundingSphere(); I.castShadow = I.receiveShadow = true; I.matrixAutoUpdate = false; I.name = `bits ${b.shape}`; group.add(I); list.push({ I, c: I.boundingSphere.center, r: I.boundingSphere.radius }); }
-      bins.clear(); return { count: total, meshes: list.map((o) => o.I), update(eye) { for (const o of list) o.I.visible = Math.hypot(o.c.x - eye.x, o.c.z - eye.z) - o.r < far; } };
+      bins.clear(); return { count: total, meshes: list.map((o) => o.I), update(eye, range = 1) { for (const o of list) o.I.visible = Math.hypot(o.c.x - eye.x, o.c.z - eye.z) - o.r < far * range; } };
     },
   }; return api;
 }

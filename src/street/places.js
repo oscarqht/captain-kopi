@@ -159,5 +159,8 @@ export function createPlaces(M, plots, treeSpots, assets, bays = []) {
   const proud = beams.build(group), small = bits.build(group); prints = art.build(group); const stats = { walls: towers.quads, beams: proud.count, bits: small.count, art: prints.count, ...street.count, triangles: B.build(group), signs: signs.build(group), solids: 0, lamps: lamps.length, fronts: fronts.length, trees: flora.trunks.length, ...flora.stats };
 
   stats.solids = solids.length;
-  return { group, solids, lamps, stood: street.stood, fine: [...small.meshes, ...props3.fine, ...flora.fine], minor: [...small.meshes, ...proud.meshes, ...props3.all, ...flora.low], canopies: flora.canopies, flora, merlion, mirrors: [mats.glass, mats.shop, mats.metal, mats.pane, relief], cart, signal, stats, update(t, eye) { if (eye) { props3.cull(eye.x, eye.z); flora.update(eye); proud.update(eye); small.update(eye); } for (const f of anim) f(t); } };
+  return { group, solids, lamps, stood: street.stood, fine: [...small.meshes, ...props3.fine, ...flora.fine], minor: [...small.meshes, ...proud.meshes, ...props3.all, ...flora.low], canopies: flora.canopies, flora, merlion, mirrors: [mats.glass, mats.shop, mats.metal, mats.pane, relief], cart, signal, stats,
+    update(t) { for (const f of anim) f(t); },
+    cull(eye, range) { props3.cull(eye.x, eye.z, range); flora.update(eye, range); proud.update(eye); small.update(eye, range); },
+  };
 }

@@ -136,8 +136,17 @@ export function createStreetLight({ renderer, scene, env, M, lamps, trees, still
     volume: vol, heights: { map: tH, box: [HX, HZ, HW, HH] }, get sweeps() { return sweeps; }, retake,
     open() { sun.shadow.setStreet(true, renderer.capabilities.maxTextureSize); LIGHT.uStreet.value = 1; retake(); },
     close() { sun.shadow.setStreet(false); LIGHT.uStreet.value = 0; },
-    /** A few slices a frame until the light has settled, then just enough to keep up with the weather. */
-    update(eye) { LIGHT.uFrame.value = (LIGHT.uFrame.value + 1) % 64; LIGHT.uDamp.value = env.preset.damp || 0; const now = U.uOver.value * 4 + Math.log2(1 + sun.intensity) + U.uZen.value.g; if (Math.abs(now - mood) > 0.05) { mood = now; sweeps = Math.min(sweeps, 5); } if (sweeps < 14) draw(3); else if (LIGHT.uFrame.value % 2) draw(1); if (U.uNight.value < 0.02 || LIGHT.uFrame.value % 8 !== 1) return; const l = lamps.map((q) => ({ q, d: Math.hypot(q[0] - eye.x, q[2] - eye.z) })).sort((a, b) => a.d - b.d); for (let i = 0; i < GLINTS; i++) { const n = l[i], v = LIGHT.uLampAt.value[i]; if (!n) { v.w = 0; continue; } v.set(n.q[0], n.q[1] + n.q[4], n.q[2], (n.q[6] ?? 1) * n.q[3] ** 2 * 1.35 * Math.max(0, 1 - n.d / 70)); hue.set(n.q[5] || '#ffc98c'); LIGHT.uLampHue.value[i].set(hue.r, hue.g, hue.b); } },
+    /** Keep settled light until the weather changes. Full detail keeps refining it. */
+    update(eye, refine) {
+      LIGHT.uFrame.value = (LIGHT.uFrame.value + 1) % 64;
+      LIGHT.uDamp.value = env.preset.damp || 0;
+      const now = U.uOver.value * 4 + Math.log2(1 + sun.intensity) + U.uZen.value.g;
+      if (Math.abs(now - mood) > 0.05) { mood = now; sweeps = Math.min(sweeps, 5); }
+      if (sweeps < 14) draw(3);
+      else if (refine && LIGHT.uFrame.value % 2) draw(1);
+      if (U.uNight.value < 0.02 || LIGHT.uFrame.value % 8 !== 1) return;
+      const l = lamps.map((q) => ({ q, d: Math.hypot(q[0] - eye.x, q[2] - eye.z) })).sort((a, b) => a.d - b.d); for (let i = 0; i < GLINTS; i++) { const n = l[i], v = LIGHT.uLampAt.value[i]; if (!n) { v.w = 0; continue; } v.set(n.q[0], n.q[1] + n.q[4], n.q[2], (n.q[6] ?? 1) * n.q[3] ** 2 * 1.35 * Math.max(0, 1 - n.d / 70)); hue.set(n.q[5] || '#ffc98c'); LIGHT.uLampHue.value[i].set(hue.r, hue.g, hue.b); }
+    },
     /** Read back the light on a surface at p facing n, for checks. */
     sample(x, y, z) { const l = Math.round(Math.min(8, Math.log2(1 + y / 1.5) * 1.1)), a = Math.floor((x - AREA.x) / STEP), b = Math.floor((z - AREA.z) / STEP), px = new Uint16Array(4), out = {}; for (let s = 0; s < 6; s++) { renderer.setRenderTarget(vol[read], s * LEVELS + l); const gl = renderer.getContext(), v = new Float32Array(4); gl.readPixels(a, b, 1, 1, gl.RGBA, gl.FLOAT, v); out[['+x', '-x', 'up', 'down', '+z', '-z'][s]] = [...v].map((q) => +q.toFixed(3)); } renderer.setRenderTarget(null); return out; },
   };
