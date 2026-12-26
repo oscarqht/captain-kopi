@@ -1,0 +1,50 @@
+{
+  "sector": "11_06",
+  "source": "production worker outputs, touch profiles. Road mask swapped only in offline replay",
+  "unchangedPerEngine": [
+    "kind",
+    "road",
+    "top"
+  ],
+  "betweenEngines": {
+    "kind": 0,
+    "top": 0,
+    "road": 156299
+  },
+  "profiles": [
+    {
+      "profile": "touch",
+      "baseGlints": 1613,
+      "postCount": 34,
+      "relocated": 34,
+      "uniqueMatched": 34,
+      "minPoleEdgeToLaneM": 1.369,
+      "maxHeadCenterOffsetM": 0.17
+    },
+    {
+      "profile": "webkit-touch",
+      "baseGlints": 1583,
+      "postCount": 33,
+      "relocated": 33,
+      "uniqueMatched": 33,
+      "minPoleEdgeToLaneM": 1.369,
+      "maxHeadCenterOffsetM": 0.17
+    }
+  ],
+  "swap": [
+    {
+      "base": "touch",
+      "road": "webkit-touch",
+      "posts": 33,
+      "allOriginalGlintsMatchOther": true,
+      "allFinalGlintsMatchOther": true
+    },
+    {
+      "base": "webkit-touch",
+      "road": "touch",
+      "posts": 34,
+      "allOriginalGlintsMatchOther": true,
+      "allFinalGlintsMatchOther": true
+    }
+  ]
+}

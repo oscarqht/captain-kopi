@@ -42,6 +42,8 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 
 ### Flight Mode
 
+Choose **Start from → Toa Payoh → Free flight** on the full map to fly north from the town centre towards Palm Spring. Choose **Yishun St 72** to fly south past the red bands of block 737 and the shops at blocks 747 and 748. See the [matched views](output/playwright/heartlands/compare.html) and [block register, sources and performance checks](outputs/heartlands/report.md).
+
 With the full map available, choose **Start from → Holland Village → Free flight**. Fly straight for about 37 seconds. Look left for the red market roof, right for The Star Vista beside the MRT, then left for the silver theatre at Fusionopolis. Choose **one-north** to fly back. See the [flight guide (PDF)](output/pdf/west-flight.pdf), [matched views](output/playwright/west-flight/compare.html) and [scenery and test notes](outputs/west-flight/report.md).
 
 For the original close approach, choose **Buona Vista**. Look to the right for The Star Vista and beyond the tracks for blocks 22 and 23 on Ghim Moh Link. The [pilot comparison](output/playwright/buona-vista/compare.html) and [source and performance notes](outputs/buona-vista/report.md) cover this one flight sector.
@@ -143,5 +145,7 @@ The loading screen is the home screen over a still of its first frame: `src/data
 The trailer and the cover of this page are cut from `outputs/promo/the-kopi-job-landscape.mp4`. After a new edit of the film, run `tools/bake_trailer.sh`; it picks the button's silent teaser and the cover's still by frame number, so check that the teaser still falls between the titles and the still on the title card. GitHub does not play video files in a README, so the cover is an animated picture, `docs/cover.avif`. `docs/cover.jpg` takes its place in browsers that cannot show it, and for anyone who has asked for less motion.
 
 ## Credits
+
+Flight Mode contains information from [HDB Property Information](https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view) and [HDB Existing Building](https://data.gov.sg/datasets/d_16b157c52ed637edd6ba1232e026258d/view), accessed on 25–26 December 2026 via data.gov.sg under the [Singapore Open Data Licence 1.0](https://data.gov.sg/open-data-licence). Façade colours, entrances and street details are artistic approximations.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Street Play textures, furniture and plants: [Poly Haven](https://polyhaven.com/), CC0. Satellite imagery: [Sentinel-2 cloudless 2016 by EOX](https://s2maps.eu/) (contains modified Copernicus Sentinel data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data and imagery were processed for the game. Music in the trailer: "Uprising" by Scott Buckley, released under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), [www.scottbuckley.com.au](https://www.scottbuckley.com.au).

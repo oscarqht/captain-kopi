@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>大巴窰與義順 72 街　·　Captain Kopi 飛行圖輯</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f7f3e6;--muted:#abc2c5;--ink:#0a1d26;--mint:#91e2cb;--sun:#ffc787;color:var(--paper);background:var(--ink);font:16px/1.45 "Avenir Next",system-ui,"PingFang HK","Noto Sans TC",sans-serif}
+body{margin:0}button,input,a{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer;border:0;background:none}
+a{text-underline-offset:4px}a:hover{color:var(--mint)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+body{padding:0 max(16px,env(safe-area-inset-left)) 36px}
+main{width:min(100%,1336px);margin:auto}
+header,.row,.controls,nav,.mode,.types,footer{display:flex;align-items:center;gap:12px}
+header{justify-content:space-between;border-bottom:1px solid #34515c;padding:20px 0}
+.brand{display:flex;align-items:center;gap:11px}
+.brand svg{width:38px;height:38px;fill:var(--mint)}
+.brand strong{display:block;font-weight:900;letter-spacing:.055em;font-size:15px;line-height:1.12}
+.brand small,footer{color:var(--muted);font-size:12px}
+.brand small{letter-spacing:.11em;font-weight:600}
+.types,.mode{padding:4px;gap:4px;border-radius:9px;background:#132f3b}
+.types button,.mode button{border-radius:6px;font-size:14px;line-height:1.15;font-weight:650;padding:11px 15px}
+.types span{font-size:12px;padding-right:9px;letter-spacing:.06em}
+button[aria-pressed=true]{color:var(--ink);background:var(--mint)}
+button:hover:not([aria-pressed=true]){background:#274752}
+.row{align-items:flex-end;justify-content:space-between;padding:23px 0 17px}
+h1{font-size:clamp(22px,2.4vw,34px);line-height:1.26;letter-spacing:.02em;margin:0 0 6px}
+p{margin:0;color:var(--muted);font-size:15px}
+#count{font-size:13px;color:var(--mint);font-weight:700;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+#meta{font-size:13px;color:var(--muted);text-align:right;white-space:nowrap}
+#meta b{display:block;font-size:15px;color:var(--paper);margin-bottom:4px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 232px;gap:22px}
+#stage{--split:42%;position:relative;overflow:hidden;aspect-ratio:16/9;background:#183441;isolation:isolate;user-select:none;border-radius:10px}
+#stage img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;pointer-events:none}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{position:absolute;left:var(--split);height:100%;width:2px;transform:translateX(-1px);background:white;box-shadow:0 0 6px #0006;pointer-events:none}
+#bar i{display:grid;place-items:center;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;background:var(--paper);box-shadow:0 2px 14px #00182159;border-radius:50%}
+#bar svg{width:28px;fill:none;stroke:#133441;stroke-width:2.2}
+#split{cursor:ew-resize;position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;touch-action:pan-y}
+#stage:focus-within{outline:2px solid var(--mint);outline-offset:3px}
+.flag{position:absolute;top:14px;pointer-events:none;display:inline-flex;align-items:center;gap:8px;background:#071e2ae6;border:1px solid #ffffff35;border-radius:5px;font-weight:750;padding:6px 11px;font-size:13px;letter-spacing:.05em}
+.flag:before{content:"";height:7px;width:7px;border-radius:50%;background:currentColor}
+#before{left:14px;color:var(--paper)}
+#after{right:14px;color:var(--mint)}
+[hidden]{display:none!important}
+.controls{justify-content:space-between;margin-top:14px}
+.mode button{padding:9px 14px}
+nav button{font-size:21px;line-height:1;border-radius:50%;background:#163542;width:40px;height:40px}
+#help{font-size:13px;color:var(--muted);margin:0 6px;text-align:center}
+aside{position:relative}
+#shots{position:absolute;inset:0;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#36525c transparent;display:flex;flex-direction:column;gap:6px;padding:2px 6px 3px 3px}
+#shots button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;background:#102933;border-radius:7px;padding:8px 9px;border:1px solid transparent;color:var(--paper);font-size:13px;font-weight:600}
+#shots img{width:42%;height:auto;min-width:70px;aspect-ratio:16/10;object-fit:cover;display:block;border-radius:4px}
+#shots small{display:block;font-size:11px;color:var(--muted);font-weight:500;margin-bottom:3px}
+#shots button:hover{background:#1e4149}
+#shots button[aria-current=true]{background:#16413f;border-color:var(--mint)}
+#shots button[aria-current=true] small{color:var(--mint)}
+footer{margin-top:21px;border-top:1px solid #34515c;padding-top:15px;justify-content:space-between;flex-wrap:wrap;gap:9px}
+footer div{display:flex;gap:14px}
+@media(min-width:1200px) and (max-height:850px){main{max-width:min(1300px,158vh)}header{padding:13px 0}.row{padding:14px 0}h1{font-size:26px}}
+@media(max-width:975px){
+ .layout{display:block}aside{margin-top:17px}#shots{position:relative;flex-direction:row;overflow-x:auto;padding:4px 3px 12px;gap:10px}
+ #shots button{flex:0 0 141px;display:block;padding:7px}#shots img{width:100%;aspect-ratio:16/9;margin-bottom:6px}#shots small{margin:0}
+}
+@media(max-width:650px){
+ header{padding:15px 0 12px;align-items:stretch;flex-direction:column;gap:15px}.types button{flex:1;padding:10px 4px}.types{gap:1px}
+ .brand strong{font-size:13px}.brand svg{width:32px;height:32px}.brand small{font-size:11px}
+ .row{padding:15px 0 11px;flex-direction:column;align-items:start;gap:8px}h1{font-size:23px}p{font-size:13px}
+ #meta,#meta b{display:inline;font-size:12px}#meta b{padding-right:12px}
+ nav{gap:8px}nav button{width:34px;height:34px;font-size:18px}#count{font-size:12px}
+ .controls{gap:5px;flex-wrap:wrap;margin-top:11px}.mode button{padding:8px 10px;font-size:13px}
+ #help{order:3;flex-basis:100%;margin-top:7px;font-size:12px}#bar i{width:34px;height:34px}#bar svg{width:23px}
+ .flag{top:8px;font-size:11px;padding:4px 7px;gap:5px}#before{left:9px}#after{right:9px}
+ aside{margin-top:8px}footer{margin-top:14px}.types span{padding-right:6px}
+}
+/* Keep the comparison in view when picking a frame on a landscape phone. */
+@media(min-width:550px) and (max-height:520px) and (orientation:landscape) {
+ main{display:grid;grid-template-columns:minmax(0,1fr) clamp(198px,26vw,255px);grid-template-rows:auto auto minmax(92px,1fr) auto;gap:0 13px;max-width:calc(168svh + 134px);padding-top:7px}
+ header{grid-area:1/2;padding:0;border:0}.brand,#help{display:none}
+ .types{width:100%;gap:1px}.types span{font-size:10px;padding-right:4px}.types button{flex:1;padding:9px 1px;font-size:12px}
+ .row{grid-area:2/2;flex-direction:column;align-items:start;padding:9px 2px;gap:5px}
+ h1{font-size:17px;margin-bottom:3px}p{font-size:12px}#meta,#meta b{display:inline;font-size:11px}#meta b{padding-right:8px}
+ .layout{display:contents}.layout>div{grid-area:1/1/4/2;align-self:center;min-width:0}
+ .controls,nav{gap:5px}.controls{margin-top:7px}.mode button{padding:9px;font-size:13px}nav button{width:34px;height:34px;font-size:18px}
+ aside{grid-area:3/2;margin:0}#shots{position:absolute;flex-direction:column;padding:2px;gap:5px;overflow-x:hidden}
+ #shots button{display:flex;flex:0 0 auto;font-size:12px;gap:7px;padding:5px}#shots img{margin:0;flex:0 0 40%;min-width:0;width:40%}
+ #shots small{font-size:10px}footer{grid-area:4/1/5/3;margin-top:13px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 42 42" aria-hidden="true"><circle cx="21" cy="21" r="20" fill="none" stroke="currentColor" opacity=".4"/><path d="m29 7-1 8-2 5 8 10-1 2-11-7-4 6 1 4-2 1-3-5-5-2 1-2 5 1 4-7-6-11 2-1 9 8 2-6z"/></svg>
+      <div><strong>CAPTAIN KOPI</strong><small>FLIGHT MODE　/　新加坡</small></div>
+    </div>
+    <div class="types" aria-label="選擇地區">
+      <button id="toa"><span>3A</span>大巴窰</button>
+      <button id="yi"><span>3B</span>義順 72 街</button>
+    </div>
+  </header>
+  <div class="row">
+    <div aria-live="polite"><h1 id="title"></h1><p id="description"></p></div>
+    <div id="meta"></div>
+  </div>
+  <div class="layout">
+    <div>
+      <div id="stage">
+        <img id="new" draggable="false" alt=""><img id="old" draggable="false" alt="">
+        <span class="flag" id="before">原版</span><span class="flag" id="after">新版</span>
+        <span id="bar"><i><svg viewBox="0 0 30 22"><path d="M11 5 5 11l6 6M19 5l6 6-6 6"/></svg></i></span>
+        <input type="range" id="split" min="0" max="100" value="42" aria-label="原版畫面所佔比例">
+      </div>
+      <div class="controls">
+        <div class="mode" aria-label="比較方式">
+          <button data-value="100">原版</button><button data-value="50">對比</button><button data-value="0">新版</button>
+        </div>
+        <div id="help">拖動分界線比較，撳 ← → 換鏡位</div>
+        <nav aria-label="鏡位"><button id="prev" aria-label="上一張">←</button><span id="count"></span><button id="next" aria-label="下一張">→</button></nav>
+      </div>
+    </div>
+    <aside aria-label="本區鏡位"><div id="shots"></div></aside>
+  </div>
+  <footer>
+    <span>固定鏡位 · 相同光線 · 1600 × 900　 /　地圖 © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a></span>
+    <a id="guide" href="guide.html">試飛位置圖</a>
+    <div><a id="fullOld" target="_blank" rel="noopener">原版大圖 ↗</a><a id="fullNew" target="_blank" rel="noopener">新版大圖 ↗</a><a href="../../../outputs/heartlands/report.md">來源及測試</a></div>
+  </footer>
+</main>
+<script>
+  const frames = [
+    ["toa-horizon","大巴窰中路 79A 座","望向 Central Horizon，同一個角度睇窗帶、轉角同天台。",85,false],
+    ["toa-99","Palm Spring 紅白外牆","101A 同 99C 座嘅山牆、橫帶同直排座號。",78,false],
+    ["toa-view","2 巷 116 座","低飛沿住長翼，睇冷氣機、窗框同每層外牆嘅分隔。",42,false],
+    ["toa-tall","大巴窰高層組屋","由西北望向市中心，同場對比舊式長樓同近年嘅高樓。",82,false],
+    ["toa-sapphire","大巴窰 1 巷 156 座","Toa Payoh Sapphire 嘅白色柱身、薄荷綠窗下板同藍色橫帶。",36,false],
+    ["toa-north","大巴窰北 111 座","十層舊式組屋，長走廊下方有藍色簷篷同騎樓。",31,false],
+    ["toa-86","大巴窰 2 巷 86 座","望入兩翼之間嘅庭院，留意藍色座號牌、白柱同窗格之間嘅紅色直條。",1.65,false],
+    ["toa-lamps","由路邊望向街燈","街燈沿外側路緣排開，行人路旁種咗灌木，路口留空。",1.65,false],
+    ["toa-green","站北行人路","沿路緣望向鋪磚、排水格柵同種植帶。",1.65,false],
+    ["toa-highmall","178 同 183 座之間","沿住行人街低飛，睇兩排行人簷篷同樹蔭。",24,false],
+    ["toa-stalls","大巴窰行人街","企喺兩排店舖中間，睇花槽、長櫈、雙頭燈同店招。",1.65,false],
+    ["toa-nightstalls","行人街入夜","地磚同店面喺街燈下嘅效果，店名係遊戲創作。",1.65,true],
+    ["toa-night","市中心夜航","望向 40 層組屋同車路，睇走廊燈同住戶窗光。",74,true],
+    ["yi-seam","義順 72 街全景","四座原本由近景畫出，另外十座原本由遠景畫出。",75,false],
+    ["yi-737","737 座嘅紅色橫帶","沿住走廊望向凸出嘅樓梯間、頂層橫帶同商舖簷篷。",29,false],
+    ["yi-core","街坊商舖同長樓","由四層商住樓望向後排十二層住宅，兩種樓高共用同一片街廓。",34,false],
+    ["yi-alt","樓梯間同窗帶","近距離睇樓梯間頂部、欄杆、窗框同冷氣機。",37,false],
+    ["yi-entrance","748 座街角","弧形簷篷、綠色座號牌同沿街騎樓。",1.65,false],
+    ["yi-market","747 同 748 座之間","兩個弧形入口相向，中間留返原有車路。",1.65,false],
+    ["yi-doors","由地面望上十二層","沿樓身望向錯落嘅窗帶同走廊。",1.65,false],
+    ["yi-light","住宅夜景","走廊燈保持連續，住戶窗光逐戶有變化。",37,true]
+  ];
+  const byId = id => document.getElementById(id);
+  const photos = byId('shots'), slider = byId('split');
+  const pad = i => String(i).padStart(2, '0');
+  let current = 0, area, generation = 0;
+  const region = i => frames[i][0].split('-')[0];
+  const where = i => (frames[i][3] === 1.65 ? '地面' : '低飛') + (frames[i][4] ? ' · 夜景' : ' · 日間');
+  const path = (i, stage) => stage + '/' + frames[i][0] + '.jpg';
+  function split(n) {
+    slider.value = n;
+    slider.setAttribute('aria-valuetext', '原版 ' + n + '%，新版 ' + (100 - n) + '%');
+    byId('stage').style.setProperty('--split', n + '%');
+    byId('bar').hidden = !n || n === 100;
+    byId('before').hidden = n < 21;
+    byId('after').hidden = n > 79;
+    for (const btn of document.querySelectorAll('.mode button'))
+      btn.setAttribute('aria-pressed', +btn.dataset.value === 50 ? n > 0 && n < 100 : n === +btn.dataset.value);
+  }
+  function refresh(i) {
+    const [id, title, description, height] = frames[i];
+    const focus = { 'toa-horizon': '79A', 'toa-view': '116', 'toa-sapphire': '156', 'toa-north': '111',
+      'toa-86': '86', 'toa-highmall': '183', 'toa-stalls': '178', 'toa-nightstalls': '178',
+      'yi-737': '737', 'yi-market': '747' };
+    byId('guide').href = 'guide.html#' + (focus[id] || (region(i) === 'toa' ? '101A' : '748'));
+    byId('title').textContent = title;
+    byId('description').textContent = description;
+    byId('meta').innerHTML = '<b>' + where(i) + '</b>鏡頭高度 ' + height + ' 米';
+    byId('count').textContent = pad(i + 1) + ' / ' + frames.length;
+    for (const [name, full, stage, caption] of [['new','fullNew','after','新版'],['old','fullOld','before','原版']]) {
+      byId(name).src = byId(full).href = path(i, stage);
+      byId(name).alt = title + ' · ' + caption;
+    }
+    const group = region(i);
+    if (area !== group) {
+      area = group;
+      for (const key of ['toa','yi']) byId(key).setAttribute('aria-pressed', area === key);
+      photos.replaceChildren();
+      frames.forEach(([name, label], j) => {
+        if (region(j) !== area) return;
+        const b = document.createElement('button'), img = new Image(), s = document.createElement('span');
+        img.width = 1600; img.height = 900;
+        img.src = path(j, 'after'); img.alt = ''; b.id = 'v' + j;
+        s.innerHTML = '<small>' + pad(j + 1) + '　' + where(j) + '</small>' + label;
+        b.append(img, s); b.onclick = () => show(j); photos.append(b);
+      });
+    }
+    for (const b of photos.children) b.setAttribute('aria-current', b.id === 'v' + i);
+    const b = byId('v' + i);
+    if (getComputedStyle(photos).flexDirection === 'row') photos.scrollLeft = b.offsetLeft - (photos.clientWidth - b.offsetWidth) / 2;
+    else photos.scrollTop = b.offsetTop - (photos.clientHeight - b.offsetHeight) / 2;
+    const stage = byId('stage');
+    const rect = stage.getBoundingClientRect();
+    if (rect.bottom < rect.height * 0.6 || rect.top > innerHeight - rect.height * 0.6)
+      stage.scrollIntoView({ block: 'center', inline: 'nearest' });
+    if (location.hash.slice(1) !== id) history.replaceState(null, '', '#' + id);
+  }
+  async function show(i) {
+    current = (i + frames.length) % frames.length;
+    const ticket = ++generation;
+    const target = current;
+    const pair = ['before','after'].map(stage => {
+      const image = new Image();
+      image.src = path(target, stage);
+      return image.decode();
+    });
+    await Promise.allSettled(pair);
+    if (ticket === generation) refresh(target);
+  }
+  slider.oninput = () => split(+slider.value);
+  for (const btn of document.querySelectorAll('.mode button')) btn.onclick = () => split(+btn.dataset.value);
+  for (const key of ['toa','yi']) byId(key).onclick = () => show(frames.findIndex(([id]) => id.startsWith(key + '-')));
+  byId('prev').onclick = () => show(current - 1);
+  byId('next').onclick = () => show(current + 1);
+  document.addEventListener('keydown', e => {
+    if (e.target === slider || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+    }
+  });
+  function restore() {
+    const i = frames.findIndex(([id]) => id === location.hash.slice(1));
+    show(i < 0 ? 0 : i);
+  }
+  addEventListener('hashchange', restore);
+  split(42); restore();
+</script>
+</body>
+</html>

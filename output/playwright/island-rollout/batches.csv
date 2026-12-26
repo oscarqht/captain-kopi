@@ -1,0 +1,57 @@
+﻿batch,sector,street,block,max_floor_lvl,year_completed,source,iou,status
+A,11_06,LOR 1 TOA PAYOH,98,16,1968,city,0.685,check_reference
+A,11_06,LOR 1 TOA PAYOH,103,10,1967,city,0.746,check_reference
+A,11_06,LOR 1 TOA PAYOH,104,10,1967,city,0.668,check_reference
+A,11_06,LOR 1 TOA PAYOH,109,10,1968,city,0.681,check_reference
+A,11_06,LOR 1 TOA PAYOH,111,10,1969,city,0.714,check_reference
+A,11_06,LOR 1 TOA PAYOH,117,10,1967,city,0.803,check_reference
+A,11_06,LOR 1 TOA PAYOH,118,10,1967,city,0.741,check_reference
+A,11_06,LOR 1 TOA PAYOH,123,10,1969,city,0.689,check_reference
+A,11_06,LOR 1 TOA PAYOH,150,11,1971,city,0.782,check_reference
+A,11_06,LOR 1 TOA PAYOH,156,18,1997,city,0.755,check_reference
+A,11_06,LOR 1 TOA PAYOH,157,11,1971,city,0.689,check_reference
+A,11_06,LOR 1 TOA PAYOH,158,12,1971,city,0.816,check_reference
+A,11_06,LOR 1 TOA PAYOH,159,12,1971,city,0.822,check_reference
+A,11_06,LOR 1 TOA PAYOH,160,12,1971,city,0.872,check_reference
+A,11_06,LOR 2 TOA PAYOH,84,13,1994,city,0.954,check_reference
+A,11_06,LOR 2 TOA PAYOH,86,10,1994,city,0.734,check_reference
+A,11_06,LOR 2 TOA PAYOH,99B,13,1992,city,0.892,check_reference
+A,11_06,LOR 2 TOA PAYOH,99C,13,1992,city,0.887,check_reference
+A,11_06,LOR 2 TOA PAYOH,101A,17,1992,city,0.88,check_reference
+A,11_06,LOR 2 TOA PAYOH,101B,13,1992,city,0.879,check_reference
+A,11_06,LOR 2 TOA PAYOH,116,20,1969,city,0.798,check_reference
+A,11_06,LOR 2 TOA PAYOH,145,40,2005,city,0.742,check_reference
+A,11_06,LOR 2 TOA PAYOH,146,40,2005,city,0.682,check_reference
+A,11_06,LOR 2 TOA PAYOH,147,40,2004,city,0.72,review_lane
+A,11_06,LOR 2 TOA PAYOH,152,40,2005,city,0.8,check_reference
+A,11_06,LOR 2 TOA PAYOH,175,25,1973,city,0.722,check_reference
+A,11_06,LOR 4 TOA PAYOH,56,10,1966,city,0.835,check_reference
+A,11_06,LOR 4 TOA PAYOH,58,10,1966,city,0.66,check_reference
+A,11_06,LOR 4 TOA PAYOH,60,30,1998,city,0.749,check_reference
+A,11_06,LOR 4 TOA PAYOH,80,13,1994,city,0.93,check_reference
+A,11_06,LOR 4 TOA PAYOH,80A,13,1994,city,0.935,check_reference
+A,11_06,LOR 4 TOA PAYOH,80B,13,1994,city,0.934,check_reference
+A,11_06,LOR 4 TOA PAYOH,82,10,1994,city,0.929,check_reference
+A,11_06,LOR 4 TOA PAYOH,82A,25,1995,city,0.885,check_reference
+A,11_06,LOR 4 TOA PAYOH,82B,25,1995,city,0.936,check_reference
+A,11_06,LOR 4 TOA PAYOH,95,4,1967,city,0.797,check_reference
+A,11_06,TOA PAYOH CTRL,79A,40,2008,city,0.907,check_reference
+A,11_06,TOA PAYOH CTRL,177,4,1971,city,0.785,review_lane
+A,11_06,TOA PAYOH CTRL,178,4,1971,city,0.772,check_reference
+A,11_06,TOA PAYOH CTRL,179,25,1973,city,0.67,check_reference
+A,11_06,TOA PAYOH CTRL,183,4,1971,city,0.89,check_reference
+A,11_06,TOA PAYOH CTRL,185,4,1971,city,0.702,check_reference
+B,10_02,YISHUN ST 72,737,12,1984,far,0.804,needs_stream_swap
+B,10_02,YISHUN ST 72,738,12,1984,far,0.811,needs_stream_swap
+B,10_02,YISHUN ST 72,744,4,1983,near,0.81,needs_stream_swap
+B,10_02,YISHUN ST 72,745,12,1984,far,0.749,needs_stream_swap
+B,10_02,YISHUN ST 72,746,12,1984,far,0.758,needs_stream_swap
+B,10_02,YISHUN ST 72,747,4,1983,near,0.825,needs_stream_swap
+B,10_02,YISHUN ST 72,748,4,1983,near,0.773,needs_stream_swap
+B,10_02,YISHUN ST 72,749,12,1983,far,0.838,needs_stream_swap
+B,10_02,YISHUN ST 72,750,12,1983,far,0.793,needs_stream_swap
+B,10_02,YISHUN ST 72,751,12,1983,far,0.693,needs_stream_swap
+B,10_02,YISHUN ST 72,752,12,1983,far,0.866,needs_stream_swap
+B,10_02,YISHUN ST 72,753,4,1985,near,0.948,needs_stream_swap
+B,10_02,YISHUN ST 72,754,12,1985,far,0.873,needs_stream_swap
+B,10_02,YISHUN ST 72,757,12,1985,far,0.903,needs_stream_swap

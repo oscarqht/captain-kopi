@@ -1,5 +1,7 @@
 import { buffers, facades, raise, random, span, survey, POOL } from './build.js';
 import { parse } from './vectors.js';
+import { GRID, heights } from './roofs.js';
+import { baseWalls, buildTile, matchTiles, planTiles } from './scenery/tiles.js';
 import { railway } from './tracks.js';
 import { lay } from './roads.js';
 import { airfield } from './airport.js';
@@ -8,7 +10,7 @@ import { groundHeight } from '../world.js';
 import { buildScenery } from './scenery/sector.js';
 
 // Fetches a piece of the map and gets it ready to draw, away from the frame loop. The files are made by tools/bake_island.py.
-const PLANE = 512, ROAD = 1024, GRID = 512, MINI = 256; // pixels across a sector: its planes, its roads, its height map and its picture on the little map
+const PLANE = 512, ROAD = 1024, MINI = 256; // pixels across a sector: planes, roads and the little map
 const VALUE = [88, 170, 205, 236, 255, 45]; // how dark each kind of line is painted: path, service road, taxiway, runway, road, and the strip along the railway, too faint to show. As in tools/island/pack.py
 const SLOW = 30000; // milliseconds after which a request is given up, to be asked again
 let X0, Z0, SIZE, GUTTER, SPAN, CELL, colours; const going = new Map();
@@ -29,17 +31,6 @@ function paint(lines, x0, z0) {
   const c = new OffscreenCanvas(ROAD, ROAD), g = c.getContext('2d', { willReadFrequently: true }), s = ROAD / SPAN; g.fillStyle = '#000'; g.fillRect(0, 0, ROAD, ROAD); g.lineJoin = 'round'; let style = '';
   for (const { pts, w, v } of lines) { const now = `${w},${v}`; if (now !== style) { if (style) g.stroke(); style = now; g.beginPath(); g.lineCap = v === 3 ? 'butt' : 'round'; g.lineWidth = Math.max(1.5, w * s); g.strokeStyle = `rgb(${VALUE[v]},${VALUE[v]},${VALUE[v]})`; } g.moveTo((pts[0][0] - x0) * s, (pts[0][1] - z0) * s); for (let i = 1; i < pts.length; i++) g.lineTo((pts[i][0] - x0) * s, (pts[i][1] - z0) * s); }
   if (style) g.stroke(); const d = g.getImageData(0, 0, ROAD, ROAD).data, out = new Uint8Array(ROAD * ROAD); for (let i = 0; i < out.length; i++) out[i] = d[i * 4]; return out;
-}
-/** Roof heights in decimetres above the sea, on a five metre grid: what the plane can fly into. */
-function heights(all, x, z) {
-  const out = new Uint16Array(GRID * GRID), s = SIZE / GRID;
-  for (const { pts, type, h } of all) {
-    if (type === POOL) continue; let cx = 0, cz = 0, lo = Infinity, hi = -Infinity; for (const p of pts) { cx += p[0]; cz += p[1]; lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); } const y = Math.min(65535, Math.round((groundHeight(cx / pts.length, cz / pts.length) + h) * 10));
-    for (let r = Math.max(0, Math.ceil((lo - z) / s - 0.5)); r < GRID && z + (r + 0.5) * s <= hi; r++) {
-      const at = z + (r + 0.5) * s, X = []; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const a = pts[i], b = pts[j]; if (a[1] > at !== b[1] > at) X.push(((b[0] - a[0]) * (at - a[1])) / (b[1] - a[1]) + a[0]); } X.sort((a, b) => a - b);
-      for (let i = 0; i + 1 < X.length; i += 2) for (let c = Math.max(0, Math.ceil((X[i] - x) / s - 0.5)); c < GRID && x + (c + 0.5) * s <= X[i + 1]; c++) if (y > out[r * GRID + c]) out[r * GRID + c] = y;
-    }
-  } return out;
 }
 const MINIS = [[23, 80, 120], [255, 244, 214], [122, 160, 92], [214, 200, 170]]; // water, road, green, built up: the colours of the little map
 function mini(kind, road) {
@@ -67,25 +58,70 @@ function dress(x, z, kind, road, top, lines, all, rnd, most) {
   return { trees, lamps: P.length ? { p: new Float32Array(P), c: new Float32Array(C) } : null };
 }
 
+// Only the two selected sectors hold builders. A dropped request id can
+// never match the next visit to the same sector.
+const builders = new Map();
 const JOBS = {
-  async sector({ url, c, r, most, lots, walks, light }, signal) {
+  // Read the 40 m overview once for both the land test and the cockpit map.
+  // Keep the full-resolution bitmap untouched for the terrain shader.
+  async overview({ whole, w, h }) {
+    const g = new OffscreenCanvas(w, h).getContext('2d', { willReadFrequently: true });
+    g.drawImage(whole, 0, 0, w, h);
+    const image = g.getImageData(0, 0, w, h), p = image.data, shore = new Uint8Array(w * h);
+    for (let i = 0, j = 0; i < p.length; i += 4, j++) {
+      shore[j] = p[i + 2];
+      const col = MINIS[shore[j] <= 128 ? 0 : p[i] > 90 ? 1 : p[i + 1] > 60 ? 2 : 3];
+      p[i] = col[0]; p[i + 1] = col[1]; p[i + 2] = col[2]; p[i + 3] = 255;
+    }
+    const map = await createImageBitmap(image);
+    return [{ whole, map, shore }, [whole, map, shore.buffer]];
+  },
+  async tile({ owner, index, key }) {
+    const build = builders.get(owner)?.[index];
+    if (!build) throw Error('Retired scenery tile');
+    const out = buildTile(build, key);
+    return [out, [...out.meshes.flatMap(buffers), ...(out.patch ? buffers(out.patch) : [])]];
+  },
+  async sector({ id, url, c, r, most, lots, walks, light, estate }, signal) {
     const [picture, body] = await open(url, signal), x = X0 + c * SIZE, z = Z0 + r * SIZE, rnd = random(7919 * (r * 97 + c) + 13), { near, ghosts, lines, decks, streets } = parse(await body, x + SIZE / 2, z + SIZE / 2), kind = await planes(picture), road = paint(lines, x - GUTTER, z - GUTTER);
-    if (signal.aborted) throw new DOMException('', 'AbortError'); survey(near, 0.02); const top = heights([...near, ...ghosts], x, z), quarter = [0, 1, 2, 3].map(facades); raise(near, (px, pz) => quarter[(px > x + SIZE / 2 ? 1 : 0) + (pz > z + SIZE / 2 ? 2 : 0)], colours, rnd);
+    if (signal.aborted) throw new DOMException('', 'AbortError');
+    survey(near, 0.02);
+    const district = estate && matchTiles(estate.sites, near, ghosts);
+    const top = heights([...near, ...ghosts], x, z, SIZE, district);
+    const quarter = [0, 1, 2, 3].map(facades);
+    const at = (px, pz) => quarter[(px > x + SIZE / 2 ? 1 : 0) + (pz > z + SIZE / 2 ? 2 : 0)];
+    const originals = district ? baseWalls(district, near, at, colours, rnd) : [];
+    if (!district) raise(near, at, colours, rnd);
     const walls = quarter.map((q) => q.done()).filter(Boolean), deck = span(decks), { trees, lamps } = dress(x, z, kind, road, top, lines, near, rnd, most), map = await mini(kind, road), shore = new Uint8Array(PLANE * PLANE); for (let i = 0; i < shore.length; i++) shore[i] = kind[i * 4 + 2];
+    if (signal.aborted) { map.close(); throw new DOMException('', 'AbortError'); }
+    walls.push(...originals);
     let scenery;
     if (lots) {
       // Dress the original map first to preserve its tree and traffic seeds.
       // Only discard collision copies whose replacements are ready to draw.
       const removed = new Set();
       scenery = buildScenery({ x, z, size: SIZE, lots, walks, near, ghosts, lines, trees, lamps, light }, removed);
-      if (removed.size) top.set(heights([...near, ...ghosts.filter(g => !removed.has(g))], x, z));
+      if (removed.size) top.set(heights([...near, ...ghosts.filter(g => !removed.has(g))], x, z, SIZE));
     }
     const extra = scenery ? [...scenery.meshes, ...scenery.patches].flatMap(buffers) : [];
-    const drive = lay(streets, x + SIZE / 2, z + SIZE / 2), out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, scenery, count: near.length }; return [out, [...extra, kind.buffer, road.buffer, top.buffer, shore.buffer, map, ...walls.flatMap(buffers), ...(deck ? buffers(deck) : []), ...trees.flatMap((t) => [t.tree.buffer, t.palm.buffer]), ...(lamps ? buffers(lamps) : []), drive.P.buffer, drive.I.buffer]];
+    const drive = lay(streets, x + SIZE / 2, z + SIZE / 2);
+    const out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, scenery, count: near.length };
+    if (district) {
+      const detail = planTiles(district, { x, z, size: SIZE, near, ghosts, lines, trees, lamps, light, walks: estate.walks });
+      out.plan = detail.plan;
+      extra.push(out.plan.base.buffer, ...out.plan.tiles.flatMap(buffers));
+      builders.set(id, detail.builders);
+    }
+    return [out, [...extra, kind.buffer, road.buffer, top.buffer, shore.buffer, map, ...walls.flatMap(buffers), ...(deck ? buffers(deck) : []), ...trees.flatMap((t) => [t.tree.buffer, t.palm.buffer]), ...(lamps ? buffers(lamps) : []), drive.P.buffer, drive.I.buffer]];
   },
-  async cell({ url, c, r }, signal) {
+  async cell({ url, c, r, estate }, signal) {
     const [, body] = await open(url, signal), S = SIZE * CELL, x = X0 + c * S, z = Z0 + r * S, { near } = parse(await body, x + S / 2, z + S / 2), parts = Array.from({ length: 16 }, facades); survey(near, 0.01);
-    raise(near, (px, pz) => parts[Math.min(3, Math.max(0, (px - x) / SIZE | 0)) + 4 * Math.min(3, Math.max(0, (pz - z) / SIZE | 0))], colours, random(104729 * (r * 31 + c) + 5)); const walls = parts.map((q) => q.done()).filter(Boolean); return [{ walls, count: near.length }, walls.flatMap(buffers)];
+    const at = (px, pz) => parts[Math.min(3, Math.max(0, (px - x) / SIZE | 0)) + 4 * Math.min(3, Math.max(0, (pz - z) / SIZE | 0))];
+    const rnd = random(104729 * (r * 31 + c) + 5);
+    const originals = estate ? baseWalls(matchTiles(estate.sites, near, [], true), near, at, colours, rnd, true) : [];
+    if (!estate) raise(near, at, colours, rnd);
+    const walls = parts.map(q => q.done()).filter(Boolean).concat(originals);
+    return [{ walls, count: near.length }, walls.flatMap(buffers)];
   },
   async rail({ url }, signal) { return railway(await read(url, signal), SIZE, colours); },
   async air({ url }, signal) { return airfield(await read(url, signal)); },
@@ -94,7 +130,7 @@ const JOBS = {
 
 onmessage = async ({ data: m }) => {
   if (m.do === 'start') { ({ grid: [X0, Z0, SIZE, , , GUTTER], cell: CELL, colours } = m); SPAN = SIZE + 2 * GUTTER; return; }
-  if (m.do === 'drop') { going.get(m.id)?.abort(); return; }
+  if (m.do === 'drop') { going.get(m.id)?.abort(); builders.delete(m.id); return; }
   const stop = new AbortController(), late = setTimeout(() => stop.abort(), SLOW), t = performance.now(); going.set(m.id, stop);
-  try { const [out, move] = await JOBS[m.do](m, stop.signal); postMessage({ id: m.id, out, ms: performance.now() - t }, move); } catch (e) { postMessage({ id: m.id, error: String(e?.message || e) || 'dropped' }); } finally { clearTimeout(late); going.delete(m.id); }
+  try { const [out, move] = await JOBS[m.do](m, stop.signal); postMessage({ id: m.id, out, ms: performance.now() - t }, move); } catch (e) { builders.delete(m.id); postMessage({ id: m.id, error: String(e?.message || e) || 'dropped' }); } finally { clearTimeout(late); going.delete(m.id); }
 };

@@ -248,7 +248,7 @@ export async function createBuildings(tick, detail, keep, locate) {
       if (on) { kept.set(b, x.array.slice(a, a + k)); x.array.fill(0, a, a + k); } else { x.array.set(kept.get(b), a); kept.delete(b); } x.addUpdateRange(a, k); x.needsUpdate = true;
     }
   };
-  return { group, count: n, spots, plots, hide, lots: locate?.(all) ?? [] };
+  return { group, count: n, spots, plots, hide, ...locate?.(all) };
 }
 
 // ------------------------------------------------------------------ trees
@@ -332,7 +332,7 @@ export async function createTrees() {
     /** Picks out the trees that reach into the tracks. strip: x, z and the height of the underside, over and over along them. */
     thin(strip) {
       const cells = new Map(), key = (x, z) => Math.floor(x / 20) * 4096 + Math.floor(z / 20); for (let i = 0; i < strip.length; i += 3) for (let u = -10; u <= 10; u += 20) for (let v = -10; v <= 10; v += 20) { const k = key(strip[i] + u, strip[i + 1] + v); let l = cells.get(k); if (!l) cells.set(k, (l = [])); l.push(i); }
-      for (const c of chunks) for (const [a] of c.sets) { a.geometry.computeBoundingBox(); const { x: wide, y: tall } = a.geometry.boundingBox.max, m = a.instanceMatrix, p = m.array; for (let o = 0; o < p.length; o += 16) if (cells.get(key(p[o + 12], p[o + 14]))?.some((i) => Math.hypot(strip[i] - p[o + 12], strip[i + 1] - p[o + 14]) < 2.6 + wide * 0.8 * Math.hypot(p[o], p[o + 2]) && p[o + 13] + tall * p[o + 5] > strip[i + 2] - 0.4)) gone.push([m, o, p.slice(o, o + 15)]); }
+      for (const c of chunks) for (const [a] of c.sets) { if (!a.geometry.boundingBox) a.geometry.computeBoundingBox(); const { x: wide, y: tall } = a.geometry.boundingBox.max, m = a.instanceMatrix, p = m.array; for (let o = 0; o < p.length; o += 16) if (cells.get(key(p[o + 12], p[o + 14]))?.some((i) => Math.hypot(strip[i] - p[o + 12], strip[i + 1] - p[o + 14]) < 2.6 + wide * 0.8 * Math.hypot(p[o], p[o + 2]) && p[o + 13] + tall * p[o + 5] > strip[i + 2] - 0.4)) gone.push([m, o, p.slice(o, o + 15)]); }
     },
     /** Leaves those trees out, or puts them back. */
     hide(on) { for (const [m, o, was] of gone) { if (on) m.array.fill(0, o, o + 15); else m.array.set(was, o); m.needsUpdate = true; } },

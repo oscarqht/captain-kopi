@@ -1,0 +1,1192 @@
+{
+  "west-flight-smoke": {
+    "node": "v22.22.2",
+    "chrome": "159.0.8154.113",
+    "size": {
+      "width": 1280,
+      "height": 720
+    },
+    "bytes": 15364887,
+    "gzip": 10286544,
+    "results": {
+      "starts": [
+        {
+          "id": "one-north",
+          "entry": {
+            "at": [
+              -8226.128001496696,
+              116,
+              -1526.7970223570555
+            ],
+            "heading": 0.545592653589793,
+            "speed": 67.6722286990474,
+            "ready": true,
+            "resolution": [
+              1280,
+              720
+            ]
+          },
+          "path": {
+            "from": [
+              -8260,
+              116,
+              -1471,
+              0.545592653589793
+            ],
+            "trail": [
+              [
+                -8088,
+                -1754
+              ],
+              [
+                -7921,
+                -2029
+              ],
+              [
+                -7754,
+                -2304
+              ],
+              [
+                -7587,
+                -2579
+              ],
+              [
+                -7421,
+                -2854
+              ],
+              [
+                -7254,
+                -3128
+              ],
+              [
+                -7087,
+                -3403
+              ],
+              [
+                -6920,
+                -3678
+              ],
+              [
+                -6754,
+                -3953
+              ],
+              [
+                -6587,
+                -4227
+              ],
+              [
+                -6420,
+                -4502
+              ],
+              [
+                -6253,
+                -4777
+              ]
+            ],
+            "clear": 73.9,
+            "lateralClearance": 73.9
+          }
+        },
+        {
+          "id": "holland-village",
+          "entry": {
+            "at": [
+              -7050.8737507398355,
+              116,
+              -3461.2000912002923
+            ],
+            "heading": -2.596,
+            "speed": 67.67222869904735,
+            "ready": true,
+            "resolution": [
+              1280,
+              720
+            ]
+          },
+          "path": {
+            "from": [
+              -7017,
+              116,
+              -3517,
+              -2.596
+            ],
+            "trail": [
+              [
+                -7189,
+                -3234
+              ],
+              [
+                -7356,
+                -2959
+              ],
+              [
+                -7523,
+                -2684
+              ],
+              [
+                -7690,
+                -2409
+              ],
+              [
+                -7856,
+                -2134
+              ],
+              [
+                -8023,
+                -1860
+              ],
+              [
+                -8190,
+                -1585
+              ],
+              [
+                -8357,
+                -1310
+              ],
+              [
+                -8523,
+                -1035
+              ],
+              [
+                -8690,
+                -761
+              ],
+              [
+                -8857,
+                -486
+              ],
+              [
+                -9024,
+                -211
+              ]
+            ],
+            "clear": 73.9,
+            "lateralClearance": 73.9
+          }
+        }
+      ],
+      "counts": [
+        4,
+        28
+      ],
+      "streets": [
+        {
+          "c": 8,
+          "r": 7,
+          "areaM2": 25462,
+          "lampPosts": 49
+        },
+        {
+          "c": 9,
+          "r": 7,
+          "areaM2": 28503,
+          "lampPosts": 17
+        }
+      ],
+      "swaps": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          15.600000381469727,
+          9,
+          9,
+          122,
+          14.5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          15.600000381469727,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          15.600000381469727,
+          9,
+          9,
+          122,
+          14.5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "probes": [
+        {
+          "x": -7776,
+          "y": 11,
+          "z": -2580,
+          "height": 0.1,
+          "highest": 74.5,
+          "event": null
+        },
+        {
+          "x": -7776,
+          "y": 24,
+          "z": -2580,
+          "height": 74.5,
+          "highest": 74.5,
+          "event": "crash"
+        },
+        {
+          "x": -7914.1001132297,
+          "y": 15,
+          "z": -1757.9048874677967,
+          "height": 10.4,
+          "highest": 36.2,
+          "event": null
+        },
+        {
+          "x": -7914.1001132297,
+          "y": 28,
+          "z": -1757.9048874677967,
+          "height": 36.2,
+          "highest": 36.2,
+          "event": "crash"
+        },
+        {
+          "x": -7904.468959106738,
+          "y": 50,
+          "z": -1752.5906734845485,
+          "height": 36.9,
+          "highest": 69.2,
+          "event": null
+        },
+        {
+          "x": -7904.468959106738,
+          "y": 66,
+          "z": -1752.5906734845485,
+          "height": 69.2,
+          "highest": 69.2,
+          "event": "crash"
+        },
+        {
+          "x": -7413,
+          "y": 88,
+          "z": -3047,
+          "height": 119.5,
+          "highest": 119.5,
+          "event": "crash"
+        },
+        {
+          "x": -7078,
+          "y": 20,
+          "z": -3050,
+          "height": 11,
+          "highest": 11,
+          "event": null
+        }
+      ],
+      "detail": [
+        {
+          "name": "Holland Village Market details",
+          "range": 410,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Fusionopolis details",
+          "range": 640,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Star Vista details",
+          "range": 650,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "HDB -32,-13 details",
+          "range": 410,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Paving -31,-7",
+          "range": 690,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Kerbside -31,-7",
+          "range": 360,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "disposed": [
+        41,
+        54
+      ],
+      "loaded": [
+        41,
+        54
+      ],
+      "failed": 0
+    },
+    "errors": []
+  },
+  "west-flight-smoke-touch": {
+    "node": "v22.22.2",
+    "chrome": "159.0.8154.113",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "bytes": 15364887,
+    "gzip": 10286544,
+    "results": {
+      "starts": [
+        {
+          "id": "one-north",
+          "entry": {
+            "at": [
+              -8223.206305609205,
+              116,
+              -1531.6099043232382
+            ],
+            "heading": 0.545592653589793,
+            "speed": 67.52032015672027,
+            "ready": true,
+            "resolution": [
+              390,
+              844
+            ]
+          },
+          "path": {
+            "from": [
+              -8260,
+              116,
+              -1471,
+              0.545592653589793
+            ],
+            "trail": [
+              [
+                -8088,
+                -1754
+              ],
+              [
+                -7921,
+                -2029
+              ],
+              [
+                -7754,
+                -2304
+              ],
+              [
+                -7587,
+                -2579
+              ],
+              [
+                -7421,
+                -2854
+              ],
+              [
+                -7254,
+                -3128
+              ],
+              [
+                -7087,
+                -3403
+              ],
+              [
+                -6920,
+                -3678
+              ],
+              [
+                -6754,
+                -3953
+              ],
+              [
+                -6587,
+                -4227
+              ],
+              [
+                -6420,
+                -4502
+              ],
+              [
+                -6253,
+                -4777
+              ]
+            ],
+            "clear": 73.9,
+            "lateralClearance": 73.9
+          }
+        },
+        {
+          "id": "holland-village",
+          "entry": {
+            "at": [
+              -7052.631498911136,
+              116,
+              -3458.304569284082
+            ],
+            "heading": -2.596,
+            "speed": 67.58003191198786,
+            "ready": true,
+            "resolution": [
+              390,
+              844
+            ]
+          },
+          "path": {
+            "from": [
+              -7017,
+              116,
+              -3517,
+              -2.596
+            ],
+            "trail": [
+              [
+                -7189,
+                -3234
+              ],
+              [
+                -7356,
+                -2959
+              ],
+              [
+                -7523,
+                -2684
+              ],
+              [
+                -7690,
+                -2409
+              ],
+              [
+                -7856,
+                -2134
+              ],
+              [
+                -8023,
+                -1860
+              ],
+              [
+                -8190,
+                -1585
+              ],
+              [
+                -8357,
+                -1310
+              ],
+              [
+                -8523,
+                -1035
+              ],
+              [
+                -8690,
+                -761
+              ],
+              [
+                -8857,
+                -486
+              ],
+              [
+                -9024,
+                -211
+              ]
+            ],
+            "clear": 73.9,
+            "lateralClearance": 73.9
+          }
+        }
+      ],
+      "counts": [
+        4,
+        28
+      ],
+      "streets": [
+        {
+          "c": 8,
+          "r": 7,
+          "areaM2": 25462,
+          "lampPosts": 49
+        },
+        {
+          "c": 9,
+          "r": 7,
+          "areaM2": 28503,
+          "lampPosts": 17
+        }
+      ],
+      "swaps": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          15.600000381469727,
+          9,
+          9,
+          122,
+          14.5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          15.600000381469727,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          15.600000381469727,
+          9,
+          9,
+          122,
+          14.5
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      ],
+      "probes": [
+        {
+          "x": -7776,
+          "y": 11,
+          "z": -2580,
+          "height": 0.1,
+          "highest": 74.5,
+          "event": null
+        },
+        {
+          "x": -7776,
+          "y": 24,
+          "z": -2580,
+          "height": 74.5,
+          "highest": 74.5,
+          "event": "crash"
+        },
+        {
+          "x": -7914.1001132297,
+          "y": 15,
+          "z": -1757.9048874677967,
+          "height": 10.4,
+          "highest": 36.2,
+          "event": null
+        },
+        {
+          "x": -7914.1001132297,
+          "y": 28,
+          "z": -1757.9048874677967,
+          "height": 36.2,
+          "highest": 36.2,
+          "event": "crash"
+        },
+        {
+          "x": -7904.468959106738,
+          "y": 50,
+          "z": -1752.5906734845485,
+          "height": 36.9,
+          "highest": 69.2,
+          "event": null
+        },
+        {
+          "x": -7904.468959106738,
+          "y": 66,
+          "z": -1752.5906734845485,
+          "height": 69.2,
+          "highest": 69.2,
+          "event": "crash"
+        },
+        {
+          "x": -7413,
+          "y": 88,
+          "z": -3047,
+          "height": 119.5,
+          "highest": 119.5,
+          "event": "crash"
+        },
+        {
+          "x": -7078,
+          "y": 20,
+          "z": -3050,
+          "height": 11,
+          "highest": 11,
+          "event": null
+        }
+      ],
+      "detail": [
+        {
+          "name": "Holland Village Market details",
+          "range": 287,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Fusionopolis details",
+          "range": 448,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Star Vista details",
+          "range": 454.99999999999994,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "HDB -32,-13 details",
+          "range": 287,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Paving -31,-7",
+          "range": 482.99999999999994,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Kerbside -31,-7",
+          "range": 251.99999999999997,
+          "visibility": [
+            true,
+            true,
+            false,
+            false,
+            true
+          ]
+        }
+      ],
+      "disposed": [
+        41,
+        54
+      ],
+      "loaded": [
+        41,
+        54
+      ],
+      "failed": 0
+    },
+    "errors": []
+  },
+  "buona-vista-smoke": {
+    "node": "v22.22.2",
+    "chrome": "159.0.8154.113",
+    "size": {
+      "width": 1280,
+      "height": 720
+    },
+    "bytes": 15364887,
+    "gzip": 10286544,
+    "results": {
+      "prefetched": true,
+      "entry": {
+        "mode": "play",
+        "kind": "free",
+        "paused": true,
+        "pos": [
+          -7531.362706906128,
+          172,
+          -2398.201391717942
+        ],
+        "speed": 67.61048233458834,
+        "hour": "day",
+        "sky": "clear",
+        "ids": [
+          21518,
+          23061,
+          23063,
+          28451,
+          28385,
+          29802,
+          28384,
+          28381,
+          29862,
+          28414,
+          29846,
+          29845,
+          23023,
+          22997,
+          22998,
+          23047,
+          23014,
+          23009,
+          23015,
+          23024,
+          23025,
+          23019,
+          23020,
+          23021,
+          23022,
+          28386,
+          28387,
+          28412,
+          28413,
+          28394,
+          28392,
+          28393
+        ],
+        "credited": true,
+        "map": "open",
+        "visible": true
+      },
+      "swaps": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          122,
+          122
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          122,
+          122
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "min": 82,
+      "end": [
+        -10983.824210819443,
+        172,
+        -3984.901590780631
+      ],
+      "probes": [
+        {
+          "x": -7776,
+          "y": 10,
+          "z": -2580,
+          "top": 0.1,
+          "rescue": 74.5,
+          "event": null
+        },
+        {
+          "x": -7776,
+          "y": 24,
+          "z": -2580,
+          "top": 74.5,
+          "rescue": 74.5,
+          "event": "crash"
+        },
+        {
+          "x": -7776,
+          "y": 78,
+          "z": -2580,
+          "top": 74.5,
+          "rescue": 74.5,
+          "event": null
+        },
+        {
+          "x": -8125,
+          "y": 100,
+          "z": -2859,
+          "top": 120.8,
+          "rescue": 120.8,
+          "event": "crash"
+        },
+        {
+          "x": -8032,
+          "y": 100,
+          "z": -2779,
+          "top": 122.6,
+          "rescue": 122.6,
+          "event": "crash"
+        }
+      ],
+      "atriumEnd": [
+        -7793.324841213013,
+        11,
+        -2580
+      ],
+      "detail": [
+        {
+          "name": "Star Vista details",
+          "range": 650,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh 22 details",
+          "range": 420,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh 23 details",
+          "range": 420,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh Link",
+          "range": 850,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh Link details",
+          "range": 260,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        }
+      ],
+      "disposed": [
+        "Star Vista terraces",
+        "Star Vista hall",
+        "Star Vista details",
+        "Ghim Moh 22",
+        "Ghim Moh 22 details",
+        "Ghim Moh 23",
+        "Ghim Moh 23 details",
+        "Ghim Moh Link",
+        "Ghim Moh Link details"
+      ],
+      "restored": [
+        "Star Vista terraces",
+        "Star Vista hall",
+        "Star Vista details",
+        "Ghim Moh 22",
+        "Ghim Moh 22 details",
+        "Ghim Moh 23",
+        "Ghim Moh 23 details",
+        "Ghim Moh Link",
+        "Ghim Moh Link details"
+      ],
+      "failed": 0,
+      "left": true
+    },
+    "errors": []
+  },
+  "buona-vista-smoke-touch": {
+    "node": "v22.22.2",
+    "chrome": "159.0.8154.113",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "bytes": 15364887,
+    "gzip": 10286544,
+    "results": {
+      "prefetched": true,
+      "entry": {
+        "mode": "play",
+        "kind": "free",
+        "paused": true,
+        "pos": [
+          -7535.448845242114,
+          172,
+          -2400.079320408458
+        ],
+        "speed": 67.49069408210994,
+        "hour": "day",
+        "sky": "clear",
+        "ids": [
+          21518,
+          23061,
+          23063,
+          28451,
+          28385,
+          29802,
+          28384,
+          28381,
+          29862,
+          28414,
+          29846,
+          29845,
+          23023,
+          22997,
+          22998,
+          23047,
+          23014,
+          23009,
+          23015,
+          23024,
+          23025,
+          23019,
+          23020,
+          23021,
+          23022,
+          28386,
+          28387,
+          28412,
+          28413,
+          28394,
+          28392,
+          28393
+        ],
+        "credited": true,
+        "map": "open",
+        "visible": true
+      },
+      "swaps": [
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          122,
+          122
+        ],
+        [
+          0,
+          0,
+          0
+        ],
+        [
+          42,
+          122,
+          122
+        ],
+        [
+          0,
+          0,
+          0
+        ]
+      ],
+      "min": 82,
+      "end": [
+        -10983.824210819443,
+        172,
+        -3984.901590780631
+      ],
+      "probes": [
+        {
+          "x": -7776,
+          "y": 10,
+          "z": -2580,
+          "top": 0.1,
+          "rescue": 74.5,
+          "event": null
+        },
+        {
+          "x": -7776,
+          "y": 24,
+          "z": -2580,
+          "top": 74.5,
+          "rescue": 74.5,
+          "event": "crash"
+        },
+        {
+          "x": -7776,
+          "y": 78,
+          "z": -2580,
+          "top": 74.5,
+          "rescue": 74.5,
+          "event": null
+        },
+        {
+          "x": -8125,
+          "y": 100,
+          "z": -2859,
+          "top": 120.8,
+          "rescue": 120.8,
+          "event": "crash"
+        },
+        {
+          "x": -8032,
+          "y": 100,
+          "z": -2779,
+          "top": 122.6,
+          "rescue": 122.6,
+          "event": "crash"
+        }
+      ],
+      "atriumEnd": [
+        -7793.324841213013,
+        11,
+        -2580
+      ],
+      "detail": [
+        {
+          "name": "Star Vista details",
+          "range": 454.99999999999994,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh 22 details",
+          "range": 294,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh 23 details",
+          "range": 294,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh Link",
+          "range": 595,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        },
+        {
+          "name": "Ghim Moh Link details",
+          "range": 182,
+          "visibility": [
+            true,
+            false,
+            true
+          ]
+        }
+      ],
+      "disposed": [
+        "Star Vista terraces",
+        "Star Vista hall",
+        "Star Vista details",
+        "Ghim Moh 22",
+        "Ghim Moh 22 details",
+        "Ghim Moh 23",
+        "Ghim Moh 23 details",
+        "Ghim Moh Link",
+        "Ghim Moh Link details"
+      ],
+      "restored": [
+        "Star Vista terraces",
+        "Star Vista hall",
+        "Star Vista details",
+        "Ghim Moh 22",
+        "Ghim Moh 22 details",
+        "Ghim Moh 23",
+        "Ghim Moh 23 details",
+        "Ghim Moh Link",
+        "Ghim Moh Link details"
+      ],
+      "failed": 0,
+      "left": true
+    },
+    "errors": []
+  }
+}

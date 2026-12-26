@@ -1,0 +1,5 @@
+run,startup_ms,frames,fps,steady_p95_ms,p99_ms,max_ms,time_of_max_s,rolling10_min_fps,rolling10_start_s,first10_fps,last10_fps,over50,map_bytes,sampled_resident_detail_bytes,gzip_bytes,min_gap_m,timing_target,rolling1_min_fps,rolling1_start_s,last60_fps,min_width_px,mean_width_px,end_width_px,end_height_px
+before-desktop,277,35996,59.99,16.7,16.8,50,0.25,59.5,0.033,59.4,60,0,11634988,0,10276607,21,true,55,0.033,60,1280,1280,1280,720
+after-desktop,330,35996,59.99,16.7,16.8,50.1,0.35,59.5,0.033,59.4,60,1,11634988,6466036,10286544,21,true,55,0.033,60,1280,1280,1280,720
+before-low-touch,429,35043,58.4,16.8,33.4,266.6,0.517,53,460.215,56.2,59.7,3,10319077,0,10276607,21,true,30,0.05,57.99,312,379,312,675
+after-low-touch,446,35027,58.38,16.8,33.4,116.5,0.583,53.1,149.927,54.5,58.6,6,10319077,4446268,10286544,21,true,37,0.05,56.87,312,376,312,675
