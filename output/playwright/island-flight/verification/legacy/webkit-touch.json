@@ -1,0 +1,318 @@
+{
+  "profile": "webkit-touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "Apple GPU",
+  "node": "v22.22.2",
+  "webkit": "27.2",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [
+    "Button failed to load, iconName = invalid-placard, layoutTraits = [MacOSLayoutTraits Inline]",
+    "Button failed to load, iconName = pip-placard, layoutTraits = [MacOSLayoutTraits Inline]",
+    "Button failed to load, iconName = pip-placard, layoutTraits = [MacOSLayoutTraits Inline]",
+    "Button failed to load, iconName = airplay-placard, layoutTraits = [MacOSLayoutTraits Inline]"
+  ],
+  "entries": {
+    "holland-village": {
+      "name": "Holland Village",
+      "at": [
+        -7017,
+        116,
+        -3517,
+        -2.596
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -7090.018848715136,
+          116,
+          -3396.7167420207647
+        ],
+        "speed": 66.1023960363103,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 73.9,
+        "end": [
+          -9023.761264530523,
+          116,
+          -211.28117353746296
+        ],
+        "legs": [],
+        "seen": 78,
+        "overlays": 73,
+        "blocks": 10,
+        "stops": 12,
+        "peak": 28,
+        "patched": 247,
+        "fixed": 228,
+        "restored": 0
+      }
+    },
+    "buona-vista": {
+      "name": "Buona Vista",
+      "at": [
+        -7470,
+        172,
+        -2370,
+        -1.14
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -7577.637667106479,
+          172,
+          -2419.468678399716
+        ],
+        "speed": 66.47230201185285,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 82,
+        "end": [
+          -10983.824210819443,
+          172,
+          -3984.901590780631
+        ],
+        "legs": [],
+        "seen": 113,
+        "overlays": 78,
+        "blocks": 64,
+        "stops": 12,
+        "peak": 45,
+        "patched": 389,
+        "fixed": 228,
+        "restored": 3
+      }
+    },
+    "one-north": {
+      "name": "one-north",
+      "at": [
+        -8260,
+        116,
+        -1471,
+        0.545592653589793
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -8199.838360530432,
+          116,
+          -1570.1036989504373
+        ],
+        "speed": 66.51860328683136,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 73.9,
+        "end": [
+          -6253.238735469456,
+          116,
+          -4776.718826462372
+        ],
+        "legs": [],
+        "seen": 79,
+        "overlays": 74,
+        "blocks": 10,
+        "stops": 12,
+        "peak": 29,
+        "patched": 274,
+        "fixed": 228,
+        "restored": 0
+      }
+    },
+    "toa-payoh": {
+      "name": "Toa Payoh",
+      "at": [
+        -1322,
+        105,
+        -5175,
+        0.085
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -1312.3211251198006,
+          105,
+          -5288.594749268641
+        ],
+        "speed": 66.55459528238629,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 29.4,
+        "end": [
+          -993.6877216734708,
+          105,
+          -9028.190727222078
+        ],
+        "legs": [],
+        "seen": 150,
+        "overlays": 75,
+        "blocks": 186,
+        "stops": 12,
+        "peak": 65,
+        "patched": 499,
+        "fixed": 0,
+        "restored": 3
+      }
+    },
+    "yishun": {
+      "name": "Yishun St 72",
+      "at": [
+        -2960,
+        72,
+        -16445,
+        2.771592653589793
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -2919.2312556672023,
+          72,
+          -16339.888846471662
+        ],
+        "speed": 66.57848943258064,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 31.6,
+        "end": [
+          -1561.578012173103,
+          72,
+          -12839.548062113141
+        ],
+        "legs": [],
+        "seen": 139,
+        "overlays": 57,
+        "blocks": 250,
+        "stops": 12,
+        "peak": 70,
+        "patched": 436,
+        "fixed": 0,
+        "restored": 76
+      }
+    }
+  },
+  "log": {
+    "requests": 85,
+    "bytes": 8684780,
+    "failed": 0,
+    "dropped": 5,
+    "ms": [
+      44,
+      367,
+      927,
+      1314,
+      1423,
+      176,
+      214,
+      145,
+      161,
+      306,
+      180,
+      140,
+      606,
+      280,
+      482,
+      980,
+      870,
+      464,
+      54,
+      209,
+      233,
+      56,
+      42,
+      56,
+      14,
+      23,
+      186,
+      300,
+      454,
+      88,
+      349,
+      81,
+      79,
+      173,
+      139,
+      110,
+      260,
+      245,
+      128,
+      138,
+      247,
+      219,
+      336,
+      398,
+      209,
+      352,
+      447,
+      122,
+      239,
+      71,
+      242,
+      122,
+      32,
+      431,
+      71,
+      95,
+      334,
+      916,
+      554,
+      479,
+      678,
+      423,
+      111,
+      250,
+      381,
+      66,
+      63,
+      127,
+      161,
+      495,
+      80,
+      134,
+      87,
+      200,
+      138,
+      365,
+      439,
+      565
+    ]
+  }
+}

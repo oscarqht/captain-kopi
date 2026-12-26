@@ -40,10 +40,21 @@ export function framePacer() {
   let next = 0, previous = 0;
   return {
     reset() { next = previous = 0; },
-    due(now, fps) {
+    due(now, fps, mobileFlight = false) {
       if (!fps) return true;
       const step = 1000 / fps, late = now - next, gap = now - previous;
       previous = now;
+      if (mobileFlight && fps === 60) {
+        // A whole-ms 60 Hz clock repeats 17, 16, 17. Restarting the budget
+        // on each 17 ms tick discards the 16 ms tick and blurs the picture
+        // as adaptive resolution steps down. Keep the display phase through
+        // rounding and a couple of ms of jitter, even on a faster display.
+        if (late < -3) return false;
+        if (!next || late >= step || gap > step * 1.5) next = now;
+        else if (Math.abs(late) < 1) next += late / 16; // follow gradual refresh drift
+        next += step;
+        return true;
+      }
       if (late < -0.5) return false;
       // Follow the small clock drift of e.g. a 59.94 Hz panel, but carry the
       // remainder on refresh rates that aren't multiples of the requested rate.

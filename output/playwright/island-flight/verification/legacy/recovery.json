@@ -1,0 +1,41 @@
+{
+  "profile": "touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [
+    "Map cell 2,0 did not load (not a piece of the map). Trying again."
+  ],
+  "scenery": "pilot",
+  "first": {
+    "standins": {
+      "737": 38.01,
+      "738": 41.84,
+      "745": 38.01,
+      "746": 38.01,
+      "749": 38.01,
+      "750": 38.01,
+      "751": 38.01,
+      "752": 38.01,
+      "754": 38.01,
+      "757": 38.01
+    },
+    "hidden": true,
+    "recovered": 14,
+    "retryMs": 5591,
+    "dropped": 1
+  },
+  "second": {
+    "toa": "idle",
+    "yishun": 14,
+    "failed": 1
+  }
+}

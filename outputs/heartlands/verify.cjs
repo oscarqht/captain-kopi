@@ -245,4 +245,6 @@ async function verify({ page, save, metadata, touch }) {
   save('checks.json', JSON.stringify({ ...metadata, entries, ...checks }, null, 2) + '\n');
   console.log('Released', checks.disposed, 'geometries.', metadata.warnings.slice(0, 2));
 }
-offline(root, out, profile, verify, intercept).catch(e => { release(); console.error(e); process.exitCode = 1; });
+// This check deliberately delays the pilots’ single remote cell. The shared
+// cells and the original starts on the full map are checked in island-flight.
+offline(root, out, profile, verify, intercept, 'pilot').catch(e => { release(); console.error(e); process.exitCode = 1; });

@@ -58,7 +58,7 @@ function dress(x, z, kind, road, top, lines, all, rnd, most) {
   return { trees, lamps: P.length ? { p: new Float32Array(P), c: new Float32Array(C) } : null };
 }
 
-// Only the two selected sectors hold builders. A dropped request id can
+// Only resident sectors hold builders. A dropped request id can
 // never match the next visit to the same sector.
 const builders = new Map();
 const JOBS = {
@@ -87,7 +87,7 @@ const JOBS = {
     if (signal.aborted) throw new DOMException('', 'AbortError');
     survey(near, 0.02);
     const district = estate && matchTiles(estate.sites, near, ghosts);
-    const top = heights([...near, ...ghosts], x, z, SIZE, district);
+    const top = heights([...near, ...ghosts], x, z, SIZE, lots ? null : district);
     const quarter = [0, 1, 2, 3].map(facades);
     const at = (px, pz) => quarter[(px > x + SIZE / 2 ? 1 : 0) + (pz > z + SIZE / 2 ? 2 : 0)];
     const originals = district ? baseWalls(district, near, at, colours, rnd) : [];
@@ -95,19 +95,22 @@ const JOBS = {
     const walls = quarter.map((q) => q.done()).filter(Boolean), deck = span(decks), { trees, lamps } = dress(x, z, kind, road, top, lines, near, rnd, most), map = await mini(kind, road), shore = new Uint8Array(PLANE * PLANE); for (let i = 0; i < shore.length; i++) shore[i] = kind[i * 4 + 2];
     if (signal.aborted) { map.close(); throw new DOMException('', 'AbortError'); }
     walls.push(...originals);
-    let scenery;
+    let scenery, removed;
     if (lots) {
       // Dress the original map first to preserve its tree and traffic seeds.
       // Only discard collision copies whose replacements are ready to draw.
-      const removed = new Set();
+      removed = new Set();
       scenery = buildScenery({ x, z, size: SIZE, lots, walks, near, ghosts, lines, trees, lamps, light }, removed);
-      if (removed.size) top.set(heights([...near, ...ghosts.filter(g => !removed.has(g))], x, z, SIZE));
+      if (removed.size || district)
+        top.set(heights([...near, ...ghosts.filter(g => !removed.has(g))], x, z, SIZE, district));
     }
     const extra = scenery ? [...scenery.meshes, ...scenery.patches].flatMap(buffers) : [];
     const drive = lay(streets, x + SIZE / 2, z + SIZE / 2);
     const out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, scenery, count: near.length };
     if (district) {
-      const detail = planTiles(district, { x, z, size: SIZE, near, ghosts, lines, trees, lamps, light, walks: estate.walks });
+      const detail = planTiles(district, { x, z, size: SIZE, near, ghosts, lines, trees, lamps, light,
+        walks: estate.walks, fill: estate.fill, trim: estate.trim, reservedWalks: walks, removed,
+        kind, gutter: GUTTER, traffic: streets });
       out.plan = detail.plan;
       extra.push(out.plan.base.buffer, ...out.plan.tiles.flatMap(buffers));
       builders.set(id, detail.builders);

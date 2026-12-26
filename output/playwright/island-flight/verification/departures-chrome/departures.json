@@ -1,0 +1,618 @@
+{
+  "profile": "low-touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "cpuSlowdown": 4,
+  "results": {
+    "r1": {
+      "startDelay": 502,
+      "maxStep": 3.49,
+      "clearance": 91.04,
+      "closest": [
+        27,
+        5,
+        50
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 4058,
+        "seconds": 68.98,
+        "fps": 58.83,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 500,
+        "over33": 16,
+        "over50": 3,
+        "avgCalls": 346,
+        "avgTriangles": 2110594
+      },
+      "steady": {
+        "frames": 3810,
+        "seconds": 63.98,
+        "fps": 59.55,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 66.6,
+        "over33": 10,
+        "over50": 1,
+        "avgCalls": 346,
+        "avgTriangles": 2106660
+      },
+      "min10": {
+        "start": 0.5,
+        "fps": 57.4
+      },
+      "min1": {
+        "start": 0.5,
+        "fps": 46
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "r2": {
+      "startDelay": 41,
+      "maxStep": 3.37,
+      "clearance": 16.49,
+      "closest": [
+        0,
+        51,
+        50
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 6376,
+        "seconds": 107.05,
+        "fps": 59.56,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 66.7,
+        "over33": 22,
+        "over50": 2,
+        "avgCalls": 323,
+        "avgTriangles": 1922633
+      },
+      "steady": {
+        "frames": 6096,
+        "seconds": 102.05,
+        "fps": 59.74,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 33.4,
+        "over33": 11,
+        "over50": 0,
+        "avgCalls": 323,
+        "avgTriangles": 1918922
+      },
+      "min10": {
+        "start": 0.017,
+        "fps": 58
+      },
+      "min1": {
+        "start": 0.5,
+        "fps": 46
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "r3": {
+      "startDelay": 68,
+      "maxStep": 3.49,
+      "clearance": 31.4,
+      "closest": [
+        1,
+        25,
+        49
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 5638,
+        "seconds": 94.61,
+        "fps": 59.59,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 66.7,
+        "over33": 14,
+        "over50": 3,
+        "avgCalls": 326,
+        "avgTriangles": 1761949
+      },
+      "steady": {
+        "frames": 5356,
+        "seconds": 89.61,
+        "fps": 59.77,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.4,
+        "over33": 11,
+        "over50": 0,
+        "avgCalls": 325,
+        "avgTriangles": 1763500
+      },
+      "min10": {
+        "start": 0.067,
+        "fps": 58.5
+      },
+      "min1": {
+        "start": 0.067,
+        "fps": 49
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "r4": {
+      "startDelay": 44,
+      "maxStep": 3.35,
+      "clearance": 34,
+      "closest": [
+        1,
+        29,
+        50
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 3800,
+        "seconds": 64.18,
+        "fps": 59.21,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 50,
+        "over33": 19,
+        "over50": 0,
+        "avgCalls": 320,
+        "avgTriangles": 1979067
+      },
+      "steady": {
+        "frames": 3524,
+        "seconds": 59.18,
+        "fps": 59.55,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.5,
+        "over33": 13,
+        "over50": 0,
+        "avgCalls": 320,
+        "avgTriangles": 1985917
+      },
+      "min10": {
+        "start": 0.033,
+        "fps": 56.8
+      },
+      "min1": {
+        "start": 0.75,
+        "fps": 45
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "r5": {
+      "startDelay": 52,
+      "maxStep": 3.48,
+      "clearance": 19.73,
+      "closest": [
+        75,
+        13,
+        33,
+        50
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 5867,
+        "seconds": 98.51,
+        "fps": 59.56,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 66.6,
+        "over33": 14,
+        "over50": 1,
+        "avgCalls": 347,
+        "avgTriangles": 1971983
+      },
+      "steady": {
+        "frames": 5584,
+        "seconds": 93.51,
+        "fps": 59.71,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.5,
+        "over33": 8,
+        "over50": 0,
+        "avgCalls": 345,
+        "avgTriangles": 1960730
+      },
+      "min10": {
+        "start": 0.033,
+        "fps": 57.9
+      },
+      "min1": {
+        "start": 0.033,
+        "fps": 50
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "r6": {
+      "startDelay": 32,
+      "maxStep": 3.19,
+      "clearance": 22.42,
+      "closest": [
+        26,
+        43,
+        41,
+        50
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 4451,
+        "seconds": 74.51,
+        "fps": 59.73,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 66.7,
+        "over33": 6,
+        "over50": 1,
+        "avgCalls": 312,
+        "avgTriangles": 1725074
+      },
+      "steady": {
+        "frames": 4155,
+        "seconds": 69.51,
+        "fps": 59.77,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 66.7,
+        "over33": 5,
+        "over50": 1,
+        "avgCalls": 311,
+        "avgTriangles": 1719972
+      },
+      "min10": {
+        "start": 0.017,
+        "fps": 58.7
+      },
+      "min1": {
+        "start": 5.833,
+        "fps": 51
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "r7": {
+      "startDelay": 59,
+      "maxStep": 3.49,
+      "clearance": 25.05,
+      "closest": [
+        135,
+        13,
+        41,
+        49
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 5833,
+        "seconds": 97.66,
+        "fps": 59.73,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 50,
+        "over33": 12,
+        "over50": 0,
+        "avgCalls": 328,
+        "avgTriangles": 1917251
+      },
+      "steady": {
+        "frames": 5536,
+        "seconds": 92.66,
+        "fps": 59.74,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.4,
+        "over33": 10,
+        "over50": 0,
+        "avgCalls": 327,
+        "avgTriangles": 1904525
+      },
+      "min10": {
+        "start": 22.249,
+        "fps": 59
+      },
+      "min1": {
+        "start": 50.781,
+        "fps": 51
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "r8": {
+      "startDelay": 41,
+      "maxStep": 3.48,
+      "clearance": 28.05,
+      "closest": [
+        97,
+        4,
+        8,
+        50
+      ],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 3946,
+        "seconds": 66.25,
+        "fps": 59.56,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 50.1,
+        "over33": 9,
+        "over50": 1,
+        "avgCalls": 339,
+        "avgTriangles": 3052216
+      },
+      "steady": {
+        "frames": 3658,
+        "seconds": 61.25,
+        "fps": 59.72,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.4,
+        "over33": 4,
+        "over50": 0,
+        "avgCalls": 335,
+        "avgTriangles": 3070103
+      },
+      "min10": {
+        "start": 0.033,
+        "fps": 58.3
+      },
+      "min1": {
+        "start": 0.05,
+        "fps": 51
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "tuas": {
+      "startDelay": 61,
+      "maxStep": 3.49,
+      "clearance": 35.4,
+      "closest": [],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 3310,
+        "seconds": 60.01,
+        "fps": 55.15,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 33.4,
+        "max": 50,
+        "over33": 91,
+        "over50": 0,
+        "avgCalls": 595,
+        "avgTriangles": 3989679
+      },
+      "steady": {
+        "frames": 3040,
+        "seconds": 55.01,
+        "fps": 55.26,
+        "p50": 16.7,
+        "p95": 33.3,
+        "p99": 33.4,
+        "max": 33.4,
+        "over33": 80,
+        "over50": 0,
+        "avgCalls": 594,
+        "avgTriangles": 4000271
+      },
+      "min10": {
+        "start": 43.382,
+        "fps": 51.2
+      },
+      "min1": {
+        "start": 51.665,
+        "fps": 45
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "marine-drive": {
+      "startDelay": 31,
+      "maxStep": 3.47,
+      "clearance": 37,
+      "closest": [],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 3554,
+        "seconds": 60.01,
+        "fps": 59.22,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 66.7,
+        "over33": 16,
+        "over50": 1,
+        "avgCalls": 362,
+        "avgTriangles": 2453721
+      },
+      "steady": {
+        "frames": 3275,
+        "seconds": 55.01,
+        "fps": 59.53,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.4,
+        "over33": 6,
+        "over50": 0,
+        "avgCalls": 362,
+        "avgTriangles": 2434628
+      },
+      "min10": {
+        "start": 0.017,
+        "fps": 57.8
+      },
+      "min1": {
+        "start": 0.083,
+        "fps": 40
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "macpherson": {
+      "startDelay": 55,
+      "maxStep": 3.21,
+      "clearance": 33,
+      "closest": [],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 3576,
+        "seconds": 60.01,
+        "fps": 59.59,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 49.9,
+        "over33": 8,
+        "over50": 0,
+        "avgCalls": 377,
+        "avgTriangles": 2023466
+      },
+      "steady": {
+        "frames": 3280,
+        "seconds": 55.01,
+        "fps": 59.62,
+        "p50": 16.7,
+        "p95": 16.7,
+        "p99": 16.8,
+        "max": 49.9,
+        "over33": 7,
+        "over50": 0,
+        "avgCalls": 375,
+        "avgTriangles": 2005799
+      },
+      "min10": {
+        "start": 25.999,
+        "fps": 58.8
+      },
+      "min1": {
+        "start": 34.549,
+        "fps": 50
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    },
+    "seafront": {
+      "startDelay": 33,
+      "maxStep": 2.15,
+      "clearance": 30.2,
+      "closest": [],
+      "missing": 0,
+      "unready": 0,
+      "failed": 0,
+      "all": {
+        "frames": 3566,
+        "seconds": 60.01,
+        "fps": 59.42,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 16.8,
+        "max": 33.4,
+        "over33": 12,
+        "over50": 0,
+        "avgCalls": 269,
+        "avgTriangles": 1588021
+      },
+      "steady": {
+        "frames": 3266,
+        "seconds": 55.01,
+        "fps": 59.37,
+        "p50": 16.7,
+        "p95": 16.8,
+        "p99": 33.3,
+        "max": 33.4,
+        "over33": 12,
+        "over50": 0,
+        "avgCalls": 269,
+        "avgTriangles": 1588238
+      },
+      "min10": {
+        "start": 4.066,
+        "fps": 56.4
+      },
+      "min1": {
+        "start": 6.516,
+        "fps": 45
+      },
+      "finalSize": [
+        390,
+        844
+      ]
+    }
+  }
+}

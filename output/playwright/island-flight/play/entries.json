@@ -1,0 +1,1201 @@
+{
+  "profile": "desktop",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently",
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  "entries": {
+    "r1": {
+      "name": "R1 · Toa Payoh",
+      "at": [
+        -1187,
+        92,
+        -5130,
+        0.0322
+      ],
+      "guide": {
+        "note": "To Ang Mo Kio",
+        "mini": 671,
+        "atlas": 1213,
+        "stops": 3,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ]
+      },
+      "state": {
+        "pos": [
+          -1182.2846313834373,
+          92,
+          -5276.389404026007
+        ],
+        "speed": 66.01737520611454,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 40.6,
+        "end": [
+          -1062.4992096910396,
+          92,
+          -8995.147770223071
+        ],
+        "legs": [
+          {
+            "metres": 2114,
+            "highest": 122.5,
+            "suggested": 140
+          },
+          {
+            "metres": 2063,
+            "highest": 51.4,
+            "suggested": 70
+          }
+        ],
+        "circuit": {
+          "altitude": 142.45,
+          "hud": 140,
+          "seconds": 68.5,
+          "margin": 91.04,
+          "closest": [
+            27,
+            5,
+            49
+          ]
+        },
+        "seen": 182,
+        "overlays": 90,
+        "blocks": 260,
+        "stops": 38,
+        "peak": 62,
+        "patched": 1608,
+        "fixed": 0,
+        "restored": 27
+      }
+    },
+    "r2": {
+      "name": "R2 · Yishun",
+      "at": [
+        -2447,
+        84,
+        -15917,
+        -0.6528
+      ],
+      "guide": {
+        "note": "To Woodlands",
+        "mini": 638,
+        "atlas": 2024,
+        "stops": 3,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ]
+      },
+      "state": {
+        "pos": [
+          -2542.6375865345835,
+          84.00000000380872,
+          -16042.076622987359
+        ],
+        "speed": 65.8652553079519,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 32.7,
+        "end": [
+          -4795.958896349985,
+          84,
+          -18989.012343027873
+        ],
+        "legs": [
+          {
+            "metres": 2744,
+            "highest": 51.3,
+            "suggested": 70
+          },
+          {
+            "metres": 3975,
+            "highest": 62.8,
+            "suggested": 80
+          }
+        ],
+        "circuit": {
+          "altitude": 84,
+          "hud": 82,
+          "seconds": 107,
+          "margin": 16.5,
+          "closest": [
+            0,
+            52,
+            49
+          ]
+        },
+        "seen": 288,
+        "overlays": 141,
+        "blocks": 517,
+        "stops": 53,
+        "peak": 64,
+        "patched": 2295,
+        "fixed": 0,
+        "restored": 311
+      }
+    },
+    "r3": {
+      "name": "R3 · Bedok",
+      "at": [
+        7856,
+        98,
+        -4238,
+        0.4763
+      ],
+      "guide": {
+        "note": "To Pasir Ris",
+        "mini": 641,
+        "atlas": 1760,
+        "stops": 3,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ]
+      },
+      "state": {
+        "pos": [
+          7934.72586137959,
+          98.00000000000058,
+          -4390.594034390852
+        ],
+        "speed": 65.68714168348724,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 31.4,
+        "end": [
+          9629.066720346795,
+          98,
+          -7674.728406151117
+        ],
+        "legs": [
+          {
+            "metres": 3638,
+            "highest": 66.6,
+            "suggested": 85
+          },
+          {
+            "metres": 2236,
+            "highest": 39.6,
+            "suggested": 55
+          }
+        ],
+        "circuit": {
+          "altitude": 98,
+          "hud": 96,
+          "seconds": 94.6,
+          "margin": 31.4,
+          "closest": [
+            1,
+            25,
+            50
+          ]
+        },
+        "seen": 212,
+        "overlays": 107,
+        "blocks": 254,
+        "stops": 47,
+        "peak": 59,
+        "patched": 1806,
+        "fixed": 0,
+        "restored": 30
+      }
+    },
+    "r4": {
+      "name": "R4 · Hougang",
+      "at": [
+        3730,
+        93,
+        -9481,
+        0.1524
+      ],
+      "guide": {
+        "note": "To Punggol",
+        "mini": 675,
+        "atlas": 1086,
+        "stops": 3,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ],
+        "picked": [
+          380,
+          0,
+          900,
+          720
+        ],
+        "custom": 0,
+        "restored": 1093
+      },
+      "state": {
+        "pos": [
+          3760.3780927066687,
+          93.00000000887374,
+          -9678.785715088425
+        ],
+        "speed": 65.38872289188285,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 34,
+        "end": [
+          4317.075308693358,
+          93,
+          -13303.330482097337
+        ],
+        "legs": [
+          {
+            "metres": 2233,
+            "highest": 59,
+            "suggested": 75
+          },
+          {
+            "metres": 1689,
+            "highest": 50,
+            "suggested": 65
+          }
+        ],
+        "circuit": {
+          "altitude": 93,
+          "hud": 91,
+          "seconds": 64.2,
+          "margin": 34,
+          "closest": [
+            1,
+            29,
+            50
+          ]
+        },
+        "seen": 199,
+        "overlays": 93,
+        "blocks": 369,
+        "stops": 36,
+        "peak": 66,
+        "patched": 1693,
+        "fixed": 0,
+        "restored": 220
+      }
+    },
+    "r5": {
+      "name": "R5 · Buona Vista",
+      "at": [
+        -7414,
+        112,
+        -2456,
+        -1.2358
+      ],
+      "guide": {
+        "note": "To Jurong East",
+        "mini": 737,
+        "atlas": 1753,
+        "stops": 4,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ]
+      },
+      "state": {
+        "pos": [
+          -7552.344975878072,
+          112.00000041087041,
+          -2504.16023748491
+        ],
+        "speed": 66.01708853887163,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 12.5,
+        "end": [
+          -11066.183271385346,
+          112.00000000000637,
+          -3727.3870711385757
+        ],
+        "legs": [
+          {
+            "metres": 1333,
+            "highest": 122.6,
+            "suggested": 140
+          },
+          {
+            "metres": 1544,
+            "highest": 77,
+            "suggested": 95
+          },
+          {
+            "metres": 3240,
+            "highest": 122.5,
+            "suggested": 140
+          }
+        ],
+        "circuit": {
+          "altitude": 147.45,
+          "hud": 145,
+          "seconds": 98.5,
+          "margin": 19.63,
+          "closest": [
+            75,
+            14,
+            34,
+            49
+          ]
+        },
+        "seen": 169,
+        "overlays": 125,
+        "blocks": 80,
+        "stops": 49,
+        "peak": 49,
+        "patched": 1377,
+        "fixed": 887,
+        "restored": 17
+      }
+    },
+    "r6": {
+      "name": "R6 · Jurong East W",
+      "at": [
+        -12723,
+        104,
+        -5316,
+        -0.8072
+      ],
+      "guide": {
+        "note": "To Boon Lay",
+        "mini": 674,
+        "atlas": 1213,
+        "stops": 4,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ]
+      },
+      "state": {
+        "pos": [
+          -12826.424330922393,
+          104.00000000001486,
+          -5415.010187235589
+        ],
+        "speed": 66.06571781572657,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 41.2,
+        "end": [
+          -15516.452011768151,
+          104,
+          -7990.227662409332
+        ],
+        "legs": [
+          {
+            "metres": 1494,
+            "highest": 108.4,
+            "suggested": 125
+          },
+          {
+            "metres": 1335,
+            "highest": 18,
+            "suggested": 35
+          },
+          {
+            "metres": 1772,
+            "highest": 56,
+            "suggested": 75
+          }
+        ],
+        "circuit": {
+          "altitude": 132.45,
+          "hud": 130,
+          "seconds": 74.5,
+          "margin": 22.42,
+          "closest": [
+            26,
+            43,
+            41,
+            49
+          ]
+        },
+        "seen": 192,
+        "overlays": 119,
+        "blocks": 198,
+        "stops": 40,
+        "peak": 56,
+        "patched": 1147,
+        "fixed": 136,
+        "restored": 46
+      }
+    },
+    "r7": {
+      "name": "R7 · Jurong East N",
+      "at": [
+        -12916,
+        118,
+        -5173,
+        0.434
+      ],
+      "guide": {
+        "note": "To Choa Chu Kang",
+        "mini": 809,
+        "atlas": 1786,
+        "stops": 4,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ]
+      },
+      "state": {
+        "pos": [
+          -12854.408077720158,
+          118.00000021686967,
+          -5305.892640669944
+        ],
+        "speed": 66.01737519333255,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 36.2,
+        "end": [
+          -11289.84957128625,
+          118.00000000000357,
+          -8681.6325706235
+        ],
+        "legs": [
+          {
+            "metres": 1948,
+            "highest": 116,
+            "suggested": 135
+          },
+          {
+            "metres": 1116,
+            "highest": 39.6,
+            "suggested": 55
+          },
+          {
+            "metres": 3003,
+            "highest": 60.5,
+            "suggested": 80
+          }
+        ],
+        "circuit": {
+          "altitude": 152.45,
+          "hud": 150,
+          "seconds": 97.7,
+          "margin": 25.05,
+          "closest": [
+            135,
+            13,
+            41,
+            49
+          ]
+        },
+        "seen": 199,
+        "overlays": 132,
+        "blocks": 151,
+        "stops": 48,
+        "peak": 47,
+        "patched": 1456,
+        "fixed": 240,
+        "restored": 46
+      }
+    },
+    "r8": {
+      "name": "R8 · Queenstown",
+      "at": [
+        -6133,
+        157,
+        -1243,
+        2.0335
+      ],
+      "guide": {
+        "note": "To Outram Park",
+        "mini": 732,
+        "atlas": 1183,
+        "stops": 4,
+        "bounds": [
+          380,
+          0,
+          900,
+          720
+        ]
+      },
+      "state": {
+        "pos": [
+          -6000.957544749781,
+          157.00000000006565,
+          -1177.1344984235245
+        ],
+        "speed": 66.00158516171543,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 41,
+        "end": [
+          -2672.4827941150857,
+          157,
+          483.1773953514528
+        ],
+        "legs": [
+          {
+            "metres": 1314,
+            "highest": 134,
+            "suggested": 150
+          },
+          {
+            "metres": 1221,
+            "highest": 184.4,
+            "suggested": 200
+          },
+          {
+            "metres": 1490,
+            "highest": 110,
+            "suggested": 125
+          }
+        ],
+        "circuit": {
+          "altitude": 212.45,
+          "hud": 210,
+          "seconds": 66.3,
+          "margin": 28.05,
+          "closest": [
+            97,
+            4,
+            8,
+            49
+          ]
+        },
+        "seen": 66,
+        "overlays": 51,
+        "blocks": 45,
+        "stops": 38,
+        "peak": 37,
+        "patched": 275,
+        "fixed": 674,
+        "restored": 0
+      }
+    },
+    "tuas": {
+      "name": "Tuas Ave 12",
+      "at": [
+        -23797,
+        64,
+        -5560,
+        1.7179
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -23685.979162135507,
+          64.00000033463351,
+          -5543.549595957323
+        ],
+        "speed": 66.58824415123416,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 35.4,
+        "end": [
+          -19971.613799869974,
+          64.00000000005168,
+          -4993.177142040365
+        ],
+        "legs": [],
+        "seen": 69,
+        "overlays": 69,
+        "blocks": 0,
+        "stops": 12,
+        "peak": 23,
+        "patched": 173,
+        "fixed": 0,
+        "restored": 0
+      }
+    },
+    "marine-drive": {
+      "name": "Marine Drive",
+      "at": [
+        5738,
+        87,
+        -2186,
+        -0.3505
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          5699.8449734690475,
+          87,
+          -2290.3641281858704
+        ],
+        "speed": 66.60954306458412,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 37,
+        "end": [
+          4410.145735939517,
+          87,
+          -5818.033973665953
+        ],
+        "legs": [],
+        "seen": 93,
+        "overlays": 67,
+        "blocks": 91,
+        "stops": 12,
+        "peak": 37,
+        "patched": 324,
+        "fixed": 0,
+        "restored": 0
+      }
+    },
+    "macpherson": {
+      "name": "MacPherson",
+      "at": [
+        3179,
+        92,
+        -4576,
+        1.4382
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          3299.0252636849928,
+          92,
+          -4592.008840577196
+        ],
+        "speed": 66.42506989884897,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 33,
+        "end": [
+          7012.206462984598,
+          92,
+          -5087.268955229456
+        ],
+        "legs": [],
+        "seen": 126,
+        "overlays": 73,
+        "blocks": 186,
+        "stops": 12,
+        "peak": 44,
+        "patched": 416,
+        "fixed": 0,
+        "restored": 0
+      }
+    },
+    "seafront": {
+      "name": "East Coast shore",
+      "at": [
+        7727,
+        43,
+        -2285,
+        1.29
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          7832.708113865544,
+          43,
+          -2315.487984989604
+        ],
+        "speed": 66.6309091806661,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 30.2,
+        "end": [
+          11442.695630464674,
+          43,
+          -3356.6686587713275
+        ],
+        "legs": [],
+        "seen": 47,
+        "overlays": 47,
+        "blocks": 0,
+        "stops": 12,
+        "peak": 15,
+        "patched": 83,
+        "fixed": 0,
+        "restored": 0
+      }
+    }
+  },
+  "log": {
+    "requests": 401,
+    "bytes": 37441032,
+    "failed": 0,
+    "dropped": 2,
+    "ms": [
+      234,
+      46,
+      91,
+      493,
+      151,
+      357,
+      496,
+      185,
+      435,
+      505,
+      142,
+      194,
+      214,
+      269,
+      204,
+      212,
+      352,
+      248,
+      374,
+      6,
+      1247,
+      1497,
+      1370,
+      217,
+      38,
+      28,
+      151,
+      52,
+      71,
+      137,
+      146,
+      67,
+      124,
+      195,
+      124,
+      99,
+      97,
+      32,
+      154,
+      202,
+      249,
+      180,
+      113,
+      194,
+      135,
+      262,
+      338,
+      424,
+      229,
+      388,
+      531,
+      101,
+      160,
+      83,
+      105,
+      151,
+      323,
+      56,
+      78,
+      110,
+      144,
+      228,
+      45,
+      77,
+      69,
+      104,
+      135,
+      218,
+      103,
+      118,
+      461,
+      521,
+      577,
+      189,
+      74,
+      109,
+      253,
+      37,
+      71,
+      93,
+      214,
+      79,
+      48,
+      200,
+      95,
+      39,
+      72,
+      104,
+      217,
+      417,
+      443,
+      74,
+      169,
+      252,
+      325,
+      128,
+      66,
+      149,
+      225,
+      23,
+      122,
+      186,
+      24,
+      91,
+      131,
+      6,
+      9,
+      142,
+      92,
+      66,
+      53,
+      82,
+      81,
+      19,
+      39,
+      71,
+      65,
+      62,
+      94,
+      195,
+      54,
+      137,
+      152,
+      207,
+      72,
+      169,
+      261,
+      62,
+      60,
+      40,
+      33,
+      103,
+      50,
+      59,
+      128,
+      177,
+      171,
+      282,
+      364,
+      201,
+      350,
+      479,
+      144,
+      192,
+      96,
+      166,
+      114,
+      161,
+      186,
+      52,
+      35,
+      38,
+      143,
+      240,
+      318,
+      39,
+      223,
+      283,
+      356,
+      92,
+      36,
+      212,
+      358,
+      519,
+      229,
+      290,
+      504,
+      97,
+      160,
+      67,
+      104,
+      156,
+      48,
+      116,
+      154,
+      213,
+      224,
+      306,
+      39,
+      197,
+      69,
+      61,
+      100,
+      171,
+      6,
+      72,
+      42,
+      110,
+      194,
+      299,
+      348,
+      122,
+      144,
+      59,
+      131,
+      103,
+      86,
+      199,
+      159,
+      230,
+      463,
+      71,
+      133,
+      98,
+      150,
+      73,
+      59,
+      106,
+      80,
+      112,
+      161,
+      192,
+      97,
+      80,
+      195,
+      143,
+      461,
+      689,
+      318,
+      206,
+      62,
+      65,
+      151,
+      262,
+      174,
+      289,
+      48,
+      57,
+      161,
+      64,
+      115,
+      170,
+      38,
+      54,
+      86,
+      92,
+      151,
+      330,
+      77,
+      82,
+      152,
+      206,
+      184,
+      262,
+      435,
+      242,
+      98,
+      47,
+      155,
+      125,
+      166,
+      328,
+      488,
+      718,
+      91,
+      86,
+      152,
+      196,
+      225,
+      32,
+      62,
+      121,
+      56,
+      119,
+      57,
+      48,
+      68,
+      107,
+      116,
+      144,
+      57,
+      130,
+      190,
+      107,
+      167,
+      355,
+      52,
+      119,
+      68,
+      235,
+      64,
+      106,
+      36,
+      81,
+      64,
+      118,
+      218,
+      40,
+      148,
+      307,
+      179,
+      230,
+      265,
+      56,
+      73,
+      91,
+      147,
+      37,
+      89,
+      130,
+      10,
+      47,
+      86,
+      42,
+      34,
+      22,
+      66,
+      29,
+      46,
+      144,
+      301,
+      360,
+      198,
+      37,
+      77,
+      19,
+      40,
+      65,
+      184,
+      256,
+      493,
+      113,
+      165,
+      36,
+      70,
+      22,
+      52,
+      71,
+      199,
+      258,
+      425,
+      33,
+      110,
+      56,
+      122,
+      154,
+      19,
+      51,
+      81,
+      44,
+      62,
+      108,
+      57,
+      120,
+      196,
+      7,
+      32,
+      53,
+      97,
+      185,
+      48,
+      36,
+      291,
+      321,
+      24,
+      136,
+      225,
+      268,
+      129,
+      148,
+      230,
+      298,
+      164,
+      31,
+      63,
+      134,
+      43,
+      70,
+      143,
+      202,
+      208,
+      82,
+      156,
+      281,
+      28,
+      71,
+      193,
+      157,
+      74,
+      167,
+      233,
+      323,
+      105,
+      39,
+      122,
+      231,
+      271,
+      293,
+      41,
+      132,
+      34,
+      42,
+      144,
+      44,
+      33,
+      67,
+      127
+    ]
+  }
+}

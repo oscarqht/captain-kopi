@@ -19,6 +19,7 @@ import { createPost } from './post.js';
 import { createFlight, createInput } from './flight.js';
 import { createGates, createEffects, ROUTE, FINISH } from './rounds.js';
 import { STARTS } from './starts.js';
+import { drawSceneryRoute } from './island/scenery/routes.js';
 import { createGuide } from './guide.js';
 import { createAtlas } from './atlas.js';
 import { PLACES, metres } from './places.js';
@@ -106,7 +107,7 @@ async function boot() {
   setSky('clear'); post.setWeather(weather);
   const skyTalk = { light: 'Bit of drizzle. Good for the orchids.', heavy: 'Now it is raining cats and otters!', storm: 'Hold tight! Sumatra squall coming through.', snow: 'Snow? In Singapore? Who left the freezer open?', front: 'Smell that? Rain on the way.' };
   const fmt = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
-  const showBest = () => { const b = store.get('best', 0); $('fpTour').textContent = b ? `Best rounds ${fmt(b)}` : 'No rounds yet'; $('fpFree').textContent = `${S.stamps.size} of ${SIGHTS.length} postcards`; };
+  const showBest = () => { const b = store.get('best', 0); $('fpTour').textContent = b ? `Best rounds ${fmt(b)}` : 'No rounds yet'; showFlightNote(); };
 
   /** One button with a picture for each thing to choose from. The pictures are taken while the game loads. */
   const cards = (id, list, choose) => list.map((d) => { const b = document.createElement('button'), c = document.createElement('canvas'); c.width = CARD[0] / 2; c.height = CARD[1] / 2; b.append(c, d.name); b.dataset.id = d.id; b.onclick = () => choose(d.id); $(id).append(b); return b; });
@@ -125,7 +126,13 @@ async function boot() {
   // ---------------------------------------------------------------- choosing where a free flight starts
   const place = (id) => STARTS.find((p) => p.id === id) || STARTS[0], showStart = dropdowns('start', STARTS.map((p) => p.id), (id) => place(id).name, (id) => { from = place(id); store.set('start', id); tellStart(); });
   let from = place(store.get('start', 'bay')), offered = null; const ahead = { pos: V(0, 0, 0), fwd: V(0, 0, 0), speed: 70 }; // offered: whether the page lets one choose the places that take the island's map
-  const origin = () => (from.far && !island.charted ? STARTS[0] : from), tellStart = () => { showStart(origin().id); $('fpFrom').textContent = `From ${origin().name}`; };
+  const origin = () => (from.far && !island.charted ? STARTS[0] : from);
+  let route;
+  function showFlightNote() {
+    const trip = origin().route;
+    $('fpFree').textContent = trip ? 'To ' + trip.name.split(' → ').at(-1) : `${S.stamps.size} of ${SIGHTS.length} postcards`;
+  }
+  const tellStart = () => { showStart(origin().id); $('fpFrom').textContent = `From ${origin().name}`; showFlightNote(); };
   /** Every frame of the flight page: offers the places there is a map of, and has it fetched round the one chosen, to be there when the flight begins. */
   function scout(dt) {
     const on = island.charted; if (on !== offered) { offered = on; for (const o of $('fpStart').options) { const p = place(o.value); o.disabled = !!p.far && !on; o.text = p.name + (o.disabled ? ' (needs the full map)' : ''); } tellStart(); }
@@ -139,6 +146,7 @@ async function boot() {
   function moor(choosing) { if (S.mode !== 'title') aside = +choosing; S.mode = 'title'; S.choosing = choosing; S.paused = false; S.done = false; gates.group.visible = false; fly.set(BAY.x, fly.rig.float, BAY.z, BAY_HEADING, 0, 0, true); greet(); talkTo.classList.remove('on'); showBest(); setScreen(choosing ? 'flight-pick' : 'title'); }
   const title = () => moor(false), hangar = () => { moor(true); island.start(); $('goFree').focus(); }, home = () => { title(); $('goFlight').focus(); };
   function start(kind) {
+    route = kind === 'free' ? origin().route : null;
     audio.start(); S.mode = 'play'; S.kind = kind; S.paused = false; S.done = false; S.clock = 0; S.gate = 0; S.hint = 0; S.cam = 0; S.away = 0; input.look.x = input.look.y = 0; fleet.seat(); captain.say('fly', 0, 0); $('mapKey').hidden = $('setTarget').hidden = kind !== 'free';
     if (kind === 'tour') { fly.set(120, 190, 2650, -0.05, 72, 0.62); gates.group.visible = true; gates.reset(); say('Rounds first, kopi after. Follow the lifebuoys!', 'wave'); } else { const p = origin(); fly.set(...p.at, 70, 0.58); gates.group.visible = false; say(p.hello || (fleet.id === 'plane' ? 'No plan, no hurry. Best kind of flying.' : fleet.def.hello), 'wave'); }
     guide.set(guide.target); camPos.copy(fly.pos).addScaledVector(fly.fwd, -26).add(V(0, 9, 0)); setScreen('play'); canvas.focus?.(); document.activeElement?.blur?.();
@@ -166,6 +174,7 @@ async function boot() {
   const drawMap = () => {
     const W = 360, k = 0.13 / (S.kind === 'free' && island.state === 'open' ? 1 + 1.9 * smoothstep(fly.pos.y, 380, 1300) : 1), unit = 0.13 / k; map.setTransform(1, 0, 0, 1, 0, 0); map.fillStyle = 'rgb(23,80,120)'; map.fillRect(0, 0, W, W); map.translate(W / 2, W / 2); map.rotate(-fly.heading); map.scale(k, k); map.translate(-fly.pos.x, -fly.pos.z); island.drawMap(map); map.drawImage(chart, CORE.x, CORE.z, CORE.w, CORE.h); island.drawSectors(map, fly.pos.x, fly.pos.z, W / 2 / k + 60, unit);
     for (const s of SIGHTS) { map.fillStyle = S.stamps.has(s.id) ? '#0b57c9' : '#fff'; map.strokeStyle = '#0c2350'; map.lineWidth = 16 * unit; map.beginPath(); map.arc(s.x, s.z, 52 * unit, 0, 7); map.fill(); map.stroke(); }
+    if (S.kind === 'free' && !guide.target) drawSceneryRoute(map, route, 2 / k);
     guide.drawMap(map, W / 2 / k, unit, S.kind === 'free');
     if (S.kind === 'tour' && !S.done) { const g = ROUTE[S.gate] || FINISH; map.strokeStyle = '#d8322c'; map.lineWidth = 44; map.beginPath(); map.arc(g[0], g[2], 95, 0, 7); map.stroke(); map.lineWidth = 16; map.setLineDash([60, 50]); map.beginPath(); map.moveTo(fly.pos.x, fly.pos.z); map.lineTo(g[0], g[2]); map.stroke(); map.setLineDash([]); }
     map.setTransform(1, 0, 0, 1, W / 2, W / 2); map.fillStyle = '#d8322c'; map.strokeStyle = '#fff'; map.lineWidth = 4; map.beginPath(); map.moveTo(0, -19); map.lineTo(14, 15); map.lineTo(0, 7); map.lineTo(-14, 15); map.closePath(); map.fill(); map.stroke();
@@ -174,7 +183,7 @@ async function boot() {
   // ---------------------------------------------------------------- what is around, and a target to fly to
   const within = (x, z) => { const out = island.beyond(x, z); return out ? out[0] <= 0 : Math.hypot(x + 400, z) < 9000; }; // as far as simulate() lets a free flight go
   const guide = createGuide({ camera, fly, open: () => island.charted, tap: (p) => playing() && S.kind === 'free' && aimAt(p) });
-  const atlas = createAtlas({ island, chart, fly, guide, within, go: (p) => { closeMap(true); aimAt(p); }, drop: () => guide.set(null), back: () => closeMap() });
+  const atlas = createAtlas({ island, chart, fly, guide, within, route: () => route, go: (p) => { closeMap(true); aimAt(p); }, drop: () => guide.set(null), back: () => closeMap() });
   const called = ({ name }) => name.replace(/^(The|Your) /, (w) => w.toLowerCase()), aimAt = (p) => { guide.set(p); audio.chime(0); say(`${any(['Course set for', 'Next stop:'])} ${called(p)}. Follow the gold arrow.`, 'wave'); };
   /** The big map opens over a free flight or its pause sheet, and closes to the same, or straight to the flight once a target is set. */
   let sheet = false; const openMap = () => { if (S.mode !== 'play' || S.kind !== 'free' || atlas.open) return; sheet = S.paused; S.paused = true; setScreen('map'); atlas.show(true, input.touch.on); }, closeMap = (off) => { atlas.show(false); pause(sheet && !off); };
@@ -360,8 +369,10 @@ async function boot() {
       env.sun.shadow.skip = !refresh && frame % interval !== 0;
     } else {
       const stagger = S.mode === 'play' && !S.manual && !redraw && (graphics !== 'full' || light || post.ratio <= 0.8);
-      // At cruising altitude the distant view changes slowly. Keep close shadows live.
-      const interval = graphics === 'balanced' && fly.pos.y > 150 ? 4 : 2;
+      // Keep the faster reflections close to the water and around the bay.
+      // On lighter devices we can stagger them earlier over the outer districts.
+      const outer = light && S.kind === 'free' && field.sector?.(fly.pos.x, fly.pos.z)?.core === false;
+      const interval = graphics === 'balanced' && fly.pos.y > (outer ? 36 : 150) ? 4 : 2;
       env.sun.shadow.skip = stagger && frame % interval !== 0;
       if (!stagger || frame % interval === 1) refl.render(renderer, scene, camera, island.group.visible ? [...hideRefl, ...island.hidden] : hideRefl);
     }
@@ -416,7 +427,7 @@ async function boot() {
     }
     const rate = S.mode === 'title' ? (S.choosing ? 30 : 20)
       : street.mode === 'pick' ? 30 : GRAPHICS[S.mode === 'street' ? streetGraphics : graphics].fps;
-    if (!pacer.due(now, rate)) return;
+    if (!pacer.due(now, rate, light && S.mode === 'play' && S.kind === 'free')) return;
     const raw = last ? Math.min(0.25, (now - last) / 1000) : 1 / 60;
     if (!paused && last && (playing() || street.mode === 'play')) adapt(raw);
     last = now;

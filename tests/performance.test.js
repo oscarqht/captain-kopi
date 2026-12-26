@@ -49,6 +49,36 @@ test('game cadence respects the chosen rate on standard and high-refresh panels'
   }
 });
 
+test('a balanced mobile flight uses all 60 display ticks even with whole-ms timestamps and jitter', () => {
+  for (const offsets of [[0], [0, -1, 1, 0, 2, -1, -2, 0]]) {
+    const pacer = framePacer();
+    for (let i = 0; i < 3600; i++) {
+      const t = 5000 + Math.round(1000 * i / 60) + offsets[i % offsets.length];
+      assert.ok(pacer.due(t, 60, true), 'missed display tick ' + i);
+    }
+  }
+});
+
+test('mobile pacing keeps high refresh capped and does not replay a stall or change low power', () => {
+  for (const hz of [30, 59.94, 60.002, 62.5, 75, 90, 119.88, 120, 144, 240]) {
+    const pacer = framePacer(), ticks = Math.round(hz * 120);
+    const frames = [];
+    for (let i = 0; i < ticks; i++) {
+      const t = 5000 + Math.round(1000 * i / hz);
+      if (pacer.due(t, 60, true)) frames.push(t);
+    }
+    const expected = hz === 119.88 ? Math.ceil(ticks / 2) : Math.min(ticks, 7200);
+    assert.equal(frames.length, expected, hz + ' Hz');
+    if (hz === 119.88 || hz === 120) {
+      for (let i = 1; i < frames.length; i++) assert.ok([16, 17].includes(frames[i] - frames[i - 1]));
+    }
+  }
+  const paced = framePacer();
+  assert.deepEqual([100, 116, 224, 232, 241, 249].filter(t => paced.due(t, 60, true)), [100, 116, 224, 241]);
+  paced.reset();
+  assert.deepEqual([250, 267, 283, 300, 317].filter(t => paced.due(t, 30, true)), [250, 283, 317]);
+});
+
 test('fractional refresh drift does not turn 30 fps into alternating long and short frames', () => {
   for (const hz of [59.94, 60.002, 119.88, 120.004]) {
     const pacer = framePacer(), stride = Math.round(hz / 30);

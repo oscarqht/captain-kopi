@@ -1,0 +1,59 @@
+{
+  "profile": "desktop",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "samples": {
+    "full": {
+      "fill": 180,
+      "trim": 93,
+      "sites": 5978,
+      "street": 10,
+      "pilot": 4,
+      "peer": 9,
+      "visible": true,
+      "failed": 0
+    },
+    "pilot": {
+      "fill": 0,
+      "trim": 0,
+      "sites": 54,
+      "street": 0,
+      "pilot": 4,
+      "peer": 0,
+      "visible": true,
+      "failed": 0
+    },
+    "routes": {
+      "fill": 28,
+      "trim": 93,
+      "sites": 4212,
+      "street": 10,
+      "pilot": 4,
+      "peer": 6,
+      "visible": true,
+      "failed": 0
+    },
+    "hold": {
+      "fill": 179,
+      "trim": 0,
+      "sites": 5822,
+      "street": 0,
+      "pilot": 4,
+      "peer": 8,
+      "visible": true,
+      "failed": 0
+    }
+  },
+  "tour": true,
+  "street": true
+}

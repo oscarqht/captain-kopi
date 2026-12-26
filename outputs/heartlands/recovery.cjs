@@ -88,4 +88,4 @@ async function check({ page, save, metadata }) {
   save('recovery.json', JSON.stringify({ ...metadata, first, second }, null, 2) + '\n');
   console.log(first, second);
 }
-offline(root, out, 'touch', check, intercept).catch(e => { release(); console.error(e); process.exitCode = 1; });
+offline(root, out, 'touch', check, intercept, 'pilot').catch(e => { release(); console.error(e); process.exitCode = 1; });

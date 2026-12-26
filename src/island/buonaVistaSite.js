@@ -7,6 +7,7 @@ export const FINISH = {
   grille: 6, paving: 7, bricks: 8, grass: 9, stone: 10, vent: 11,
   brickwork: 12, office: 13, tiles: 14, walkup: 15, gallery: 16,
   home: 17, veranda: 18, stall: 19, deck: 20, mall: 21,
+  sheet: 22, solar: 23, shutter: 24, shophouse: 25, cycle: 26, drum: 27, cap: 28,
 };
 
 // The small one-metre patches are resident only with their flight sector.

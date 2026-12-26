@@ -96,6 +96,68 @@ export function vistaMaterial() {
           float interior=.018+.44*step(.57,suite)*(.54+.46*pane);
           lamps=mix(vec3(.72,.85,1.),light,pane)*uNight*interior*(1.-bars)*(1.-spandrel);
           finishR=.21; finishM=.27;
+        } else if(kind==${M.shophouse}){
+          // A plaster surround, a half-round fanlight and two timber leaves.
+          // Each bay has its own louvres and a recessed pair of tall panes.
+          vec2 p=fract(vAt);
+          float x=abs(p.x-.5), y=p.y;
+          float blur=max(dx,dy);
+          float arch=length(vec2(x,max(0.,y-.686)*1.43));
+          float frame=(1.-smoothstep(.304-blur,.304+blur,arch))*inset(y,.096,.96,dy);
+          float window=(1.-smoothstep(.266-blur,.266+blur,arch))*inset(y,.136,.96,dy);
+          float pane=hash21(floor(vAt)+seed);
+          float leaf=inset(x,.127,.246,dx)*inset(y,.156,.652,dy);
+          float bars=max(stripe(u-.5,1.,.012,dx),stripe(v-.676,1.,.015,dy));
+          float grille=(1.-smoothstep(.016,.028+blur,abs(x-1.34*(y-.68))))*step(.68,y);
+          vec3 timber=mix(vec3(.023,.107,.091),vec3(.147,.041,.017),step(.55,hash11(seed)));
+          vec3 recess=vec3(.024,.091,.094)*(.77+.35*pane);
+          recess=mix(recess,timber*(1.-.52*stripe(v,.043,.009,dy)),leaf);
+          vec3 stucco=vec3(.91,.862,.732);
+          c=mix(c*(.89+.15*grain),stucco,max(frame,stripe(v-.062,1.,.027,dy)));
+          c=mix(c,mix(recess,stucco,max(bars,grille)),window);
+          lamps=light*uNight*step(.53,pane)*window*(1.-max(leaf,bars))*.31;
+        } else if(kind==${M.cycle}){
+          // Painted two-way cycle track. u is cumulative distance along
+          // the way so the dashes and chevrons survive cuts at tile edges.
+          float dash=stripe(v-1.5,4.,.042,dy)*stripe(u,5.,.92,dx);
+          vec2 arrow=vec2(mod(u+8.,21.)-10.5,mod(v,1.5)-.75);
+          float chevron=abs(arrow.x+sign(v-1.5)*abs(arrow.y)*1.32);
+          float mark=(1.-smoothstep(.056,.095+dx,chevron))*inset(arrow.y,-.37,.37,dy);
+          c*=.88+.18*grain+.095*vnoise(vWp.xz*5.7);
+          c=mix(c,vec3(.93,.84,.66),.93*max(dash,mark)*(1.-smoothstep(55.,177.,dist)));
+          finishR=.89-.62*uWet;
+        } else if(kind==${M.drum}){
+          // u follows the circumference. Offset plate seams on alternate courses.
+          float seam=max(stripe(v-.62,2.4,.024,dy),stripe(u+5.*mod(floor((v-.62)/2.4),2.),10.,.016,dx));
+          float band=seed/3.-v;
+          float hoop=max(stripe(v-.65,64.,.115,dy),inset(band,.22,.44,dy));
+          c*=.96+.06*grain-.19*seam-.42*hoop;
+          c*=.59+.41*smoothstep(.48,1.03,v);
+          finishR=.48-.25*uWet; finishM=.08;
+        } else if(kind==${M.cap}){
+          // Each wedge runs out from the centre in metres. Keep the dark
+          // perimeter seal and rolled lip visible from above.
+          float seal=inset(seed/3.-v,.11,.42,dy);
+          float seam=1.-smoothstep(.02,.04+dx+.5*dy,.5*v-abs(u));
+          c*=.95+.065*grain-.14*stripe(v,3.5,.024,dy)-.17*seam-.56*seal;
+          c=mix(vec3(.58,.6,.58),c,smoothstep(.43,.64+dy,v));
+          finishR=.51-.23*uWet; finishM=.13;
+        } else if(kind==${M.sheet}){
+          float rib=stripe(u,.33,.032,dx);
+          float join=max(stripe(u,3.3,.039,dx),stripe(v,12.,.047,dy));
+          c*=(.93+.08*grain+.14*rib)*(1.-.46*join);
+          finishR=.46-.23*uWet; finishM=.19;
+        } else if(kind==${M.solar}){
+          float panel=max(stripe(u,1.07,.027,dx),stripe(v,1.82,.029,dy));
+          float grid=max(stripe(u,.17833,.006,dx),stripe(v,.182,.006,dy));
+          c*=.72+.44*hash21(floor(vAt/vec2(1.07,1.82)))+.34*grid;
+          c=mix(c,vec3(.39,.42,.43),panel);
+          finishR=.23; finishM=.23;
+        } else if(kind==${M.shutter}){
+          float slat=stripe(v,.16,.024,dy);
+          float arch=inset(v,2.45,3.11,dy)*inset(abs(fract(u*.25)-.5),.025,.44,dx*.25);
+          c=mix(c*(.92+.1*grain-.45*slat),vec3(.04,.07,.08),arch);
+          lamps=light*arch*.26*uNight;
         } else if(kind==${M.tiles}){
           float rib=stripe(u,.245,.034,dx), course=stripe(v,.31,.015,dy);
           c*=(.82+.19*grain+.22*rib)*(1.-.41*course);

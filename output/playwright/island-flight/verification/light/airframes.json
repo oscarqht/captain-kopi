@@ -1,0 +1,653 @@
+{
+  "profile": "touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "vehicles": {
+    "plane": {
+      "min": [
+        -6.74500000089407,
+        -2.7876646518707275,
+        -4.809999990463257
+      ],
+      "max": [
+        6.74500000089407,
+        3.332686048277029,
+        5.980000019073486
+      ],
+      "neutral": {
+        "r1": {
+          "margin": 37.81,
+          "atSecond": 43.6,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 29.91,
+          "atSecond": 39.85,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 28.61,
+          "atSecond": 32.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 31.21,
+          "atSecond": 19.4,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 9.71,
+          "atSecond": 1.05,
+          "steps": 3600,
+          "side": 1.92,
+          "cell": [
+            -8281,
+            -2768,
+            116.6
+          ]
+        },
+        "r6": {
+          "margin": 38.41,
+          "atSecond": 18,
+          "steps": 3600,
+          "side": 6.24,
+          "cell": [
+            -13076,
+            -5635,
+            108.4
+          ]
+        },
+        "r7": {
+          "margin": 33.41,
+          "atSecond": 13.95,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 38.21,
+          "atSecond": 5.6,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "tuas": {
+          "margin": 32.61,
+          "atSecond": 9,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "marine-drive": {
+          "margin": 34.21,
+          "atSecond": 0.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "macpherson": {
+          "margin": 30.21,
+          "atSecond": 3.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "seafront": {
+          "margin": 27.41,
+          "atSecond": 11.2,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        }
+      },
+      "guided": {
+        "r1": {
+          "margin": 88.25,
+          "atSecond": 43.9,
+          "steps": 4110,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 13.62,
+          "atSecond": 50,
+          "steps": 6423,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 28.61,
+          "atSecond": 32.05,
+          "steps": 5675,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 31.21,
+          "atSecond": 19.4,
+          "steps": 3852,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 14.07,
+          "atSecond": 1.05,
+          "steps": 5911,
+          "side": null,
+          "cell": null
+        },
+        "r6": {
+          "margin": 19.46,
+          "atSecond": 7.25,
+          "steps": 4471,
+          "side": null,
+          "cell": null
+        },
+        "r7": {
+          "margin": 22.26,
+          "atSecond": 24.35,
+          "steps": 5861,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 25.26,
+          "atSecond": 34,
+          "steps": 3976,
+          "side": null,
+          "cell": null
+        }
+      },
+      "failed": 0
+    },
+    "roadster": {
+      "min": [
+        -2.547062279295427,
+        -5.091999809265137,
+        -4.889999866485596
+      ],
+      "max": [
+        2.547062279295427,
+        3.042686048277029,
+        7.68
+      ],
+      "neutral": {
+        "r1": {
+          "margin": 35.51,
+          "atSecond": 43.6,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 27.61,
+          "atSecond": 39.85,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 26.31,
+          "atSecond": 32.1,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 28.91,
+          "atSecond": 19.5,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 7.41,
+          "atSecond": 1.1,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r6": {
+          "margin": 36.11,
+          "atSecond": 18.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r7": {
+          "margin": 31.11,
+          "atSecond": 13.95,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 54.91,
+          "atSecond": 39.25,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "tuas": {
+          "margin": 30.31,
+          "atSecond": 9,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "marine-drive": {
+          "margin": 31.91,
+          "atSecond": 0.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "macpherson": {
+          "margin": 27.91,
+          "atSecond": 3.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "seafront": {
+          "margin": 25.11,
+          "atSecond": 11.2,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        }
+      },
+      "guided": {
+        "r1": {
+          "margin": 85.8,
+          "atSecond": 44,
+          "steps": 4110,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 11.31,
+          "atSecond": 50,
+          "steps": 6423,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 34.91,
+          "atSecond": 28.25,
+          "steps": 5675,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 28.91,
+          "atSecond": 19.5,
+          "steps": 3852,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 12.13,
+          "atSecond": 1.05,
+          "steps": 5911,
+          "side": null,
+          "cell": null
+        },
+        "r6": {
+          "margin": 66.37,
+          "atSecond": 0.2,
+          "steps": 4471,
+          "side": null,
+          "cell": null
+        },
+        "r7": {
+          "margin": 19.81,
+          "atSecond": 24.35,
+          "steps": 5861,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 22.81,
+          "atSecond": 34.1,
+          "steps": 3976,
+          "side": null,
+          "cell": null
+        }
+      },
+      "failed": 0
+    },
+    "carpet": {
+      "min": [
+        -2.2581320063798183,
+        -1.3334037022023129,
+        -3.1051483154296875
+      ],
+      "max": [
+        2.2951889302316406,
+        2.8500079978384973,
+        3.6700692176818848
+      ],
+      "neutral": {
+        "r1": {
+          "margin": 39.27,
+          "atSecond": 43.6,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 31.37,
+          "atSecond": 39.95,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 38.67,
+          "atSecond": 28.3,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 32.67,
+          "atSecond": 19.55,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 15.57,
+          "atSecond": 1.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r6": {
+          "margin": 39.87,
+          "atSecond": 18.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r7": {
+          "margin": 34.87,
+          "atSecond": 14,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 58.67,
+          "atSecond": 39.3,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "tuas": {
+          "margin": 34.07,
+          "atSecond": 9.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "marine-drive": {
+          "margin": 35.67,
+          "atSecond": 0.1,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "macpherson": {
+          "margin": 31.67,
+          "atSecond": 3.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "seafront": {
+          "margin": 28.87,
+          "atSecond": 11.2,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        }
+      },
+      "guided": {
+        "r1": {
+          "margin": 88.71,
+          "atSecond": 44,
+          "steps": 4110,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 15.09,
+          "atSecond": 50,
+          "steps": 6423,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 38.67,
+          "atSecond": 28.3,
+          "steps": 5675,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 32.67,
+          "atSecond": 19.55,
+          "steps": 3852,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 17,
+          "atSecond": 1.1,
+          "steps": 5910,
+          "side": null,
+          "cell": null
+        },
+        "r6": {
+          "margin": 70.23,
+          "atSecond": 0.15,
+          "steps": 4470,
+          "side": null,
+          "cell": null
+        },
+        "r7": {
+          "margin": 22.71,
+          "atSecond": 24.4,
+          "steps": 5860,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 25.71,
+          "atSecond": 34.15,
+          "steps": 3976,
+          "side": null,
+          "cell": null
+        }
+      },
+      "failed": 0
+    },
+    "banana": {
+      "min": [
+        -2.0405666696675233,
+        -1.117881824161969,
+        -3.8232815265655518
+      ],
+      "max": [
+        2.0405288803227357,
+        3.563195616703059,
+        3.162259578704834
+      ],
+      "neutral": {
+        "r1": {
+          "margin": 39.48,
+          "atSecond": 43.6,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 31.58,
+          "atSecond": 39.9,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 38.88,
+          "atSecond": 28.3,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 32.88,
+          "atSecond": 19.5,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 15.78,
+          "atSecond": 1,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r6": {
+          "margin": 40.08,
+          "atSecond": 18.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r7": {
+          "margin": 35.08,
+          "atSecond": 14,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 58.88,
+          "atSecond": 39.3,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "tuas": {
+          "margin": 34.28,
+          "atSecond": 9,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "marine-drive": {
+          "margin": 35.88,
+          "atSecond": 0.1,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "macpherson": {
+          "margin": 31.88,
+          "atSecond": 3.05,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        },
+        "seafront": {
+          "margin": 29.08,
+          "atSecond": 11.2,
+          "steps": 3600,
+          "side": null,
+          "cell": null
+        }
+      },
+      "guided": {
+        "r1": {
+          "margin": 88.67,
+          "atSecond": 44,
+          "steps": 4110,
+          "side": null,
+          "cell": null
+        },
+        "r2": {
+          "margin": 15.31,
+          "atSecond": 50,
+          "steps": 6423,
+          "side": null,
+          "cell": null
+        },
+        "r3": {
+          "margin": 38.88,
+          "atSecond": 28.3,
+          "steps": 5675,
+          "side": null,
+          "cell": null
+        },
+        "r4": {
+          "margin": 32.88,
+          "atSecond": 19.5,
+          "steps": 3852,
+          "side": null,
+          "cell": null
+        },
+        "r5": {
+          "margin": 17.33,
+          "atSecond": 1.1,
+          "steps": 5910,
+          "side": null,
+          "cell": null
+        },
+        "r6": {
+          "margin": 70.45,
+          "atSecond": 50.05,
+          "steps": 4470,
+          "side": null,
+          "cell": null
+        },
+        "r7": {
+          "margin": 22.68,
+          "atSecond": 24.4,
+          "steps": 5860,
+          "side": null,
+          "cell": null
+        },
+        "r8": {
+          "margin": 25.68,
+          "atSecond": 34.15,
+          "steps": 3975,
+          "side": null,
+          "cell": null
+        }
+      },
+      "failed": 0
+    }
+  }
+}

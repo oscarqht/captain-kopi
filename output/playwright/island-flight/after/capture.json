@@ -1,0 +1,1118 @@
+{
+  "profile": "shots",
+  "size": {
+    "width": 1600,
+    "height": 900
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "stage": "after",
+  "frames": {
+    "junction-8": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1146.47,
+        17,
+        -7442.91
+      ],
+      "target": [
+        -1115,
+        10,
+        -7446
+      ],
+      "fov": 49,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 28,
+      "tiles": 19,
+      "clearance": 11.2,
+      "calls": 657,
+      "triangles": 4353352,
+      "failed": 0
+    },
+    "bishan-191": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -789,
+        18,
+        -7491
+      ],
+      "target": [
+        -806,
+        13.52,
+        -7400
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 35,
+      "tiles": 25,
+      "clearance": 18,
+      "calls": 706,
+      "triangles": 5071988,
+      "failed": 0
+    },
+    "bishan-197": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -962,
+        41,
+        -7208
+      ],
+      "target": [
+        -878,
+        13.52,
+        -7232
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 63,
+      "tiles": 29,
+      "clearance": 36.2,
+      "calls": 704,
+      "triangles": 4263853,
+      "failed": 0
+    },
+    "sun-plaza": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -4367.23,
+        1.65,
+        -18261.57
+      ],
+      "target": [
+        -4353,
+        9.7,
+        -18240.25
+      ],
+      "fov": 56,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 52,
+      "tiles": 26,
+      "clearance": 1.65,
+      "calls": 954,
+      "triangles": 6662370,
+      "failed": 0
+    },
+    "sun-plaza-night": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -4348.5,
+        4,
+        -18264.92
+      ],
+      "target": [
+        -4353,
+        9.9,
+        -18240.25
+      ],
+      "fov": 54,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 53,
+      "tiles": 27,
+      "clearance": 4,
+      "calls": 992,
+      "triangles": 6741473,
+      "failed": 0
+    },
+    "woodlands-658": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -6552,
+        27,
+        -16847
+      ],
+      "target": [
+        -6561,
+        19.76,
+        -16921
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 54,
+      "tiles": 26,
+      "clearance": 27,
+      "calls": 408,
+      "triangles": 2792983,
+      "failed": 0
+    },
+    "woodlands-658-night": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -6552,
+        27,
+        -16847
+      ],
+      "target": [
+        -6561,
+        19.76,
+        -16921
+      ],
+      "fov": 46,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 54,
+      "tiles": 26,
+      "clearance": 27,
+      "calls": 439,
+      "triangles": 2927221,
+      "failed": 0
+    },
+    "tampines-mall": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        9541.4,
+        17,
+        -7703.17
+      ],
+      "target": [
+        9577.25,
+        8,
+        -7677
+      ],
+      "fov": 44,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 27,
+      "tiles": 26,
+      "clearance": 17,
+      "calls": 553,
+      "triangles": 2911697,
+      "failed": 0
+    },
+    "tampines-419": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        9865,
+        27,
+        -8192
+      ],
+      "target": [
+        9818,
+        19.76,
+        -8242
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 46,
+      "tiles": 38,
+      "clearance": 27,
+      "calls": 569,
+      "triangles": 3951493,
+      "failed": 0
+    },
+    "bedok-503": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        8218,
+        1.65,
+        -5278
+      ],
+      "target": [
+        8270,
+        13,
+        -5306
+      ],
+      "fov": 64,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 37,
+      "tiles": 26,
+      "clearance": 1.65,
+      "calls": 623,
+      "triangles": 3034919,
+      "failed": 0
+    },
+    "compass-one": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        4035.88,
+        14,
+        -11925.44
+      ],
+      "target": [
+        4037.75,
+        10,
+        -11954.5
+      ],
+      "fov": 48,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 27,
+      "tiles": 24,
+      "clearance": 14,
+      "calls": 447,
+      "triangles": 3186844,
+      "failed": 0
+    },
+    "punggol-272c": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        4554,
+        35,
+        -13157
+      ],
+      "target": [
+        4627,
+        26,
+        -13201
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 65,
+      "tiles": 26,
+      "clearance": 35,
+      "calls": 426,
+      "triangles": 3175710,
+      "failed": 0
+    },
+    "punggol-night": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        4554,
+        35,
+        -13157
+      ],
+      "target": [
+        4627,
+        26,
+        -13201
+      ],
+      "fov": 46,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 65,
+      "tiles": 26,
+      "clearance": 35,
+      "calls": 460,
+      "triangles": 3264388,
+      "failed": 0
+    },
+    "clementi-mall": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -10402.95,
+        10,
+        -3510.61
+      ],
+      "target": [
+        -10432.25,
+        10,
+        -3505
+      ],
+      "fov": 52,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 26,
+      "tiles": 26,
+      "clearance": 10,
+      "calls": 543,
+      "triangles": 2607160,
+      "failed": 0
+    },
+    "clementi-432": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -10680,
+        56,
+        -3306
+      ],
+      "target": [
+        -10643,
+        21.32,
+        -3373
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 28,
+      "tiles": 31,
+      "clearance": 56,
+      "calls": 656,
+      "triangles": 4469271,
+      "failed": 0
+    },
+    "jurong-east-205": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -12825,
+        22,
+        -5922
+      ],
+      "target": [
+        -12870,
+        16.64,
+        -5974
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 9,
+      "tiles": 17,
+      "clearance": 22,
+      "calls": 527,
+      "triangles": 2852404,
+      "failed": 0
+    },
+    "jurong-point": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -16848.23,
+        1.65,
+        -6294.71
+      ],
+      "target": [
+        -16872.5,
+        6.55,
+        -6291.25
+      ],
+      "fov": 52,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 32,
+      "tiles": 20,
+      "clearance": 1.65,
+      "calls": 459,
+      "triangles": 2553375,
+      "failed": 0
+    },
+    "jurong-west-659d": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -17409,
+        35,
+        -5794
+      ],
+      "target": [
+        -17354,
+        26,
+        -5859
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 56,
+      "tiles": 25,
+      "clearance": 35,
+      "calls": 599,
+      "triangles": 3787408,
+      "failed": 0
+    },
+    "jurong-west-ground": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -17374,
+        1.65,
+        -5874
+      ],
+      "target": [
+        -17392,
+        11,
+        -5857
+      ],
+      "fov": 58,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 60,
+      "tiles": 26,
+      "clearance": 1.65,
+      "calls": 493,
+      "triangles": 2721066,
+      "failed": 0
+    },
+    "jurong-lake": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -15102,
+        39,
+        -6385
+      ],
+      "target": [
+        -14530,
+        3,
+        -6480
+      ],
+      "fov": 49,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 12,
+      "tiles": 16,
+      "clearance": 39,
+      "calls": 938,
+      "triangles": 6531346,
+      "failed": 0
+    },
+    "west-mall": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -12110.67,
+        6,
+        -7297.87
+      ],
+      "target": [
+        -12126.75,
+        7,
+        -7318.25
+      ],
+      "fov": 48,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 13,
+      "tiles": 14,
+      "clearance": 6,
+      "calls": 499,
+      "triangles": 3502342,
+      "failed": 0
+    },
+    "bukit-batok-109": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -12490,
+        25,
+        -6953
+      ],
+      "target": [
+        -12500,
+        18.2,
+        -7026
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 25,
+      "tiles": 27,
+      "clearance": 25,
+      "calls": 525,
+      "triangles": 3311149,
+      "failed": 0
+    },
+    "choa-chu-kang-355": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -12715,
+        31,
+        -11078
+      ],
+      "target": [
+        -12754,
+        22.88,
+        -11012
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 24,
+      "tiles": 22,
+      "clearance": 31,
+      "calls": 568,
+      "triangles": 3675953,
+      "failed": 0
+    },
+    "gangsa-111": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -9982,
+        49,
+        -10521
+      ],
+      "target": [
+        -10027,
+        18,
+        -10465
+      ],
+      "fov": 47,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 81,
+      "tiles": 38,
+      "clearance": 34.1,
+      "calls": 647,
+      "triangles": 3601270,
+      "failed": 0
+    },
+    "gangsa-court": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -10011,
+        2,
+        -10501
+      ],
+      "target": [
+        -10030,
+        14,
+        -10467
+      ],
+      "fov": 57,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 85,
+      "tiles": 39,
+      "clearance": 2,
+      "calls": 717,
+      "triangles": 4000172,
+      "failed": 0
+    },
+    "queenstown-library": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -5916.64,
+        1.65,
+        -1644.6
+      ],
+      "target": [
+        -5912.25,
+        4.5,
+        -1659.25
+      ],
+      "fov": 48,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 21,
+      "tiles": 19,
+      "clearance": 1.65,
+      "calls": 696,
+      "triangles": 5409884,
+      "failed": 0
+    },
+    "stirling-49": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -6204,
+        16,
+        -1483
+      ],
+      "target": [
+        -6259,
+        11.96,
+        -1549
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 27,
+      "tiles": 23,
+      "clearance": 16,
+      "calls": 723,
+      "triangles": 4594641,
+      "failed": 0
+    },
+    "stirling-night": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -6204,
+        16,
+        -1483
+      ],
+      "target": [
+        -6259,
+        11.96,
+        -1549
+      ],
+      "fov": 46,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 27,
+      "tiles": 23,
+      "clearance": 16,
+      "calls": 779,
+      "triangles": 5056786,
+      "failed": 0
+    },
+    "redhill-70": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -4643.25,
+        1.65,
+        -332
+      ],
+      "target": [
+        -4654.25,
+        6.7,
+        -350
+      ],
+      "fov": 55,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 6,
+      "clearance": 1.65,
+      "calls": 777,
+      "triangles": 6142025,
+      "failed": 0
+    },
+    "tuas-roof": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -23683.72,
+        62,
+        -5931.98
+      ],
+      "target": [
+        -23503,
+        5.367999999999999,
+        -5823.583333333333
+      ],
+      "fov": 48,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 11,
+      "clearance": 62,
+      "calls": 924,
+      "triangles": 6269099,
+      "failed": 0
+    },
+    "tuas-loading": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -23605.4,
+        1.65,
+        -5940.17
+      ],
+      "target": [
+        -23607.5,
+        5.24,
+        -5909
+      ],
+      "fov": 54,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 14,
+      "clearance": 1.65,
+      "calls": 392,
+      "triangles": 2096655,
+      "failed": 0
+    },
+    "west-quay": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -21435,
+        21,
+        -540
+      ],
+      "target": [
+        -21235,
+        0,
+        -657
+      ],
+      "fov": 50,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 3,
+      "clearance": 21,
+      "calls": 823,
+      "triangles": 5011482,
+      "failed": 0
+    },
+    "west-tanks": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -13405,
+        58,
+        1270
+      ],
+      "target": [
+        -13555,
+        8,
+        1030
+      ],
+      "fov": 49,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 7,
+      "clearance": 49.8,
+      "calls": 336,
+      "triangles": 1591849,
+      "failed": 0
+    },
+    "south-port": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -6512,
+        78,
+        9231
+      ],
+      "target": [
+        -6558,
+        8,
+        9028
+      ],
+      "fov": 51,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 5,
+      "clearance": 78,
+      "calls": 463,
+      "triangles": 3177540,
+      "failed": 0
+    },
+    "east-shops": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        5433.72,
+        1.65,
+        -3521.86
+      ],
+      "target": [
+        5452,
+        4.275,
+        -3515
+      ],
+      "fov": 54,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 11,
+      "clearance": 1.65,
+      "calls": 479,
+      "triangles": 3203687,
+      "failed": 0
+    },
+    "east-houses": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        6191.14,
+        23.8,
+        -3737.02
+      ],
+      "target": [
+        6240.25,
+        6.16,
+        -3703.6666666666665
+      ],
+      "fov": 48,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 13,
+      "clearance": 23.8,
+      "calls": 442,
+      "triangles": 3197033,
+      "failed": 0
+    },
+    "marine-8": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        6472,
+        27,
+        -2344
+      ],
+      "target": [
+        6414,
+        19.76,
+        -2307
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 27,
+      "tiles": 22,
+      "clearance": 27,
+      "calls": 642,
+      "triangles": 5374170,
+      "failed": 0
+    },
+    "east-shops-night": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        5433.72,
+        1.65,
+        -3521.86
+      ],
+      "target": [
+        5452,
+        4.275,
+        -3515
+      ],
+      "fov": 54,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 11,
+      "clearance": 1.65,
+      "calls": 498,
+      "triangles": 3258097,
+      "failed": 0
+    },
+    "east-offices": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        6705,
+        6,
+        -5100
+      ],
+      "target": [
+        6759.95,
+        12.58,
+        -5075.35
+      ],
+      "fov": 50,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 19,
+      "tiles": 22,
+      "clearance": 6,
+      "calls": 511,
+      "triangles": 3027532,
+      "failed": 0
+    },
+    "circuit-76a": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        3383,
+        37,
+        -4500
+      ],
+      "target": [
+        3429,
+        27.56,
+        -4576
+      ],
+      "fov": 46,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 37,
+      "tiles": 20,
+      "clearance": 37,
+      "calls": 597,
+      "triangles": 3621658,
+      "failed": 0
+    },
+    "expo-night": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        11478.87,
+        1.65,
+        -5594.28
+      ],
+      "target": [
+        11486.75,
+        5.24,
+        -5573.5
+      ],
+      "fov": 54,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 13,
+      "clearance": 1.65,
+      "calls": 444,
+      "triangles": 2318752,
+      "failed": 0
+    },
+    "east-coast": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        6972,
+        29,
+        -2076
+      ],
+      "target": [
+        7350,
+        0,
+        -2206
+      ],
+      "fov": 49,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 2,
+      "tiles": 10,
+      "clearance": 29,
+      "calls": 419,
+      "triangles": 2887884,
+      "failed": 0
+    },
+    "cycleway": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        7157,
+        1.65,
+        -2208.5
+      ],
+      "target": [
+        7093.5,
+        1.3,
+        -2207.5
+      ],
+      "fov": 55,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 2,
+      "tiles": 13,
+      "clearance": 1.65,
+      "calls": 838,
+      "triangles": 6344182,
+      "failed": 0
+    },
+    "beach": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        8586,
+        5,
+        -2495
+      ],
+      "target": [
+        8742,
+        0,
+        -2558
+      ],
+      "fov": 49,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": 0,
+      "tiles": 6,
+      "clearance": 5,
+      "calls": 379,
+      "triangles": 2512589,
+      "failed": 0
+    }
+  }
+}

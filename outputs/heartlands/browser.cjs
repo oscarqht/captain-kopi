@@ -6,7 +6,7 @@ const { resolve, join } = require('node:path');
 const { gzipSync } = require('node:zlib');
 const assert = require('node:assert/strict');
 
-async function offline(root, out, profile, test, intercept) {
+async function offline(root, out, profile, test, intercept, scenery) {
   root = resolve(root);
   const touch = profile.endsWith('touch');
   const size = touch ? { width: 390, height: 844 } :
@@ -46,7 +46,10 @@ async function offline(root, out, profile, test, intercept) {
       let seed = 831;
       Math.random = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     });
-    await page.goto('https://kopi.test/index.html' + (profile === 'shots' ? '?scale=1' : ''), { waitUntil: 'domcontentloaded' });
+    const game = new URL('https://kopi.test/index.html');
+    if (profile === 'shots') game.searchParams.set('scale', '1');
+    if (scenery) game.searchParams.set('scenery', scenery);
+    await page.goto(game.href, { waitUntil: 'domcontentloaded' });
     await page.waitForFunction(() => !!window.__kopi, null, { timeout: 90000 });
     const gpu = await page.evaluate(() => {
       const gl = window.__kopi.renderer.getContext(), info = gl.getExtension('WEBGL_debug_renderer_info');
@@ -55,6 +58,7 @@ async function offline(root, out, profile, test, intercept) {
     const html = readFileSync(join(root, 'index.html'));
     const metadata = { profile, size, gpu, node: process.version, [useWebKit ? 'webkit' : 'chrome']: browser.version(), bytes: html.length,
       gzip: gzipSync(html).length, seed: 831, errors, warnings };
+    if (scenery) metadata.scenery = scenery;
     const result = await test({ page, cdp, out, save, metadata, touch });
     assert.deepEqual(errors, []);
     return result;
@@ -83,7 +87,7 @@ async function soak(root, out, profile, duration) {
     if (duration >= 600 && await page.evaluate(() => __kopi.STARTS.some(s => s.id === 'yishun')))
       assert.deepEqual(summary.seen, [40, 14]);
     assert.ok(summary.minClearance > 0.8 && summary.maxStep < 8, 'Interrupted flight');
-  });
+  }, undefined, 'pilot'); // This course counts only the 40 Toa Payoh and 14 Yishun blocks.
 }
 
 module.exports = { offline };
