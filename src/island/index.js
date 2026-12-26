@@ -11,7 +11,9 @@ import MapWorker from './worker.js?worker&inline';
 import { siteHeight } from './buonaVistaSite.js';
 import { vistaMaterial } from './buonaVistaMaterial.js';
 import { sectorWalks } from './scenery/sites.js';
-export { locateScenery } from './scenery/sites.js';
+import { linkEstates } from './scenery/estates.js';
+import { streamEstates } from './scenery/stream.js';
+export { locateFlightSites } from './scenery/estates.js';
 
 // The rest of Singapore, fetched a piece at a time while somebody flies over it. The files are in public/island (tools/bake_island.py),
 // beside the game; without them, or straight from a file on disk, the game goes on with the map it carries.
@@ -47,8 +49,8 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   let sceneryMaterial;
 
   // ---------------------------------------------------------------- the worker
-  const ask = (job, then) => { const id = ++asked; waiting.set(id, then); worker.postMessage({ id, ...job }); return id; }, drop = (id) => { waiting.delete(id); worker.postMessage({ do: 'drop', id }); };
-  const answer = ({ data: { id, out, error, ms } }) => { const then = waiting.get(id); if (!then) return; waiting.delete(id); if (out) log.ms.push(Math.round(ms)); then(error, out); };
+  const ask = (job, then, move = []) => { const id = ++asked; worker.postMessage({ id, ...job }, move); waiting.set(id, then); return id; }, drop = (id) => { waiting.delete(id); worker.postMessage({ do: 'drop', id }); };
+  const answer = ({ data: { id, out, error, ms } }) => { const then = waiting.get(id); if (!then) { out?.map?.close(); return; } waiting.delete(id); if (out && !out.tile) log.ms.push(Math.round(ms)); then(error, out); };
   const url = (name, tag) => new URL(`${name}?${tag}`, base).href, picture = async (name) => { const [size, tag] = index.files[name], r = await fetch(url(name, tag)); if (!r.ok) throw new Error(`${name}: HTTP ${r.status}`); log.requests++; log.bytes += size; return createImageBitmap(await r.blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); };
 
   /** Fetches the list of what there is, and what is needed everywhere: the distance and the railway. Safe to call again; it only tries what has not worked yet. */
@@ -72,17 +74,21 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
       if (o) (o.lots ||= []).push(lot);
     }
     const S = size * index.cell; cells = index.cells.map(([c, r, bytes, tag]) => ({ c, r, x: x + c * S, z: z + r * S, size: S, bytes, tag, state: 'idle', tries: 0, again: 0, meshes: [], far: true }));
+    linkEstates(sectors.filter(Boolean), cells, city.blocks);
     airports = (index.air || []).map(([name, mx, mz, r, bytes, tag]) => ({ name, x: mx, z: mz, r, bytes, tag, state: 'idle', tries: 0, again: 0, field: null }));
     const at = (px, pz) => { const c = Math.floor((px - x) / size), r = Math.floor((pz - z) / size), s = c >= 0 && r >= 0 && c < cols && r < rows ? sectors[r * cols + c] : null; return s?.shore ? s : null; }; field.sector = at;
     cars = createCars({ small }); group.add(cars.group); state = 'open'; region(); railway();
   }
   async function region() {
-    try { const [whole, north, wide] = await Promise.all(['overview.webp', 'north.webp', 'horizon.webp'].map(picture)); ground.distance(whole, index.far, north, wide, index.wide); chart = draft(whole); } catch (e) { console.warn('The distance stays as it was:', e.message); log.failed++; setTimeout(region, 30000); }
-  }
-  /** The region on the little map, 40 m to the pixel, in the colours of the middle of town's. */
-  function draft(whole) {
-    const c = document.createElement('canvas'); c.width = whole.width / 2; c.height = whole.height / 2; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(whole, 0, 0, c.width, c.height); const d = g.getImageData(0, 0, c.width, c.height), p = d.data;
-    for (let i = 0; i < p.length; i += 4) { const k = p[i + 2] <= 128 ? [23, 80, 120] : p[i] > 90 ? [255, 244, 214] : p[i + 1] > 60 ? [122, 160, 92] : [214, 200, 170]; p[i] = k[0]; p[i + 1] = k[1]; p[i + 2] = k[2]; p[i + 3] = 255; } g.putImageData(d, 0, 0); return c;
+    try {
+      const [whole, north, wide] = await Promise.all(['overview.webp', 'north.webp', 'horizon.webp'].map(picture));
+      const overview = await new Promise((resolve, reject) => {
+        ask({ do: 'overview', whole, w: field.fw, h: field.fh },
+          (error, out) => error ? reject(new Error(error)) : resolve(out), [whole]);
+      });
+      ground.distance(overview, index.far, north, wide, index.wide);
+      chart = overview.map;
+    } catch (e) { console.warn('The distance stays as it was:', e.message); log.failed++; setTimeout(region, 30000); }
   }
   function railway(tries = 0) {
     const [bytes, tag] = index.files['rail.bin']; log.requests++;
@@ -101,40 +107,66 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   }
   const solid = (m) => { m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; group.add(m); return m; }, shed = (o) => { for (const m of o.meshes) { group.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); } o.meshes = []; if (o.trees) { for (const t of o.trees) for (const m of t.all) { group.remove(m); m.dispose(); } o.trees = []; } };
 
+  const mid = (o, m) => {
+    const s = m.geometry.boundingSphere.center;
+    m.userData.mid = [s.x, s.z];
+    o.meshes.push(solid(m));
+  };
+  function mount(o, parts) {
+    sceneryMaterial ||= vistaMaterial();
+    for (const part of parts) {
+      const g = attributes(part, [...TRACK, ['aStuff', 'w', 4]]);
+      const m = new THREE.Mesh(g, sceneryMaterial);
+      m.name = part.name;
+      m.userData.range = part.range * (small ? 0.7 : 1);
+      m.userData.dry = !!part.range;
+      m.visible = !part.range; // sift enables the close-up geometry on the next distance check
+      snowify(m);
+      mid(o, m);
+    }
+  }
+  const estates = streamEstates({ ask, drop, chores, city, group, dressed, mount, shed });
+
   // ---------------------------------------------------------------- pieces coming and going
   const trouble = (o, error) => { o.state = 'failed'; o.tries++; o.again = performance.now() + Math.min(60, 2.5 * 2 ** o.tries) * 1000; log.failed++; if (!o.far && !told && group.visible) { told = true; say('No chart for this bit. We fly by eye until it turns up.'); } if (o.tries === 1) console.warn(`Map ${o.far ? 'cell' : 'sector'} ${o.c},${o.r} did not load (${error}). Trying again.`); };
   function fetchPiece(o) {
     o.state = 'loading'; log.requests++;
     const job = o.far ? { do: 'cell', url: url(`far/${o.c}_${o.r}.bin`, o.tag) } : { do: 'sector', most: small ? 4500 : 9000, url: url(`s/${String(o.c).padStart(2, '0')}_${String(o.r).padStart(2, '0')}.bin`, o.tag) };
+    if (o.estate) { job.estate = o.estate; job.light = small; }
     if (o.lots || o.walks) { job.lots = o.lots || []; job.walks = o.walks; job.light = small; }
     o.id = ask({ ...job, c: o.c, r: o.r }, (error, out) => {
       if (error) { trouble(o, error); return; } log.bytes += o.bytes; o.tries = 0; o.state = 'building'; const mine = (o.job = {}), chore = (f) => chores.push(() => { if (o.job === mine) f(); });
-      const mid = (m, g) => { const s = g.boundingSphere.center; m.userData.mid = [s.x, s.z]; o.meshes.push(solid(m)); };
-      for (const w of out.walls) chore(() => { const g = attributes(w, WALLS); mid(new THREE.Mesh(g, facadeMaterial()), g); });
-      if (o.far) { chore(() => { o.state = 'ready'; }); return; }
+      const wall = w => {
+        const m = new THREE.Mesh(attributes(w, WALLS), facadeMaterial());
+        mid(o, m);
+        return m;
+      };
+      for (const w of out.walls) if (!w.slot) chore(() => wall(w));
+      const bases = () => {
+        const groups = new Map();
+        for (const w of out.walls) if (w.slot) groups.set(w.slot, { mesh: wall(w), rings: w.rings });
+        estates.arrive(o, groups, out.plan);
+      };
+      if (o.far) {
+        chore(() => { if (o.estate) bases(); o.state = 'ready'; });
+        return;
+      }
       o.layer = free.pop(); chore(() => ground.put(o.layer, out.road, null));
-      chore(() => {
+      chores.push(() => {
+        // A turn can evict the sector after decoding but before its first upload.
+        if (o.job !== mine) { out.map.close(); return; }
         ground.put(o.layer, null, out.kind); o.shore = out.shore; o.roofs = out.top; o.map = out.map; fading.add(o);
+        if (out.plan) bases();
         if (!out.scenery) return;
         // Swap the base models and their collisions together, including when
         // the sector was prefetched while the player was in the hangar.
-        sceneryMaterial ||= vistaMaterial();
-        for (const part of out.scenery.meshes) {
-          const g = attributes(part, [...TRACK, ['aStuff', 'w', 4]]);
-          const m = new THREE.Mesh(g, sceneryMaterial);
-          m.name = part.name;
-          m.userData.range = part.range * (small ? 0.7 : 1);
-          m.userData.dry = !!part.range;
-          m.visible = !part.range; // sift enables the close-up geometry on the next distance check
-          snowify(m);
-          mid(m, g);
-        }
+        mount(o, out.scenery.meshes);
         o.patches = out.scenery.patches;
         o.replaced = out.scenery.replaced;
         dressed.add(o);
         if (group.visible) city.hide(o.replaced);
       });
-      if (out.deck) chore(() => { const g = attributes(out.deck, DECK), m = new THREE.Mesh(g, roads.deck); m.userData.dry = true; mid(m, g); });
+      if (out.deck) chore(() => { const g = attributes(out.deck, DECK), m = new THREE.Mesh(g, roads.deck); m.userData.dry = true; mid(o, m); });
       if (!o.core) for (let i = 0; i < out.trees.length; i += 5) chore(() => { for (const t of out.trees.slice(i, i + 5)) wood(o, t); }); // the middle of town has its own trees and lamps
       if (out.lamps && !o.core) chore(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(out.lamps.p, 3)); g.setAttribute('aC', new THREE.BufferAttribute(out.lamps.c, 4)); g.boundingSphere = new THREE.Sphere(new THREE.Vector3(o.x + grid.size / 2, 30, o.z + grid.size / 2), grid.size * 0.75); const m = new THREE.Points(g, glints.material); m.renderOrder = 2; m.userData.lamps = m.userData.dry = true; m.userData.mid = [o.x + grid.size / 2, o.z + grid.size / 2]; m.matrixAutoUpdate = false; group.add(m); o.meshes.push(m); });
       chore(() => { cars.add(o, out.drive); o.drives = true; }); chore(() => { o.state = 'ready'; });
@@ -144,6 +176,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
     const all = [], sets = [[tree, trees.shapes.rain, trees.shapes.low], [palm, trees.shapes.palm, trees.shapes.palm]].filter(([a]) => a.length).map(([a, hi, lo]) => { const at = new THREE.InstancedBufferAttribute(a, 16), ball = new THREE.Sphere(new THREE.Vector3(x, 40, z), 520); const m = new THREE.InstancedMesh(lo, trees.mat, 0); m.instanceMatrix = at; m.count = a.length / 16; m.boundingSphere = ball; m.castShadow = m.receiveShadow = true; m.matrixAutoUpdate = false; m.visible = false; group.add(m); all.push(m); return [m, hi, lo]; }); o.trees.push({ x, z, sets, all });
   }
   function release(o) {
+    if (o.estate && (o.state === 'building' || o.state === 'ready')) estates.leave(o);
     if (dressed.delete(o)) { city.hide(o.replaced, false); o.patches = o.replaced = null; }
     if (o.state === 'loading') { drop(o.id); log.dropped++; } o.job = null; shed(o); if (o.layer !== undefined) { free.push(o.layer); o.layer = undefined; } if (o.drives) { cars.drop(o); o.drives = false; } if (o.shore) { o.shore = o.roofs = null; o.map?.close(); o.map = null; o.fade = 0; fading.delete(o); mask(o); } o.state = 'idle';
   }
@@ -178,6 +211,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
     const weigh = (o, size, far) => { const d = Math.min(gap(P.x, P.z, o.x, o.z, size), gap(fly.pos.x, fly.pos.z, o.x, o.z, size)); o.d = d; if (d > far * KEEP && o.state !== 'idle') release(o); else if (o.state === 'loading') busy++; else if (d < far && (o.state === 'idle' || (o.state === 'failed' && now > o.again))) want.push(o); };
     for (const o of sectors) if (o) weigh(o, grid.size, reach); for (const o of cells) weigh(o, o.size, FAR_REACH); want.sort((a, b) => a.d + (a.far ? 1500 : 0) - b.d - (b.far ? 1500 : 0));
     for (const o of airports) { const d = Math.min(Math.hypot(P.x - o.x, P.z - o.z), Math.hypot(fly.pos.x - o.x, fly.pos.z - o.z)) - o.r, far = AIR[+small]; if (d > far * KEEP && o.state !== 'idle') closeAirport(o); else if (d < far && (o.state === 'idle' || (o.state === 'failed' && now > o.again))) openAirport(o); }
+    estates.plan(fly.pos, P);
     for (const o of want) { if (busy >= BESIDE) break; if (!o.far && !free.length) { const worst = sectors.filter((s) => s && s.layer !== undefined).sort((a, b) => b.d - a.d)[0]; if (!worst || worst.d <= o.d + 300) continue; release(worst); } if (!o.far && sectors.filter((s) => s?.state === 'loading').length >= free.length) continue; fetchPiece(o); busy++; }
   }
   /** What the bay's mirror and the far distance can do without. */
@@ -197,6 +231,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   /** Keeps the map coming round the plane, or round where a flight is about to start: fly needs no more than pos, fwd and speed. False while there is no map. */
   function supply(dt, fly) {
     if (state === 'shut' && performance.now() > reopen) start(); if (state !== 'open') return false; const t = performance.now(); if (t > next) { next = t + 220; plan(fly); }
+    estates.pump();
     do chores.shift()?.(); while (chores.length && performance.now() - t < 1.5);
     if (fading.size) { for (const o of fading) { o.fade = Math.min(1, o.fade + dt * 1.4); mask(o); if (o.fade >= 1) fading.delete(o); } }
     return true;
@@ -238,6 +273,6 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   }
   addEventListener('online', () => { reopen = 0; for (const o of [...sectors, ...cells, ...airports]) if (o) o.again = 0; });
   return {
-    group, hidden, log, start, supply, update, drawMap, drawSectors, beyond, note, show(on) { if (on === group.visible) return; group.visible = on; for (const o of dressed) city.hide(o.replaced, on); if (rail) { city.hide(rail.hide, on); trees.hide(on); } for (const o of airports) if (o.state === 'ready') city.hide(o.field.out.hide, on); roads.clear = on ? (x, z) => state === 'open' && under(x, z)?.drives : null; if (on) { told = false; turn = 0; } }, get state() { return state; }, get charted() { return charted(); }, get trains() { return trains; }, get cars() { return cars; }, get rail() { return rail; }, get airports() { return airports; }, get airliners() { return airliners; }, get clock() { return clock; }, set clock(t) { clock = t; }, get index() { return index; }, get sectors() { return sectors.filter(Boolean); }, get cells() { return cells; }, get chores() { return chores.length; },
+    group, hidden, log, start, supply, update, drawMap, drawSectors, beyond, note, show(on) { if (on === group.visible) return; group.visible = on; estates.show(); for (const o of dressed) city.hide(o.replaced, on); if (rail) { city.hide(rail.hide, on); trees.hide(on); } for (const o of airports) if (o.state === 'ready') city.hide(o.field.out.hide, on); roads.clear = on ? (x, z) => state === 'open' && under(x, z)?.drives : null; if (on) { told = false; turn = 0; } }, get state() { return state; }, get charted() { return charted(); }, get trains() { return trains; }, get cars() { return cars; }, get rail() { return rail; }, get airports() { return airports; }, get airliners() { return airliners; }, get clock() { return clock; }, set clock(t) { clock = t; }, get index() { return index; }, get sectors() { return sectors.filter(Boolean); }, get cells() { return cells; }, get chores() { return chores.length; },
   };
 }

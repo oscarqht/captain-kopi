@@ -54,11 +54,11 @@ export function survey(list, set) {
   settle(list.filter((b) => b.type !== POOL)); for (const b of list) b.lift += set; return list;
 }
 
-/** Walls, windows and roofs. at(x, z) names the mesh a building goes into. colours: the palettes of city.js. */
+/** Walls, windows and roofs. at(x, z, building) names the mesh a building goes into. colours: the palettes of city.js. */
 export function raise(list, at, colours, rnd) {
   const pick = (a) => a[(rnd() * a.length) | 0];
   for (const b of list) {
-    const { pts, type, h, mh, cx, cz, area, y0, inner, hid, lift } = b, C = at(cx, cz); if (inner) continue;
+    const { pts, type, h, mh, cx, cz, area, y0, inner, hid, lift } = b, C = at(cx, cz, b); if (inner) continue;
     if (type === POOL) { lid(C, pts, b.gy + 0.4, POOL_BLUE, [4, 0, 1]); continue; }
     const n = pts.length, ring = outset(pts, lift), gy = b.gy + lift, y1 = gy + h, sd = (rnd() * 255) | 0, col = pick(colours.walls[type]), info = [type, sd, Math.min(255, h / 2)]; let u = 0;
     for (let i = 0; i < n; i++) { const a = ring[i], q = ring[(i + 1) % n], dx = q[0] - a[0], dz = q[1] - a[1], l = Math.hypot(dx, dz); if (l < 0.05) continue; if (!hid?.has(i)) wall(C, a, q, y0, y1, dz / l, -dx / l, u, u + l, y0 - gy, h, col, info); u += l; }

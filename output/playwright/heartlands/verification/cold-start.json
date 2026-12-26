@@ -1,0 +1,290 @@
+{
+  "measurement": "Individual diagnostic cold loads in desktop Chrome. Submit times come from performance.now(), intervals from requestAnimationFrame after submission. Instrumented runs are not the ten minute benchmark.",
+  "profile": {
+    "chrome": "159.0.8154.113",
+    "size": {
+      "width": 390,
+      "height": 844
+    },
+    "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+    "cores": 4,
+    "dpr": 3,
+    "cpuSlowdown": 4,
+    "seconds": 12
+  },
+  "timestamps": "Relative to the first submitted game frame. first_submit_ms is measured from clicking Free flight. See cold-frames.csv.gz for the frame intervals, keyed by run.",
+  "versionsByBytes": {
+    "original": 15339520,
+    "draft": 15364769,
+    "final": 15364887
+  },
+  "changes": "original = 9f0ec44, draft = both estates with original overview and tree bounds, final = both optimisations enabled.",
+  "delay": "1800 ms before fulfilling just the specified asset. map = overview.webp, rail = rail.bin, sector = s/*.bin. Null uses immediate local files.",
+  "traces": [
+    {
+      "build": "original",
+      "scenario": "course",
+      "delay": null,
+      "first_submit_ms": 427,
+      "max_first3_ms": 266.7,
+      "max_ends_at_s": 0.5,
+      "worst1": {
+        "start": 0.067,
+        "fps": 31
+      },
+      "worst10": {
+        "start": 0.067,
+        "fps": 56.4
+      },
+      "first_tile_ms": null,
+      "preparation_ms": null,
+      "map_on_main": [
+        [
+          "off.getImageData",
+          269.5,
+          38.5
+        ],
+        [
+          "getImageData",
+          325.4,
+          26
+        ],
+        [
+          "putImageData",
+          404.3,
+          3.6
+        ]
+      ],
+      "worker_return_ms": null,
+      "run": 1
+    },
+    {
+      "build": "draft",
+      "scenario": "course",
+      "delay": null,
+      "first_submit_ms": 451,
+      "max_first3_ms": 233.3,
+      "max_ends_at_s": 0.483,
+      "worst1": {
+        "start": 0.067,
+        "fps": 31
+      },
+      "worst10": {
+        "start": 0.067,
+        "fps": 56
+      },
+      "first_tile_ms": 897.2,
+      "preparation_ms": 707.1,
+      "map_on_main": [
+        [
+          "off.getImageData",
+          274.6,
+          34.2
+        ],
+        [
+          "getImageData",
+          325.4,
+          29.7
+        ],
+        [
+          "putImageData",
+          387.8,
+          1.7
+        ]
+      ],
+      "worker_return_ms": null,
+      "run": 2
+    },
+    {
+      "build": "draft",
+      "scenario": "course",
+      "delay": "map",
+      "first_submit_ms": 452,
+      "max_first3_ms": 233.3,
+      "max_ends_at_s": 1.783,
+      "worst1": {
+        "start": 1.417,
+        "fps": 37
+      },
+      "worst10": {
+        "start": 0.067,
+        "fps": 51.9
+      },
+      "first_tile_ms": 581.7,
+      "preparation_ms": 482.1,
+      "map_on_main": [
+        [
+          "off.getImageData",
+          1577.5,
+          33.4
+        ],
+        [
+          "getImageData",
+          1630.2,
+          29.2
+        ],
+        [
+          "putImageData",
+          1693.9,
+          1.9
+        ]
+      ],
+      "worker_return_ms": null,
+      "run": 3
+    },
+    {
+      "build": "draft",
+      "scenario": "course",
+      "delay": "rail",
+      "first_submit_ms": 424,
+      "max_first3_ms": 216.7,
+      "max_ends_at_s": 0.417,
+      "worst1": {
+        "start": 0.067,
+        "fps": 35
+      },
+      "worst10": {
+        "start": 0.05,
+        "fps": 54.2
+      },
+      "first_tile_ms": 623.5,
+      "preparation_ms": 557.3,
+      "map_on_main": [
+        [
+          "off.getImageData",
+          228.3,
+          35
+        ],
+        [
+          "getImageData",
+          278.4,
+          27.7
+        ],
+        [
+          "putImageData",
+          340,
+          1.8
+        ]
+      ],
+      "worker_return_ms": null,
+      "run": 4
+    },
+    {
+      "build": "draft",
+      "scenario": "course",
+      "delay": "sector",
+      "first_submit_ms": 435,
+      "max_first3_ms": 233.3,
+      "max_ends_at_s": 0.45,
+      "worst1": {
+        "start": 0.05,
+        "fps": 41
+      },
+      "worst10": {
+        "start": 1.8,
+        "fps": 56.7
+      },
+      "first_tile_ms": 2256.9,
+      "preparation_ms": 2107,
+      "map_on_main": [
+        [
+          "off.getImageData",
+          252.7,
+          32.2
+        ],
+        [
+          "getImageData",
+          301.9,
+          28.7
+        ],
+        [
+          "putImageData",
+          363.2,
+          2.7
+        ]
+      ],
+      "worker_return_ms": null,
+      "run": 5
+    },
+    {
+      "build": "final",
+      "scenario": "course",
+      "delay": null,
+      "first_submit_ms": 433,
+      "max_first3_ms": 100,
+      "max_ends_at_s": 0.617,
+      "worst1": {
+        "start": 0.05,
+        "fps": 37
+      },
+      "worst10": {
+        "start": 0.05,
+        "fps": 57.1
+      },
+      "first_tile_ms": 628,
+      "preparation_ms": 449.3,
+      "map_on_main": [],
+      "worker_return_ms": 526.1,
+      "run": 6
+    },
+    {
+      "build": "final",
+      "scenario": "toa-payoh",
+      "delay": null,
+      "first_submit_ms": 429,
+      "max_first3_ms": 100,
+      "max_ends_at_s": 0.517,
+      "worst1": {
+        "start": 0.05,
+        "fps": 37
+      },
+      "worst10": {
+        "start": 0.05,
+        "fps": 55.4
+      },
+      "first_tile_ms": 789.4,
+      "preparation_ms": 633.7,
+      "map_on_main": [],
+      "worker_return_ms": 431.8,
+      "run": 7
+    },
+    {
+      "build": "final",
+      "scenario": "yishun",
+      "delay": null,
+      "first_submit_ms": 471,
+      "max_first3_ms": 133.3,
+      "max_ends_at_s": 0.4,
+      "worst1": {
+        "start": 0.167,
+        "fps": 29
+      },
+      "worst10": {
+        "start": 0.067,
+        "fps": 50.4
+      },
+      "first_tile_ms": 1143.8,
+      "preparation_ms": 907.6,
+      "map_on_main": [],
+      "worker_return_ms": 510.3,
+      "run": 8
+    }
+  ],
+  "treeRailCheck": {
+    "test": "Separate runs timing trees.thin with the same strip and tree poses, before and after bounds reuse. Digest over affected matrix offsets. All poses restored after hiding and returning.",
+    "pre": {
+      "calls": 499,
+      "hidden": 162,
+      "restored": true,
+      "ms": 31.6,
+      "digest": "6bd483506701a9d96c650907b2db3fa95a78902987a13a28f5d3c00186847f80"
+    },
+    "post": {
+      "calls": 0,
+      "hidden": 162,
+      "restored": true,
+      "ms": 18.8,
+      "digest": "6bd483506701a9d96c650907b2db3fa95a78902987a13a28f5d3c00186847f80"
+    }
+  }
+}

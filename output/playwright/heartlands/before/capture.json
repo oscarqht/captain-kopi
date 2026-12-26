@@ -1,0 +1,459 @@
+{
+  "profile": "shots",
+  "size": {
+    "width": 1600,
+    "height": 900
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15339520,
+  "gzip": 10276607,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "stage": "before",
+  "frames": {
+    "toa-horizon": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1164,
+        85,
+        -5480
+      ],
+      "target": [
+        -1245,
+        68,
+        -5663
+      ],
+      "fov": 45,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-99": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1350,
+        78,
+        -6260
+      ],
+      "target": [
+        -1205,
+        16,
+        -6168
+      ],
+      "fov": 48,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-view": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1440,
+        42,
+        -6352
+      ],
+      "target": [
+        -1360,
+        25,
+        -6280
+      ],
+      "fov": 53,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-tall": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1331,
+        82,
+        -5753
+      ],
+      "target": [
+        -1223,
+        65,
+        -5650
+      ],
+      "fov": 51,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-sapphire": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1487,
+        36,
+        -5458
+      ],
+      "target": [
+        -1467,
+        37,
+        -5428
+      ],
+      "fov": 58,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-north": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1398,
+        31,
+        -6326
+      ],
+      "target": [
+        -1434,
+        12,
+        -6383
+      ],
+      "fov": 53,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-86": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1188,
+        1.65,
+        -5762
+      ],
+      "target": [
+        -1200,
+        8,
+        -5756
+      ],
+      "fov": 55,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-lamps": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1225,
+        1.65,
+        -5614
+      ],
+      "target": [
+        -1198,
+        5.8,
+        -5617.5
+      ],
+      "fov": 56,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-green": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1246,
+        1.65,
+        -5618.7
+      ],
+      "target": [
+        -1179,
+        3,
+        -5618
+      ],
+      "fov": 65,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-highmall": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1132,
+        24,
+        -5527
+      ],
+      "target": [
+        -1042,
+        2,
+        -5527
+      ],
+      "fov": 39,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-stalls": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1050,
+        1.65,
+        -5525.1
+      ],
+      "target": [
+        -1076,
+        3,
+        -5518
+      ],
+      "fov": 57,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-nightstalls": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1050,
+        1.65,
+        -5525.1
+      ],
+      "target": [
+        -1076,
+        3,
+        -5518
+      ],
+      "fov": 57,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "toa-night": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -1371,
+        74,
+        -5330
+      ],
+      "target": [
+        -1289,
+        53,
+        -5699
+      ],
+      "fov": 45,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-seam": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -3018,
+        75,
+        -16204
+      ],
+      "target": [
+        -2805,
+        9,
+        -16054
+      ],
+      "fov": 43,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-737": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -2872,
+        29,
+        -16031
+      ],
+      "target": [
+        -2915,
+        21,
+        -16095
+      ],
+      "fov": 47,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-core": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -2816,
+        34,
+        -16052
+      ],
+      "target": [
+        -2697,
+        13,
+        -15965
+      ],
+      "fov": 54,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-alt": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -2775,
+        37,
+        -16046
+      ],
+      "target": [
+        -2698,
+        12,
+        -15997
+      ],
+      "fov": 47,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-entrance": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -2798,
+        1.65,
+        -15969
+      ],
+      "target": [
+        -2786,
+        4,
+        -15958
+      ],
+      "fov": 62,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-market": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -2821,
+        1.65,
+        -15969
+      ],
+      "target": [
+        -2787,
+        6,
+        -15968
+      ],
+      "fov": 58,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-doors": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -2746,
+        1.65,
+        -16055
+      ],
+      "target": [
+        -2697,
+        16,
+        -16020
+      ],
+      "fov": 60,
+      "hour": "day",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    },
+    "yi-light": {
+      "width": 1600,
+      "height": 900,
+      "eye": [
+        -2775,
+        37,
+        -16046
+      ],
+      "target": [
+        -2698,
+        12,
+        -15997
+      ],
+      "fov": 47,
+      "hour": "night",
+      "sky": "clear",
+      "time": 42,
+      "clock": 120,
+      "blocks": [],
+      "failed": 0
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "profile": "webkit-touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "Apple GPU",
+  "node": "v22.22.2",
+  "webkit": "27.2",
+  "bytes": 15364887,
+  "gzip": 10286544,
+  "seed": 831,
+  "errors": [],
+  "warnings": [
+    "Button failed to load, iconName = invalid-placard, layoutTraits = [MacOSLayoutTraits Inline]",
+    "Button failed to load, iconName = pip-placard, layoutTraits = [MacOSLayoutTraits Inline]",
+    "Button failed to load, iconName = pip-placard, layoutTraits = [MacOSLayoutTraits Inline]",
+    "Button failed to load, iconName = airplay-placard, layoutTraits = [MacOSLayoutTraits Inline]"
+  ],
+  "readbacks": 0,
+  "pixels": 1572864,
+  "badShore": 0,
+  "badMap": 0,
+  "failed": 0
+}

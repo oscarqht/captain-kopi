@@ -80,6 +80,21 @@ function ribbon(S, corners, normal, color, finish, limits) {
   face(S, pts.map(p => p.slice(0, 3)), normal, color, finish, pts.map(p => p.slice(3)));
 }
 
+// The road seed puts its light one metre beyond the left edge. On a
+// divided road this can be inside the opposite carriageway. Try the
+// outside kerb instead, keeping the same distance along the same road.
+function outsideKerb(obs, x, z) {
+  const road = obs.find(({ a, len, dx, dz, half, minor }) => {
+    if (minor !== false) return false;
+    const u = x - a[0], v = z - a[1], t = u * dx + v * dz;
+    return t >= 0 && t <= len && Math.abs(dx * v - dz * u - half - 1) < 0.003;
+  });
+  if (!road || !obs.some(o => !o.pts && o.dx * road.dx + o.dz * road.dz < -0.8 &&
+    gap(o, x, z) < (o.half + 0.2) ** 2)) return [x, z];
+  const width = 2 * road.half + 2;
+  return [x + road.dz * width, z - road.dx * width];
+}
+
 // Centre the light on the same point sprite already used by the night map.
 function lamppost(S, f) {
   const p = (v, y) => up(at(f, 0, v), y);
@@ -127,20 +142,38 @@ export function streetPlan({ lines, near, ghosts, walks = [] }) {
   return { included, obstacles, todo, shadeDepth };
 }
 
-export function streets({ lamps, trees, x, z, size, light }, { included, obstacles, todo }, add) {
+// For streamed estates record the clipped runs and fixtures once. Each small
+// tile can then be drawn repeatedly without keeping its vertex buffers alive.
+function streetBuilder({ base, close }, id) {
+  return add => {
+    for (const [items, label, range] of [[base, 'Paving ', 690], [close, 'Kerbside ', 360]]) {
+      const shape = works();
+      for (const draw of items) draw(shape);
+      add(shape, label + id, range);
+    }
+  };
+}
+
+export function streets({ lamps, trees, x, z, size, light }, { included, obstacles, todo }, add, defer) {
   if (!todo.length) return 0;
   const bounds = [p => p[0] - x, p => x + size - p[0], p => p[2] - z, p => z + size - p[2]];
   // Unlike the continuous paving, discrete fixtures are owned whole by one sector.
   const own = (u, v, r = 0) => u >= x + r && u < x + size - r && v >= z + r && v < z + size - r;
   const lights = bins(), planted = bins(), covered = bins(), tiles = new Map(), used = new Set();
+  const emit = (layer, fn, ...args) => {
+    if (defer) layer.push(shape => fn(shape, ...args));
+    else fn(layer, ...args);
+  };
   const tile = (u, v) => {
     const key = Math.floor(u / 270) + ',' + Math.floor(v / 270);
-    if (!tiles.has(key)) tiles.set(key, { base: works(), close: works() });
+    if (!tiles.has(key)) tiles.set(key, defer ? { base: [], close: [] } : { base: works(), close: works() });
     return tiles.get(key);
   };
   if (lamps) for (let i = 0; i < lamps.p.length; i += 3) {
     const [u, h, v] = lamps.p.subarray(i, i + 3);
-    if (h === 9 && included(u, v, false)) lights.add({ u, v }, [[u, v]], 30);
+    if (h !== 9 || !included(u, v, false)) continue;
+    const [a, b] = defer ? outsideKerb(obstacles.near(u, v), u, v) : [u, v];
+    if (included(a, b, false)) lights.add({ u: a, v: b, i }, [[a, b]], 30);
   }
 
   const clear = (obs, s, u, v, outer) => {
@@ -153,6 +186,11 @@ export function streets({ lamps, trees, x, z, size, light }, { included, obstacl
     return true;
   };
   const rnd = random(2157);
+  const plant = (layer, p, size) => {
+    if (!defer) return shrub(layer, p, 0.16, size, rnd);
+    const seed = Math.floor(rnd() * 2147483646);
+    layer.push(shape => shrub(shape, p, 0.16, size, random(seed)));
+  };
   for (const s of todo) for (const side of [-1, 1]) {
     const { a, dx, dz, len, half, left, right, minor } = s;
     const width = minor ? 1.86 : half < 5 ? 2.84 : 3.67, verge = minor ? 0 : width > 3 ? 1.25 : 0.81;
@@ -205,14 +243,14 @@ export function streets({ lamps, trees, x, z, size, light }, { included, obstacl
         limits.push(p => Math.sqrt(gap(o, p[0], p[2])) - o.half - p[4] - 0.32);
       }
       const strip = (a, b, color, finish) =>
-        ribbon(base, [point(lo, a), point(hi, a), point(hi, b), point(lo, b)], [0, 1, 0], color, finish, limits);
-      const rim = (d, side) => ribbon(base, [point(lo, d, -0.04), point(hi, d, -0.04), point(hi, d), point(lo, d)],
+        emit(base, ribbon, [point(lo, a), point(hi, a), point(hi, b), point(lo, b)], [0, 1, 0], color, finish, limits);
+      const rim = (d, side) => emit(base, ribbon, [point(lo, d, -0.04), point(hi, d, -0.04), point(hi, d), point(lo, d)],
         [nx * side, 0, nz * side], granite, M.solid, limits);
       strip(0, 0.23, granite, M.stone);
       strip(0.23, width - verge, minor ? clay : paving, minor ? M.bricks : M.paving);
       if (verge) strip(width - verge, width, green, M.grass);
       rim(0, -1); rim(width, 1);
-      const cap = (t, sign) => ribbon(base,
+      const cap = (t, sign) => emit(base, ribbon,
         [point(t, 0, -0.04), point(t, width, -0.04), point(t, width), point(t, 0)],
         [dx * sign, 0, dz * sign], granite, M.solid, limits);
       if (lo > 0 && !allowed(lo - 0.02)) cap(lo, -1);
@@ -225,20 +263,26 @@ export function streets({ lamps, trees, x, z, size, light }, { included, obstacl
           if (used.has(l) || gap(line, l.u, l.v) > (width * 0.48) ** 2) continue;
           const px = l.u + nx * 0.48, pz = l.v + nz * 0.48;
           if (!own(l.u, l.v, 0.65) || limits.some(plane => plane([px, 0, pz, 0, 1.16]) < 0)) continue;
-          lamppost(close, frame(l.u, l.v, nx, nz));
+          if (defer) {
+            if (!clear(obstacles.near(px, pz), s, px, pz, false)) continue;
+            // Only move the sprite if its post made it past the junction cuts.
+            lamps.p[l.i] = l.u;
+            lamps.p[l.i + 2] = l.v;
+          }
+          emit(close, lamppost, frame(l.u, l.v, nx, nz));
           used.add(l);
         }
       }
       if (hi - lo < 4 || !own(u, v) || limits.some(plane => plane(point(lo + 1.6, 0.6)) < 0)) continue;
       const [gx, , gz] = point(lo + 1.6, 0.49);
-      if (!light && own(gx, gz, 0.53)) box(close, frame(gx, gz, nx, nz), -0.48, 0.48, 0.16, 0.18, -0.2, 0.2, black, M.grille);
+      if (!light && own(gx, gz, 0.53)) emit(close, box, frame(gx, gz, nx, nz), -0.48, 0.48, 0.16, 0.18, -0.2, 0.2, black, M.grille);
       if (!verge) continue;
       const [px, , pz] = point((lo + hi) * 0.5, width - verge * 0.5);
       if (own(px, pz, 1.5) && !planted.near(px, pz).some(p => distance(p, [px, pz]) < 8)) {
         if (limits.some(plane => plane([px, 0, pz, 0, width]) < 0)) continue;
         const r = 0.42 + rnd() * 0.22;
-        shrub(close, [px, pz], 0.16, r, rnd);
-        if (!light && rnd() < 0.37) for (const t of [-0.78, 0.78]) shrub(close, [px + dx * t, pz + dz * t], 0.16, r * 0.87, rnd);
+        plant(close, [px, pz], r);
+        if (!light && rnd() < 0.37) for (const t of [-0.78, 0.78]) plant(close, [px + dx * t, pz + dz * t], r * 0.87);
         planted.add([px, pz], [[px, pz]], 8);
       }
     }
@@ -246,9 +290,12 @@ export function streets({ lamps, trees, x, z, size, light }, { included, obstacl
   // The island's seeded rain trees can land in a new walking lane. Retain
   // those in the planted strip and all the ones outside the dressed streets.
   thinTrees(trees, (u, v) => covered.near(u, v).some(s => gap(s, u, v) < (s.r - 0.3) ** 2));
-  for (const [id, { base, close }] of tiles) {
-    add(base, 'Paving ' + id, 690);
-    add(close, 'Kerbside ' + id, 360);
+  for (const [id, pair] of tiles) {
+    if (defer) defer(id, streetBuilder(pair, id));
+    else {
+      add(pair.base, 'Paving ' + id, 690);
+      add(pair.close, 'Kerbside ' + id, 360);
+    }
   }
   return used.size;
 }

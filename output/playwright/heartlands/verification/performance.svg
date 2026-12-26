@@ -1,0 +1,291 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="832" viewBox="0 0 1040 832" role="img" aria-labelledby="title desc">
+<title id="title">大巴窰來回義順 · 十分鐘觸控模擬</title>
+<desc id="desc">以 Mac 桌面 GPU 模擬四核觸控裝置，每十秒比較原版同新版嘅平均幀率、最慢一幀同渲染闊度。五分鐘切換夜景。</desc>
+<style>text{font-family:-apple-system,BlinkMacSystemFont,"PingFang HK","Noto Sans CJK TC",sans-serif;font-variant-numeric:tabular-nums}</style>
+<rect width="1040" height="832" rx="18" fill="#f9fbfa"/>
+<text x="46" y="54" fill="#103645" font-size="28" font-weight="700" text-anchor="start">大巴窰 ⇄ 義順　10 分鐘飛行</text>
+<text x="46" y="86" fill="#465c6b" font-size="16" font-weight="500" text-anchor="start">觸控模擬　·　Apple M1 Pro　·　4 核設定　·　CPU 降速 4 倍　·　每段 10 秒</text>
+<line x1="756" y1="48" x2="794" y2="48" stroke="#718393" stroke-width="3" stroke-dasharray="7 4"/>
+<text x="803" y="54" fill="#718393" font-size="17" font-weight="700" text-anchor="start">原版</text>
+<line x1="878" y1="48" x2="916" y2="48" stroke="#007866" stroke-width="4"/>
+<text x="925" y="54" fill="#007866" font-size="17" font-weight="700" text-anchor="start">新版</text>
+<text x="322" y="129" fill="#6d5527" font-size="16" font-weight="650" text-anchor="middle">日間</text>
+<text x="762" y="129" fill="#355a73" font-size="16" font-weight="650" text-anchor="middle">夜航</text>
+<line x1="542" y1="115" x2="542" y2="724" stroke="#acc0c7" stroke-width="1.2" stroke-dasharray="4 4"/>
+<text x="46" y="158" fill="#183f4a" font-size="17" font-weight="700" text-anchor="start">平均幀率  (FPS)</text>
+<rect x="102" y="173" width="440" height="149" fill="#fcf9f1"/>
+<rect x="542" y="173" width="440" height="149" fill="#edf4f8"/>
+<line x1="102" y1="173" x2="102" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="190" y1="173" x2="190" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="278" y1="173" x2="278" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="366" y1="173" x2="366" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="454" y1="173" x2="454" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="542" y1="173" x2="542" y2="322" stroke="#899fa8" stroke-width="1"/>
+<line x1="630" y1="173" x2="630" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="718" y1="173" x2="718" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="806" y1="173" x2="806" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="894" y1="173" x2="894" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="982" y1="173" x2="982" y2="322" stroke="#dce6e7" stroke-width="1"/>
+<line x1="102" y1="322" x2="982" y2="322" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="327" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">20</text>
+<line x1="102" y1="288.89" x2="982" y2="288.89" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="293.89" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">30</text>
+<line x1="102" y1="255.78" x2="982" y2="255.78" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="260.78" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">40</text>
+<line x1="102" y1="222.67" x2="982" y2="222.67" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="227.67" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">50</text>
+<line x1="102" y1="189.56" x2="982" y2="189.56" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="194.56" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">60</text>
+<line x1="102" y1="288.89" x2="982" y2="288.89" stroke="#aa5316" stroke-width="1.8" stroke-dasharray="6 4"/>
+<text x="974" y="280.89" fill="#944611" font-size="14" font-weight="600" text-anchor="end">持續目標 30 FPS</text>
+<polyline points="109.33,207.77 124,191.54 138.67,189.89 153.33,190.22 168,189.56 182.67,189.56 197.33,195.18 212,189.56 226.67,189.56 241.33,189.56 256,190.88 270.67,190.22 285.33,194.19 300,189.56 314.67,189.56 329.33,212.4 344,206.77 358.67,193.86 373.33,203.46 388,195.85 402.67,191.87 417.33,200.48 432,191.87 446.67,189.56 461.33,198.83 476,192.87 490.67,193.86 505.33,206.77 520,191.87 534.67,189.89 549.33,198.16 564,190.55 578.67,191.87 593.33,190.55 608,189.56 622.67,190.22 637.33,195.52 652,189.56 666.67,189.56 681.33,190.55 696,189.56 710.67,189.56 725.33,197.83 740,189.56 754.67,189.56 769.33,199.82 784,203.13 798.67,203.13 813.33,204.79 828,195.18 842.67,193.53 857.33,201.48 872,192.87 886.67,193.53 901.33,202.14 916,198.5 930.67,196.51 945.33,209.46 960,198.79 974.67,194.19" fill="none" stroke="#007866" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="109.33,202.14 124,196.84 138.67,192.54 153.33,189.56 168,192.54 182.67,189.56 197.33,189.56 212,194.19 226.67,189.56 241.33,189.56 256,194.85 270.67,189.89 285.33,189.89 300,196.51 314.67,190.88 329.33,203.79 344,211.74 358.67,194.52 373.33,192.54 388,203.13 402.67,197.17 417.33,192.87 432,202.8 446.67,190.55 461.33,190.55 476,200.48 490.67,195.18 505.33,193.53 520,198.16 534.67,190.55 549.33,190.55 564,197.17 578.67,191.21 593.33,189.56 608,192.54 622.67,190.55 637.33,189.56 652,197.5 666.67,189.56 681.33,189.56 696,189.89 710.67,189.56 725.33,190.55 740,193.53 754.67,189.56 769.33,195.52 784,212.4 798.67,200.48 813.33,193.53 828,203.46 842.67,200.81 857.33,193.86 872,203.46 886.67,193.53 901.33,191.54 916,202.8 930.67,194.19 945.33,195.85 960,202.47 974.67,190.55" fill="none" stroke="#718393" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<rect x="102" y="173" width="14.667" height="149" fill="transparent"><title>0–10 秒 · 原版 56.2FPS　新版 54.5FPS</title></rect>
+<rect x="116.67" y="173" width="14.667" height="149" fill="transparent"><title>10–20 秒 · 原版 57.8FPS　新版 59.4FPS</title></rect>
+<rect x="131.33" y="173" width="14.667" height="149" fill="transparent"><title>20–30 秒 · 原版 59.1FPS　新版 59.9FPS</title></rect>
+<rect x="146" y="173" width="14.667" height="149" fill="transparent"><title>30–40 秒 · 原版 60FPS　新版 59.8FPS</title></rect>
+<rect x="160.67" y="173" width="14.667" height="149" fill="transparent"><title>40–50 秒 · 原版 59.1FPS　新版 60FPS</title></rect>
+<rect x="175.33" y="173" width="14.667" height="149" fill="transparent"><title>50–60 秒 · 原版 60FPS　新版 60FPS</title></rect>
+<rect x="190" y="173" width="14.667" height="149" fill="transparent"><title>60–70 秒 · 原版 60FPS　新版 58.3FPS</title></rect>
+<rect x="204.67" y="173" width="14.667" height="149" fill="transparent"><title>70–80 秒 · 原版 58.6FPS　新版 60FPS</title></rect>
+<rect x="219.33" y="173" width="14.667" height="149" fill="transparent"><title>80–90 秒 · 原版 60FPS　新版 60FPS</title></rect>
+<rect x="234" y="173" width="14.667" height="149" fill="transparent"><title>90–100 秒 · 原版 60FPS　新版 60FPS</title></rect>
+<rect x="248.67" y="173" width="14.667" height="149" fill="transparent"><title>100–110 秒 · 原版 58.4FPS　新版 59.6FPS</title></rect>
+<rect x="263.33" y="173" width="14.667" height="149" fill="transparent"><title>110–120 秒 · 原版 59.9FPS　新版 59.8FPS</title></rect>
+<rect x="278" y="173" width="14.667" height="149" fill="transparent"><title>120–130 秒 · 原版 59.9FPS　新版 58.6FPS</title></rect>
+<rect x="292.67" y="173" width="14.667" height="149" fill="transparent"><title>130–140 秒 · 原版 57.9FPS　新版 60FPS</title></rect>
+<rect x="307.33" y="173" width="14.667" height="149" fill="transparent"><title>140–150 秒 · 原版 59.6FPS　新版 60FPS</title></rect>
+<rect x="322" y="173" width="14.667" height="149" fill="transparent"><title>150–160 秒 · 原版 55.7FPS　新版 53.1FPS</title></rect>
+<rect x="336.67" y="173" width="14.667" height="149" fill="transparent"><title>160–170 秒 · 原版 53.3FPS　新版 54.8FPS</title></rect>
+<rect x="351.33" y="173" width="14.667" height="149" fill="transparent"><title>170–180 秒 · 原版 58.5FPS　新版 58.7FPS</title></rect>
+<rect x="366" y="173" width="14.667" height="149" fill="transparent"><title>180–190 秒 · 原版 59.1FPS　新版 55.8FPS</title></rect>
+<rect x="380.67" y="173" width="14.667" height="149" fill="transparent"><title>190–200 秒 · 原版 55.9FPS　新版 58.1FPS</title></rect>
+<rect x="395.33" y="173" width="14.667" height="149" fill="transparent"><title>200–210 秒 · 原版 57.7FPS　新版 59.3FPS</title></rect>
+<rect x="410" y="173" width="14.667" height="149" fill="transparent"><title>210–220 秒 · 原版 59FPS　新版 56.7FPS</title></rect>
+<rect x="424.67" y="173" width="14.667" height="149" fill="transparent"><title>220–230 秒 · 原版 56FPS　新版 59.3FPS</title></rect>
+<rect x="439.33" y="173" width="14.667" height="149" fill="transparent"><title>230–240 秒 · 原版 59.7FPS　新版 60FPS</title></rect>
+<rect x="454" y="173" width="14.667" height="149" fill="transparent"><title>240–250 秒 · 原版 59.7FPS　新版 57.2FPS</title></rect>
+<rect x="468.67" y="173" width="14.667" height="149" fill="transparent"><title>250–260 秒 · 原版 56.7FPS　新版 59FPS</title></rect>
+<rect x="483.33" y="173" width="14.667" height="149" fill="transparent"><title>260–270 秒 · 原版 58.3FPS　新版 58.7FPS</title></rect>
+<rect x="498" y="173" width="14.667" height="149" fill="transparent"><title>270–280 秒 · 原版 58.8FPS　新版 54.8FPS</title></rect>
+<rect x="512.67" y="173" width="14.667" height="149" fill="transparent"><title>280–290 秒 · 原版 57.4FPS　新版 59.3FPS</title></rect>
+<rect x="527.33" y="173" width="14.667" height="149" fill="transparent"><title>290–300 秒 · 原版 59.7FPS　新版 59.9FPS</title></rect>
+<rect x="542" y="173" width="14.667" height="149" fill="transparent"><title>300–310 秒 · 原版 59.7FPS　新版 57.4FPS</title></rect>
+<rect x="556.67" y="173" width="14.667" height="149" fill="transparent"><title>310–320 秒 · 原版 57.7FPS　新版 59.7FPS</title></rect>
+<rect x="571.33" y="173" width="14.667" height="149" fill="transparent"><title>320–330 秒 · 原版 59.5FPS　新版 59.3FPS</title></rect>
+<rect x="586" y="173" width="14.667" height="149" fill="transparent"><title>330–340 秒 · 原版 60FPS　新版 59.7FPS</title></rect>
+<rect x="600.67" y="173" width="14.667" height="149" fill="transparent"><title>340–350 秒 · 原版 59.1FPS　新版 60FPS</title></rect>
+<rect x="615.33" y="173" width="14.667" height="149" fill="transparent"><title>350–360 秒 · 原版 59.7FPS　新版 59.8FPS</title></rect>
+<rect x="630" y="173" width="14.667" height="149" fill="transparent"><title>360–370 秒 · 原版 60FPS　新版 58.2FPS</title></rect>
+<rect x="644.67" y="173" width="14.667" height="149" fill="transparent"><title>370–380 秒 · 原版 57.6FPS　新版 60FPS</title></rect>
+<rect x="659.33" y="173" width="14.667" height="149" fill="transparent"><title>380–390 秒 · 原版 60FPS　新版 60FPS</title></rect>
+<rect x="674" y="173" width="14.667" height="149" fill="transparent"><title>390–400 秒 · 原版 60FPS　新版 59.7FPS</title></rect>
+<rect x="688.67" y="173" width="14.667" height="149" fill="transparent"><title>400–410 秒 · 原版 59.9FPS　新版 60FPS</title></rect>
+<rect x="703.33" y="173" width="14.667" height="149" fill="transparent"><title>410–420 秒 · 原版 60FPS　新版 60FPS</title></rect>
+<rect x="718" y="173" width="14.667" height="149" fill="transparent"><title>420–430 秒 · 原版 59.7FPS　新版 57.5FPS</title></rect>
+<rect x="732.67" y="173" width="14.667" height="149" fill="transparent"><title>430–440 秒 · 原版 58.8FPS　新版 60FPS</title></rect>
+<rect x="747.33" y="173" width="14.667" height="149" fill="transparent"><title>440–450 秒 · 原版 60FPS　新版 60FPS</title></rect>
+<rect x="762" y="173" width="14.667" height="149" fill="transparent"><title>450–460 秒 · 原版 58.2FPS　新版 56.9FPS</title></rect>
+<rect x="776.67" y="173" width="14.667" height="149" fill="transparent"><title>460–470 秒 · 原版 53.1FPS　新版 55.9FPS</title></rect>
+<rect x="791.33" y="173" width="14.667" height="149" fill="transparent"><title>470–480 秒 · 原版 56.7FPS　新版 55.9FPS</title></rect>
+<rect x="806" y="173" width="14.667" height="149" fill="transparent"><title>480–490 秒 · 原版 58.8FPS　新版 55.4FPS</title></rect>
+<rect x="820.67" y="173" width="14.667" height="149" fill="transparent"><title>490–500 秒 · 原版 55.8FPS　新版 58.3FPS</title></rect>
+<rect x="835.33" y="173" width="14.667" height="149" fill="transparent"><title>500–510 秒 · 原版 56.6FPS　新版 58.8FPS</title></rect>
+<rect x="850" y="173" width="14.667" height="149" fill="transparent"><title>510–520 秒 · 原版 58.7FPS　新版 56.4FPS</title></rect>
+<rect x="864.67" y="173" width="14.667" height="149" fill="transparent"><title>520–530 秒 · 原版 55.8FPS　新版 59FPS</title></rect>
+<rect x="879.33" y="173" width="14.667" height="149" fill="transparent"><title>530–540 秒 · 原版 58.8FPS　新版 58.8FPS</title></rect>
+<rect x="894" y="173" width="14.667" height="149" fill="transparent"><title>540–550 秒 · 原版 59.4FPS　新版 56.2FPS</title></rect>
+<rect x="908.67" y="173" width="14.667" height="149" fill="transparent"><title>550–560 秒 · 原版 56FPS　新版 57.3FPS</title></rect>
+<rect x="923.33" y="173" width="14.667" height="149" fill="transparent"><title>560–570 秒 · 原版 58.6FPS　新版 57.9FPS</title></rect>
+<rect x="938" y="173" width="14.667" height="149" fill="transparent"><title>570–580 秒 · 原版 58.1FPS　新版 53.99FPS</title></rect>
+<rect x="952.67" y="173" width="14.667" height="149" fill="transparent"><title>580–590 秒 · 原版 56.1FPS　新版 57.21FPS</title></rect>
+<rect x="967.33" y="173" width="14.667" height="149" fill="transparent"><title>590–600 秒 · 原版 59.7FPS　新版 58.6FPS</title></rect>
+<text x="46" y="359" fill="#183f4a" font-size="17" font-weight="700" text-anchor="start">最慢一幀  (ms)</text>
+<rect x="102" y="374" width="440" height="149" fill="#fcf9f1"/>
+<rect x="542" y="374" width="440" height="149" fill="#edf4f8"/>
+<line x1="102" y1="374" x2="102" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="190" y1="374" x2="190" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="278" y1="374" x2="278" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="366" y1="374" x2="366" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="454" y1="374" x2="454" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="542" y1="374" x2="542" y2="523" stroke="#899fa8" stroke-width="1"/>
+<line x1="630" y1="374" x2="630" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="718" y1="374" x2="718" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="806" y1="374" x2="806" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="894" y1="374" x2="894" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="982" y1="374" x2="982" y2="523" stroke="#dce6e7" stroke-width="1"/>
+<line x1="102" y1="523" x2="982" y2="523" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="528" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">0</text>
+<line x1="102" y1="473.33" x2="982" y2="473.33" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="478.33" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">100</text>
+<line x1="102" y1="423.67" x2="982" y2="423.67" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="428.67" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">200</text>
+<line x1="102" y1="374" x2="982" y2="374" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="379" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">300</text>
+<polyline points="109.33,465.14 124,489.87 138.67,506.46 153.33,506.41 168,514.66 182.67,514.66 197.33,506.41 212,514.66 226.67,514.66 241.33,514.66 256,498.12 270.67,506.46 285.33,506.41 300,514.66 314.67,514.66 329.33,498.22 344,506.41 358.67,506.41 373.33,506.41 388,506.41 402.67,506.41 417.33,506.41 432,506.41 446.67,514.66 461.33,506.41 476,498.17 490.67,506.41 505.33,506.41 520,506.41 534.67,506.41 549.33,506.41 564,506.41 578.67,498.12 593.33,506.41 608,514.66 622.67,506.46 637.33,506.41 652,514.66 666.67,514.66 681.33,506.41 696,514.66 710.67,514.66 725.33,506.41 740,514.66 754.67,514.66 769.33,498.12 784,506.41 798.67,506.41 813.33,506.36 828,506.41 842.67,506.41 857.33,506.41 872,506.41 886.67,506.41 901.33,506.41 916,506.41 930.67,506.41 945.33,506.41 960,506.41 974.67,506.36" fill="none" stroke="#007866" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="109.33" cy="465.14" r="4.6" fill="#007866"/>
+<circle cx="124" cy="489.87" r="4.6" fill="#007866"/>
+<circle cx="256" cy="498.12" r="4.6" fill="#007866"/>
+<circle cx="578.67" cy="498.12" r="4.6" fill="#007866"/>
+<circle cx="769.33" cy="498.12" r="4.6" fill="#007866"/>
+<polyline points="109.33,390.59 124,506.41 138.67,489.92 153.33,514.66 168,506.41 182.67,514.66 197.33,514.66 212,506.41 226.67,514.66 241.33,514.66 256,498.17 270.67,506.46 285.33,506.41 300,506.41 314.67,506.41 329.33,506.41 344,506.41 358.67,506.41 373.33,506.41 388,506.36 402.67,506.41 417.33,506.41 432,498.17 446.67,506.41 461.33,506.41 476,506.41 490.67,506.41 505.33,506.41 520,506.41 534.67,506.41 549.33,506.41 564,506.41 578.67,498.17 593.33,514.66 608,506.41 622.67,506.41 637.33,514.66 652,506.41 666.67,514.66 681.33,514.66 696,506.46 710.67,514.66 725.33,506.46 740,506.41 754.67,514.66 769.33,506.41 784,506.41 798.67,506.41 813.33,506.41 828,506.41 842.67,506.41 857.33,506.41 872,498.17 886.67,506.41 901.33,506.41 916,506.41 930.67,506.41 945.33,506.41 960,506.41 974.67,506.36" fill="none" stroke="#718393" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<circle cx="109.33" cy="390.59" r="3.2" fill="#718393"/>
+<circle cx="138.67" cy="489.92" r="3.2" fill="#718393"/>
+<rect x="102" y="374" width="14.667" height="149" fill="transparent"><title>0–10 秒 · 原版 266.6ms　新版 116.5ms</title></rect>
+<rect x="116.67" y="374" width="14.667" height="149" fill="transparent"><title>10–20 秒 · 原版 33.4ms　新版 66.7ms</title></rect>
+<rect x="131.33" y="374" width="14.667" height="149" fill="transparent"><title>20–30 秒 · 原版 66.6ms　新版 33.3ms</title></rect>
+<rect x="146" y="374" width="14.667" height="149" fill="transparent"><title>30–40 秒 · 原版 16.8ms　新版 33.4ms</title></rect>
+<rect x="160.67" y="374" width="14.667" height="149" fill="transparent"><title>40–50 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="175.33" y="374" width="14.667" height="149" fill="transparent"><title>50–60 秒 · 原版 16.8ms　新版 16.8ms</title></rect>
+<rect x="190" y="374" width="14.667" height="149" fill="transparent"><title>60–70 秒 · 原版 16.8ms　新版 33.4ms</title></rect>
+<rect x="204.67" y="374" width="14.667" height="149" fill="transparent"><title>70–80 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="219.33" y="374" width="14.667" height="149" fill="transparent"><title>80–90 秒 · 原版 16.8ms　新版 16.8ms</title></rect>
+<rect x="234" y="374" width="14.667" height="149" fill="transparent"><title>90–100 秒 · 原版 16.8ms　新版 16.8ms</title></rect>
+<rect x="248.67" y="374" width="14.667" height="149" fill="transparent"><title>100–110 秒 · 原版 50ms　新版 50.1ms</title></rect>
+<rect x="263.33" y="374" width="14.667" height="149" fill="transparent"><title>110–120 秒 · 原版 33.3ms　新版 33.3ms</title></rect>
+<rect x="278" y="374" width="14.667" height="149" fill="transparent"><title>120–130 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="292.67" y="374" width="14.667" height="149" fill="transparent"><title>130–140 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="307.33" y="374" width="14.667" height="149" fill="transparent"><title>140–150 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="322" y="374" width="14.667" height="149" fill="transparent"><title>150–160 秒 · 原版 33.4ms　新版 49.9ms</title></rect>
+<rect x="336.67" y="374" width="14.667" height="149" fill="transparent"><title>160–170 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="351.33" y="374" width="14.667" height="149" fill="transparent"><title>170–180 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="366" y="374" width="14.667" height="149" fill="transparent"><title>180–190 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="380.67" y="374" width="14.667" height="149" fill="transparent"><title>190–200 秒 · 原版 33.5ms　新版 33.4ms</title></rect>
+<rect x="395.33" y="374" width="14.667" height="149" fill="transparent"><title>200–210 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="410" y="374" width="14.667" height="149" fill="transparent"><title>210–220 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="424.67" y="374" width="14.667" height="149" fill="transparent"><title>220–230 秒 · 原版 50ms　新版 33.4ms</title></rect>
+<rect x="439.33" y="374" width="14.667" height="149" fill="transparent"><title>230–240 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="454" y="374" width="14.667" height="149" fill="transparent"><title>240–250 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="468.67" y="374" width="14.667" height="149" fill="transparent"><title>250–260 秒 · 原版 33.4ms　新版 50ms</title></rect>
+<rect x="483.33" y="374" width="14.667" height="149" fill="transparent"><title>260–270 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="498" y="374" width="14.667" height="149" fill="transparent"><title>270–280 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="512.67" y="374" width="14.667" height="149" fill="transparent"><title>280–290 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="527.33" y="374" width="14.667" height="149" fill="transparent"><title>290–300 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="542" y="374" width="14.667" height="149" fill="transparent"><title>300–310 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="556.67" y="374" width="14.667" height="149" fill="transparent"><title>310–320 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="571.33" y="374" width="14.667" height="149" fill="transparent"><title>320–330 秒 · 原版 50ms　新版 50.1ms</title></rect>
+<rect x="586" y="374" width="14.667" height="149" fill="transparent"><title>330–340 秒 · 原版 16.8ms　新版 33.4ms</title></rect>
+<rect x="600.67" y="374" width="14.667" height="149" fill="transparent"><title>340–350 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="615.33" y="374" width="14.667" height="149" fill="transparent"><title>350–360 秒 · 原版 33.4ms　新版 33.3ms</title></rect>
+<rect x="630" y="374" width="14.667" height="149" fill="transparent"><title>360–370 秒 · 原版 16.8ms　新版 33.4ms</title></rect>
+<rect x="644.67" y="374" width="14.667" height="149" fill="transparent"><title>370–380 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="659.33" y="374" width="14.667" height="149" fill="transparent"><title>380–390 秒 · 原版 16.8ms　新版 16.8ms</title></rect>
+<rect x="674" y="374" width="14.667" height="149" fill="transparent"><title>390–400 秒 · 原版 16.8ms　新版 33.4ms</title></rect>
+<rect x="688.67" y="374" width="14.667" height="149" fill="transparent"><title>400–410 秒 · 原版 33.3ms　新版 16.8ms</title></rect>
+<rect x="703.33" y="374" width="14.667" height="149" fill="transparent"><title>410–420 秒 · 原版 16.8ms　新版 16.8ms</title></rect>
+<rect x="718" y="374" width="14.667" height="149" fill="transparent"><title>420–430 秒 · 原版 33.3ms　新版 33.4ms</title></rect>
+<rect x="732.67" y="374" width="14.667" height="149" fill="transparent"><title>430–440 秒 · 原版 33.4ms　新版 16.8ms</title></rect>
+<rect x="747.33" y="374" width="14.667" height="149" fill="transparent"><title>440–450 秒 · 原版 16.8ms　新版 16.8ms</title></rect>
+<rect x="762" y="374" width="14.667" height="149" fill="transparent"><title>450–460 秒 · 原版 33.4ms　新版 50.1ms</title></rect>
+<rect x="776.67" y="374" width="14.667" height="149" fill="transparent"><title>460–470 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="791.33" y="374" width="14.667" height="149" fill="transparent"><title>470–480 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="806" y="374" width="14.667" height="149" fill="transparent"><title>480–490 秒 · 原版 33.4ms　新版 33.5ms</title></rect>
+<rect x="820.67" y="374" width="14.667" height="149" fill="transparent"><title>490–500 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="835.33" y="374" width="14.667" height="149" fill="transparent"><title>500–510 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="850" y="374" width="14.667" height="149" fill="transparent"><title>510–520 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="864.67" y="374" width="14.667" height="149" fill="transparent"><title>520–530 秒 · 原版 50ms　新版 33.4ms</title></rect>
+<rect x="879.33" y="374" width="14.667" height="149" fill="transparent"><title>530–540 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="894" y="374" width="14.667" height="149" fill="transparent"><title>540–550 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="908.67" y="374" width="14.667" height="149" fill="transparent"><title>550–560 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="923.33" y="374" width="14.667" height="149" fill="transparent"><title>560–570 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="938" y="374" width="14.667" height="149" fill="transparent"><title>570–580 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="952.67" y="374" width="14.667" height="149" fill="transparent"><title>580–590 秒 · 原版 33.4ms　新版 33.4ms</title></rect>
+<rect x="967.33" y="374" width="14.667" height="149" fill="transparent"><title>590–600 秒 · 原版 33.5ms　新版 33.5ms</title></rect>
+<text x="46" y="560" fill="#183f4a" font-size="17" font-weight="700" text-anchor="start">平均渲染闊度  (%)</text>
+<rect x="102" y="575" width="440" height="149" fill="#fcf9f1"/>
+<rect x="542" y="575" width="440" height="149" fill="#edf4f8"/>
+<line x1="102" y1="575" x2="102" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="190" y1="575" x2="190" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="278" y1="575" x2="278" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="366" y1="575" x2="366" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="454" y1="575" x2="454" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="542" y1="575" x2="542" y2="724" stroke="#899fa8" stroke-width="1"/>
+<line x1="630" y1="575" x2="630" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="718" y1="575" x2="718" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="806" y1="575" x2="806" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="894" y1="575" x2="894" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="982" y1="575" x2="982" y2="724" stroke="#dce6e7" stroke-width="1"/>
+<line x1="102" y1="724" x2="982" y2="724" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="729" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">40</text>
+<line x1="102" y1="678.15" x2="982" y2="678.15" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="683.15" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">60</text>
+<line x1="102" y1="632.31" x2="982" y2="632.31" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="637.31" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">80</text>
+<line x1="102" y1="586.46" x2="982" y2="586.46" stroke="#d5e2e4" stroke-width="1"/>
+<text x="90" y="591.46" fill="#4e6877" font-size="14" font-weight="450" text-anchor="end">100</text>
+<polyline points="109.33,586.46 124,586.46 138.67,586.46 153.33,586.46 168,586.46 182.67,586.46 197.33,586.46 212,586.46 226.67,586.46 241.33,586.46 256,586.46 270.67,586.46 285.33,586.46 300,586.46 314.67,586.46 329.33,586.46 344,586.46 358.67,586.46 373.33,586.46 388,586.46 402.67,586.46 417.33,586.46 432,586.46 446.67,586.46 461.33,586.46 476,586.46 490.67,586.46 505.33,586.46 520,586.46 534.67,586.46 549.33,586.46 564,586.46 578.67,586.46 593.33,586.46 608,586.46 622.67,586.46 637.33,586.46 652,586.46 666.67,586.46 681.33,586.46 696,586.46 710.67,586.46 725.33,586.46 740,586.46 754.67,586.46 769.33,586.46 784,586.46 798.67,586.46 813.33,591.05 828,632.31 842.67,632.31 857.33,632.31 872,632.31 886.67,632.31 901.33,632.31 916,632.31 930.67,632.31 945.33,632.31 960,632.31 974.67,632.31" fill="none" stroke="#007866" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="109.33,586.46 124,586.46 138.67,586.46 153.33,586.46 168,586.46 182.67,586.46 197.33,586.46 212,586.46 226.67,586.46 241.33,586.46 256,586.46 270.67,586.46 285.33,586.46 300,586.46 314.67,586.46 329.33,586.46 344,586.46 358.67,586.46 373.33,586.46 388,586.46 402.67,586.46 417.33,586.46 432,586.46 446.67,586.46 461.33,586.46 476,586.46 490.67,586.46 505.33,586.46 520,586.46 534.67,586.46 549.33,586.46 564,586.46 578.67,586.46 593.33,586.46 608,586.46 622.67,586.46 637.33,586.46 652,586.46 666.67,586.46 681.33,586.46 696,586.46 710.67,586.46 725.33,586.46 740,586.46 754.67,586.46 769.33,586.46 784,586.46 798.67,586.46 813.33,586.46 828,586.46 842.67,627.72 857.33,632.31 872,632.31 886.67,632.31 901.33,627.72 916,586.46 930.67,632.31 945.33,632.31 960,632.31 974.67,632.31" fill="none" stroke="#718393" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<rect x="102" y="575" width="14.667" height="149" fill="transparent"><title>0–10 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="116.67" y="575" width="14.667" height="149" fill="transparent"><title>10–20 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="131.33" y="575" width="14.667" height="149" fill="transparent"><title>20–30 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="146" y="575" width="14.667" height="149" fill="transparent"><title>30–40 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="160.67" y="575" width="14.667" height="149" fill="transparent"><title>40–50 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="175.33" y="575" width="14.667" height="149" fill="transparent"><title>50–60 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="190" y="575" width="14.667" height="149" fill="transparent"><title>60–70 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="204.67" y="575" width="14.667" height="149" fill="transparent"><title>70–80 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="219.33" y="575" width="14.667" height="149" fill="transparent"><title>80–90 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="234" y="575" width="14.667" height="149" fill="transparent"><title>90–100 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="248.67" y="575" width="14.667" height="149" fill="transparent"><title>100–110 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="263.33" y="575" width="14.667" height="149" fill="transparent"><title>110–120 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="278" y="575" width="14.667" height="149" fill="transparent"><title>120–130 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="292.67" y="575" width="14.667" height="149" fill="transparent"><title>130–140 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="307.33" y="575" width="14.667" height="149" fill="transparent"><title>140–150 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="322" y="575" width="14.667" height="149" fill="transparent"><title>150–160 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="336.67" y="575" width="14.667" height="149" fill="transparent"><title>160–170 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="351.33" y="575" width="14.667" height="149" fill="transparent"><title>170–180 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="366" y="575" width="14.667" height="149" fill="transparent"><title>180–190 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="380.67" y="575" width="14.667" height="149" fill="transparent"><title>190–200 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="395.33" y="575" width="14.667" height="149" fill="transparent"><title>200–210 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="410" y="575" width="14.667" height="149" fill="transparent"><title>210–220 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="424.67" y="575" width="14.667" height="149" fill="transparent"><title>220–230 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="439.33" y="575" width="14.667" height="149" fill="transparent"><title>230–240 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="454" y="575" width="14.667" height="149" fill="transparent"><title>240–250 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="468.67" y="575" width="14.667" height="149" fill="transparent"><title>250–260 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="483.33" y="575" width="14.667" height="149" fill="transparent"><title>260–270 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="498" y="575" width="14.667" height="149" fill="transparent"><title>270–280 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="512.67" y="575" width="14.667" height="149" fill="transparent"><title>280–290 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="527.33" y="575" width="14.667" height="149" fill="transparent"><title>290–300 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="542" y="575" width="14.667" height="149" fill="transparent"><title>300–310 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="556.67" y="575" width="14.667" height="149" fill="transparent"><title>310–320 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="571.33" y="575" width="14.667" height="149" fill="transparent"><title>320–330 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="586" y="575" width="14.667" height="149" fill="transparent"><title>330–340 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="600.67" y="575" width="14.667" height="149" fill="transparent"><title>340–350 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="615.33" y="575" width="14.667" height="149" fill="transparent"><title>350–360 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="630" y="575" width="14.667" height="149" fill="transparent"><title>360–370 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="644.67" y="575" width="14.667" height="149" fill="transparent"><title>370–380 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="659.33" y="575" width="14.667" height="149" fill="transparent"><title>380–390 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="674" y="575" width="14.667" height="149" fill="transparent"><title>390–400 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="688.67" y="575" width="14.667" height="149" fill="transparent"><title>400–410 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="703.33" y="575" width="14.667" height="149" fill="transparent"><title>410–420 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="718" y="575" width="14.667" height="149" fill="transparent"><title>420–430 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="732.67" y="575" width="14.667" height="149" fill="transparent"><title>430–440 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="747.33" y="575" width="14.667" height="149" fill="transparent"><title>440–450 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="762" y="575" width="14.667" height="149" fill="transparent"><title>450–460 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="776.67" y="575" width="14.667" height="149" fill="transparent"><title>460–470 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="791.33" y="575" width="14.667" height="149" fill="transparent"><title>470–480 秒 · 原版 100%　新版 100%</title></rect>
+<rect x="806" y="575" width="14.667" height="149" fill="transparent"><title>480–490 秒 · 原版 100%　新版 98%</title></rect>
+<rect x="820.67" y="575" width="14.667" height="149" fill="transparent"><title>490–500 秒 · 原版 100%　新版 80%</title></rect>
+<rect x="835.33" y="575" width="14.667" height="149" fill="transparent"><title>500–510 秒 · 原版 82%　新版 80%</title></rect>
+<rect x="850" y="575" width="14.667" height="149" fill="transparent"><title>510–520 秒 · 原版 80%　新版 80%</title></rect>
+<rect x="864.67" y="575" width="14.667" height="149" fill="transparent"><title>520–530 秒 · 原版 80%　新版 80%</title></rect>
+<rect x="879.33" y="575" width="14.667" height="149" fill="transparent"><title>530–540 秒 · 原版 80%　新版 80%</title></rect>
+<rect x="894" y="575" width="14.667" height="149" fill="transparent"><title>540–550 秒 · 原版 82%　新版 80%</title></rect>
+<rect x="908.67" y="575" width="14.667" height="149" fill="transparent"><title>550–560 秒 · 原版 100%　新版 80%</title></rect>
+<rect x="923.33" y="575" width="14.667" height="149" fill="transparent"><title>560–570 秒 · 原版 80%　新版 80%</title></rect>
+<rect x="938" y="575" width="14.667" height="149" fill="transparent"><title>570–580 秒 · 原版 80%　新版 80%</title></rect>
+<rect x="952.67" y="575" width="14.667" height="149" fill="transparent"><title>580–590 秒 · 原版 80%　新版 80%</title></rect>
+<rect x="967.33" y="575" width="14.667" height="149" fill="transparent"><title>590–600 秒 · 原版 80%　新版 80%</title></rect>
+<text x="102" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">0</text>
+<text x="190" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">1</text>
+<text x="278" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">2</text>
+<text x="366" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">3</text>
+<text x="454" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">4</text>
+<text x="542" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">5</text>
+<text x="630" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">6</text>
+<text x="718" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">7</text>
+<text x="806" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">8</text>
+<text x="894" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">9</text>
+<text x="982" y="751" fill="#415866" font-size="15" font-weight="500" text-anchor="middle">10 分鐘</text>
+<text x="46" y="788" fill="#465c6b" font-size="15" font-weight="500" text-anchor="start">100% 代表內部畫面闊 390 像素。引擎按負載調節解像度。圓點顯示超過 50 毫秒嘅長幀。</text>
+<text x="46" y="813" fill="#465c6b" font-size="15" font-weight="500" text-anchor="start">呢度按固定 10 秒分段。最慢連續 10 秒由每幀起計，另見報告。實機散熱同手機 GPU 仍需驗證。</text>
+</svg>

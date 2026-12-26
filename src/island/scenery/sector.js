@@ -3,6 +3,7 @@ import { buildBuonaVista } from '../buonaVista.js';
 import { clearance } from './geometry.js';
 import { housing } from './housing.js';
 import { fusionopolis, metropolis } from './offices.js';
+import { sameRing } from './rings.js';
 import { streetPlan, streets } from './streets.js';
 import { driveMarket, shopfronts, villageMarket, villageSquare } from './village.js';
 
@@ -16,19 +17,6 @@ const labels = {
   driveMarket: 'Holland Drive Market', shopfronts: 'Village shophouses',
   villageMarket: 'Holland Village Market', villageSquare: 'One Holland Village',
 };
-
-// Collision outlines can start on a different corner or have reversed winding.
-// Never remove a base building on a partial match or on an ambiguous match.
-function sameRing(a, b) {
-  if (a.length !== b.length) return false;
-  const start = b.findIndex(p => p[0] === a[0][0] && p[1] === a[0][1]);
-  if (start < 0) return false;
-  const aligned = d => a.every(([x, z], i) => {
-    const q = b[(start + i * d + a.length) % a.length];
-    return q[0] === x && q[1] === z;
-  });
-  return aligned(1) || aligned(-1);
-}
 
 /** One worker job. removed contains only the ghost records for successful swaps. */
 export function buildScenery(input, removed) {

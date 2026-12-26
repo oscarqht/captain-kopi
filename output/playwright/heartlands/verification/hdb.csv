@@ -1,0 +1,57 @@
+batch,street,blk_no,street_code,postal,max_floor_lvl,year_completed,commercial,postal_outside_m,footprint_iou,owner,sector,old_height_m,status,palette,visual_scope,photo_date
+A,Lorong 1 Toa Payoh,98,TOP02W,310098,16,1968,N,0,0.685,city,11_06,50,replace,view,nearby,
+A,Lorong 1 Toa Payoh,103,TOP02W,310103,10,1967,N,0,0.746,city,11_06,32,replace,view,nearby,
+A,Lorong 1 Toa Payoh,104,TOP02W,310104,10,1967,N,0,0.668,city,11_06,32,replace,view,nearby,
+A,Lorong 1 Toa Payoh,109,TOP02W,310109,10,1968,Y,0,0.681,city,11_06,32,replace,north,block,2022-07-21
+A,Lorong 1 Toa Payoh,111,TOP02W,310111,10,1969,Y,0,0.714,city,11_06,32,replace,north,block,2022-07-21
+A,Lorong 1 Toa Payoh,117,TOP02W,310117,10,1967,N,0,0.803,city,11_06,32,replace,view,block,2022-07-19
+A,Lorong 1 Toa Payoh,118,TOP02W,310118,10,1967,N,0,0.741,city,11_06,32,replace,view,block,2022-07-19
+A,Lorong 1 Toa Payoh,123,TOP02W,310123,10,1969,Y,0,0.689,city,11_06,32,replace,view,block,2022-07-19
+A,Lorong 1 Toa Payoh,150,TOP02W,310150,11,1971,Y,0,0.782,city,11_06,35,replace,linen,partial,2022-06-18
+A,Lorong 1 Toa Payoh,156,TOP02W,310156,18,1997,N,0,0.755,city,11_06,56,replace,sapphire,block,2022-07-29
+A,Lorong 1 Toa Payoh,157,TOP02W,310157,11,1971,N,0,0.689,city,11_06,35,replace,jade,block,2022-07-29
+A,Lorong 1 Toa Payoh,158,TOP02W,310158,12,1971,N,0,0.816,city,11_06,38,replace,lagoon,block,2022-07-29
+A,Lorong 1 Toa Payoh,159,TOP02W,310159,12,1971,N,0,0.822,city,11_06,38,replace,lagoon,block,2022-07-29
+A,Lorong 1 Toa Payoh,160,TOP02W,310160,12,1971,Y,0,0.872,city,11_06,38,replace,orchid,block,2022-06-29
+A,Lorong 2 Toa Payoh,84,TOP04U,310084,13,1994,N,0,0.954,city,11_06,41,replace,mist,partial,2022-02-10
+A,Lorong 2 Toa Payoh,86,TOP04U,310086,10,1994,N,0,0.734,city,11_06,32,replace,mist,block,2022-02-10
+A,Lorong 2 Toa Payoh,99B,TOP04U,311099,13,1992,N,0,0.892,city,11_06,39,replace,palm,block,2022-08-05
+A,Lorong 2 Toa Payoh,99C,TOP04U,312099,13,1992,N,0,0.887,city,11_06,39.2,replace,palm,block,2022-08-05
+A,Lorong 2 Toa Payoh,101A,TOP04U,310101,17,1992,N,0,0.88,city,11_06,50,replace,palm,block,2022-08-05
+A,Lorong 2 Toa Payoh,101B,TOP04U,311101,13,1992,N,0,0.879,city,11_06,43.8,replace,palm,block,2022-08-05
+A,Lorong 2 Toa Payoh,116,TOP04U,310116,20,1969,Y,0,0.798,city,11_06,62,replace,view,block,2022-07-19
+A,Lorong 2 Toa Payoh,145,TOP04U,310145,40,2005,N,0,0.742,city,11_06,122,replace,towers,estate,
+A,Lorong 2 Toa Payoh,146,TOP04U,310146,40,2005,N,0,0.682,city,11_06,122,replace,towers,block,2022-07-29
+A,Lorong 2 Toa Payoh,147,TOP04U,310147,40,2004,N,0,0.72,city,11_06,122,keep_lane,,kept,
+A,Lorong 2 Toa Payoh,152,TOP04U,310152,40,2005,N,0,0.8,city,11_06,122,replace,towers,block,2022-07-29
+A,Lorong 2 Toa Payoh,175,TOP04U,310175,25,1973,Y,0,0.722,city,11_06,77,replace,central,block,2022-02-10
+A,Lorong 4 Toa Payoh,56,TOP06M,310056,10,1966,N,0,0.835,city,11_06,32,replace,ivory,block,2022-08-04
+A,Lorong 4 Toa Payoh,58,TOP06M,310058,10,1966,N,0,0.66,city,11_06,32,replace,ivory,estate,
+A,Lorong 4 Toa Payoh,60,TOP06M,310060,30,1998,N,0,0.749,city,11_06,92,replace,ivory,block,2022-08-04
+A,Lorong 4 Toa Payoh,80,TOP06M,310080,13,1994,N,0,0.93,city,11_06,41,replace,mist,nearby,
+A,Lorong 4 Toa Payoh,80A,TOP06M,311080,13,1994,Y,0,0.935,city,11_06,41,replace,mist,nearby,
+A,Lorong 4 Toa Payoh,80B,TOP06M,312080,13,1994,Y,0,0.934,city,11_06,41,replace,mist,nearby,
+A,Lorong 4 Toa Payoh,82,TOP06M,310082,10,1994,N,0,0.929,city,11_06,32,replace,mist,nearby,
+A,Lorong 4 Toa Payoh,82A,TOP06M,311082,25,1995,N,0,0.885,city,11_06,77,replace,mist,block,2022-02-10
+A,Lorong 4 Toa Payoh,82B,TOP06M,312082,25,1995,N,0,0.936,city,11_06,77,replace,mist,estate,
+A,Lorong 4 Toa Payoh,95,TOP06M,310095,4,1967,Y,0,0.797,city,11_06,17.2,replace,central,nearby,
+A,Toa Payoh Central,79A,TOC00J,311079,40,2008,Y,0,0.907,city,11_06,122,replace,horizon,estate,
+A,Toa Payoh Central,177,TOC00J,310177,4,1971,Y,0,0.785,city,11_06,17.2,keep_lane,,kept,
+A,Toa Payoh Central,178,TOC00J,310178,4,1971,Y,0,0.772,city,11_06,17.2,replace,central,block,2022-02-10
+A,Toa Payoh Central,179,TOC00J,310179,25,1973,Y,0,0.67,city,11_06,77,replace,central,block,2022-02-10
+A,Toa Payoh Central,183,TOC00J,310183,4,1971,Y,0,0.89,city,11_06,17.2,replace,central,block,2022-02-10
+A,Toa Payoh Central,185,TOC00J,310185,4,1971,Y,0,0.702,city,11_06,17.2,replace,central,estate,
+B,Yishun Street 72,737,YIS06Q,760737,12,1984,Y,0,0.804,far,10_02,38,replace,ruby,block,
+B,Yishun Street 72,738,YIS06Q,760738,12,1984,N,0,0.811,far,10_02,38,replace,spring,block,2021-10-25
+B,Yishun Street 72,744,YIS06Q,760744,4,1983,Y,0,0.81,near,10_02,14,replace,spring,block,2021-10-25
+B,Yishun Street 72,745,YIS06Q,760745,12,1984,N,0,0.749,far,10_02,38,replace,spring,block,2021-10-25
+B,Yishun Street 72,746,YIS06Q,760746,12,1984,Y,0,0.758,far,10_02,38,replace,spring,block,2021-10-25
+B,Yishun Street 72,747,YIS06Q,760747,4,1983,Y,0,0.825,near,10_02,14,replace,green,block,2021-10-25
+B,Yishun Street 72,748,YIS06Q,760748,4,1983,Y,0,0.773,near,10_02,14,replace,green,block,2021-10-25
+B,Yishun Street 72,749,YIS06Q,760749,12,1983,N,0,0.838,far,10_02,38,replace,green,block,2021-10-25
+B,Yishun Street 72,750,YIS06Q,760750,12,1983,Y,0,0.793,far,10_02,38,replace,green,block,2021-10-25
+B,Yishun Street 72,751,YIS06Q,760751,12,1983,Y,0,0.693,far,10_02,38,replace,green,block,2021-10-25
+B,Yishun Street 72,752,YIS06Q,760752,12,1983,N,0,0.866,far,10_02,38,replace,green,block,2021-10-25
+B,Yishun Street 72,753,YIS06Q,760753,4,1985,N,0,0.948,near,10_02,14,replace,amber,block,2021-10-26
+B,Yishun Street 72,754,YIS06Q,760754,12,1985,N,0,0.873,far,10_02,38,replace,amber,block,2021-10-26
+B,Yishun Street 72,757,YIS06Q,760757,12,1985,N,0,0.903,far,10_02,38,replace,green,block,2021-10-26

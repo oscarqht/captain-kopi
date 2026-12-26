@@ -1,0 +1,20 @@
+{
+  "profile": "touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15364887,
+  "gzip": 10286544,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "readbacks": 0,
+  "pixels": 1572864,
+  "badShore": 0,
+  "badMap": 0,
+  "failed": 0
+}

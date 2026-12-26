@@ -1,0 +1,244 @@
+{
+  "profile": "low-touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15364887,
+  "gzip": 10286544,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "cpuSlowdown": 4,
+  "duration": 600,
+  "graphics": "balanced",
+  "viewport": [
+    390,
+    844
+  ],
+  "dpr": 3,
+  "cores": 4,
+  "startupMs": 446,
+  "all": {
+    "frames": 35027,
+    "seconds": 600.01,
+    "fps": 58.38,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.4,
+    "max": 116.5,
+    "over33": 401,
+    "over50": 6,
+    "avgCalls": 397,
+    "avgTriangles": 2953950
+  },
+  "steady": {
+    "frames": 34639,
+    "seconds": 593.01,
+    "fps": 58.41,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.4,
+    "max": 66.7,
+    "over33": 388,
+    "over50": 4,
+    "avgCalls": 397,
+    "avgTriangles": 2956537
+  },
+  "byArea": {
+    "toa": {
+      "frames": 4484,
+      "seconds": 76.95,
+      "fps": 58.27,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.4,
+      "max": 66.7,
+      "over33": 52,
+      "over50": 2,
+      "avgCalls": 411,
+      "avgTriangles": 2993746
+    },
+    "yishun": {
+      "frames": 3541,
+      "seconds": 61.71,
+      "fps": 57.38,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.4,
+      "max": 33.4,
+      "over33": 72,
+      "over50": 0,
+      "avgCalls": 412,
+      "avgTriangles": 3109656
+    },
+    "transit": {
+      "frames": 27002,
+      "seconds": 461.35,
+      "fps": 58.53,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.4,
+      "max": 116.5,
+      "over33": 277,
+      "over50": 4,
+      "avgCalls": 392,
+      "avgTriangles": 2926922
+    },
+    "day": {
+      "frames": 17547,
+      "seconds": 300,
+      "fps": 58.49,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.4,
+      "max": 116.5,
+      "over33": 194,
+      "over50": 4,
+      "avgCalls": 391,
+      "avgTriangles": 2943981
+    },
+    "night": {
+      "frames": 17480,
+      "seconds": 300,
+      "fps": 58.27,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.4,
+      "max": 50.1,
+      "over33": 207,
+      "over50": 2,
+      "avgCalls": 403,
+      "avgTriangles": 2963957
+    }
+  },
+  "phases": [
+    {
+      "frames": 8899,
+      "seconds": 149.99,
+      "fps": 59.33,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 116.5,
+      "over33": 41,
+      "over50": 4,
+      "avgCalls": 325,
+      "avgTriangles": 2342317
+    },
+    {
+      "frames": 8647,
+      "seconds": 149.99,
+      "fps": 57.65,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 33.4,
+      "max": 50,
+      "over33": 153,
+      "over50": 0,
+      "avgCalls": 458,
+      "avgTriangles": 3563117
+    },
+    {
+      "frames": 8914,
+      "seconds": 150.01,
+      "fps": 59.42,
+      "p50": 16.7,
+      "p95": 16.8,
+      "p99": 16.8,
+      "max": 50.1,
+      "over33": 39,
+      "over50": 1,
+      "avgCalls": 340,
+      "avgTriangles": 2394125
+    },
+    {
+      "frames": 8566,
+      "seconds": 149.99,
+      "fps": 57.11,
+      "p50": 16.7,
+      "p95": 33.2,
+      "p99": 33.4,
+      "max": 50.1,
+      "over33": 168,
+      "over50": 1,
+      "avgCalls": 468,
+      "avgTriangles": 3556894
+    }
+  ],
+  "rolling10": {
+    "start": 149.927,
+    "fps": 53.1
+  },
+  "first10": {
+    "frames": 545,
+    "seconds": 10,
+    "fps": 54.5,
+    "p50": 16.7,
+    "p95": 33.3,
+    "p99": 33.5,
+    "max": 116.5,
+    "over33": 22,
+    "over50": 2,
+    "avgCalls": 368,
+    "avgTriangles": 2655891
+  },
+  "last10": {
+    "frames": 586,
+    "seconds": 10,
+    "fps": 58.6,
+    "p50": 16.7,
+    "p95": 16.8,
+    "p99": 33.3,
+    "max": 33.5,
+    "over33": 4,
+    "over50": 0,
+    "avgCalls": 445,
+    "avgTriangles": 3353841
+  },
+  "worst10": {
+    "frames": 531,
+    "seconds": 10,
+    "fps": 53.1,
+    "p50": 16.7,
+    "p95": 33.4,
+    "p99": 33.4,
+    "max": 49.9,
+    "over33": 29,
+    "over50": 0,
+    "avgCalls": 499,
+    "avgTriangles": 3908022
+  },
+  "turns": 3,
+  "minClearance": 21,
+  "maxStep": 5.9,
+  "closest": {
+    "toa": 89.5127966711503,
+    "yishun": 19.589737619724836
+  },
+  "highestBlocks": [
+    40,
+    14
+  ],
+  "seen": [
+    40,
+    14
+  ],
+  "peakBytes": 4446268,
+  "peakTiles": 24,
+  "firstResolution": [
+    390,
+    844
+  ],
+  "endResolution": [
+    312,
+    675
+  ],
+  "mapBytes": 10319077,
+  "requests": 92,
+  "failed": 0,
+  "rateTargetMet": true
+}

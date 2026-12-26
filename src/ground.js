@@ -228,9 +228,9 @@ export async function createGround(renderer, reflection) {
     /** Fills one layer: road 1024 x 1024 with one byte each, kind 512 x 512 with shade, green, shore and bare earth. */
     put(layer, road, kind) { for (const [data, size, to] of [[road, 1024, u.tRoads.value], [kind, 512, u.tKinds.value]]) if (data) { const t = new THREE.DataTexture(data, size, size, to.format); renderer.copyTextureToTexture(t, to, null, up.set(0, 0, layer)); t.dispose(); } },
     /** Swaps in the map of the whole region for the distance: the same size as the game's own but further north, and the horizon round it. */
-    distance(whole, rect, north, wide, wideRect) {
+    distance({ whole, shore }, rect, north, wide, wideRect) {
       const c = new OffscreenCanvas(sat.width, sat.height), g = c.getContext('2d'); g.drawImage(north, 0, 0); g.drawImage(sat, 0, north.height); u.tSat.value.image = c; u.tSat.value.needsUpdate = true;
-      u.tFar.value.image = whole; u.tFar.value.needsUpdate = true; field.farLand = channel(whole, field.fw, field.fh, 2); field.far = { x: rect[0], z: rect[1], w: rect[2], h: rect[3] }; u.uFR.value.set(...rect); u.tWide.value = tex(wide, 4, true); u.uWR.value.set(...wideRect); u.uWide.value = 1;
+      u.tFar.value.image = whole; u.tFar.value.needsUpdate = true; field.farLand = shore; field.far = { x: rect[0], z: rect[1], w: rect[2], h: rect[3] }; u.uFR.value.set(...rect); u.tWide.value = tex(wide, 4, true); u.uWR.value.set(...wideRect); u.uWide.value = 1;
     },
   };
 }

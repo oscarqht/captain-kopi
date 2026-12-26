@@ -15,4 +15,6 @@ export const STARTS = [
   { id: 'holland-village', name: 'Holland Village', at: [-7017, 116, -3517, -2.596], far: true, hello: 'Red market roof on the left! Straight past Buona Vista to one-north.' },
   { id: 'buona-vista', name: 'Buona Vista', at: [-7470, 172, -2370, -1.14], far: true, hello: 'The Star Vista on the right. Look for the orange fins at Ghim Moh!' },
   { id: 'one-north', name: 'one-north', at: [-8260, 116, -1471, Math.PI - 2.596], far: true, hello: 'Fusionopolis on the right. That silver ball is a theatre! On to Holland Village.' },
+  { id: 'toa-payoh', name: 'Toa Payoh', at: [-1322, 105, -5175, 0.085], far: true, hello: 'Toa Payoh. Between the towers and over the old neighbourhood!' },
+  { id: 'yishun', name: 'Yishun St 72', at: [-2960, 72, -16445, Math.PI - 0.37], far: true, hello: 'Yishun Street 72. Coffee shops under the blue balconies!' },
 ];
