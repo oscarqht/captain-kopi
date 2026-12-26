@@ -9,27 +9,49 @@ export function distanceToFlight({ x, z }, pos, ahead) {
   return Math.hypot(u - t * dx, v - t * dz);
 }
 
-export function streamEstates({ ask, drop, chores, city, group, dressed, mount, shed }) {
+// The fallback copy is visible as a whole only when its remote file is
+// absent. For the regular mesh upload just the changed runs of indices.
+export function setBase(base, on) {
+  if (!base) return;
+  const { mesh, spans } = base;
+  if (!spans) { mesh.visible = on; return; }
+  if (on ? !base.saved : base.saved) return;
+  const index = mesh.geometry.index;
+  if (!on) base.saved = [];
+  for (let i = 0; i < spans.length; i += 2) {
+    const start = spans[i], count = spans[i + 1];
+    if (on) index.array.set(base.saved[i / 2], start);
+    else {
+      base.saved.push(index.array.slice(start, start + count));
+      index.array.fill(0, start, start + count);
+    }
+    index.addUpdateRange(start, count);
+  }
+  index.needsUpdate = true;
+  if (on) base.saved = null;
+}
+
+export function streamEstates({ ask, drop, chores, city, group, dressed, mount, shed, limit = 2 }) {
   const loaded = new Set(), queue = [];
   let pending = 0;
 
   function original(o, tile, on) {
     if (tile.city.length && group.visible) city.hide(tile.city, !on);
-    if (tile.source === 'near' && o.bases.has(tile.id)) o.bases.get(tile.id).mesh.visible = on;
+    if (tile.source === 'near') setBase(o.bases.get(tile.id), on);
     if (tile.source === 'far') {
       const remote = o.remote.bases;
       const base = remote?.get(tile.id);
       // Show the local backup only while the distant cell is missing.
       const backup = o.bases.get(tile.id);
-      if (backup) backup.mesh.visible = on && !remote;
-      if (base) base.mesh.visible = on;
+      setBase(backup, on && !remote);
+      setBase(base, on);
     }
   }
 
   function collisions(o) {
     restoreRoofs(o.roofs, o.plan, group.visible);
-    o.patches = [];
-    o.replaced = [];
+    o.patches = group.visible && o.fixed ? o.fixed.patches.slice() : [];
+    o.replaced = o.fixed ? o.fixed.replaced.slice() : [];
     for (const t of o.plan.tiles) if (t.patch) {
       if (group.visible) o.patches.push(t.patch);
       o.replaced.push(...t.city);
@@ -64,9 +86,14 @@ export function streamEstates({ ask, drop, chores, city, group, dressed, mount, 
     if (changed) collisions(o);
   }
 
+  function pairHomes(o) {
+    if (o.home) pair(o.home);
+    for (const home of o.homes || []) if (home !== o.home) pair(home);
+  }
+
   function arrive(o, bases, plan) {
     o.bases = bases;
-    if (o.far) return pair(o.home);
+    if (o.far) return pairHomes(o);
     o.plan = plan;
     loaded.add(o);
     dressed.add(o);
@@ -77,14 +104,15 @@ export function streamEstates({ ask, drop, chores, city, group, dressed, mount, 
   function leave(o) {
     if (o.far) {
       o.bases = null;
-      pair(o.home);
+      pairHomes(o);
       return;
     }
     // Drop the worker's recipes even if the reply is waiting in chores.
     drop(o.id);
     if (!loaded.delete(o)) return;
     for (const t of o.plan.tiles) retire(o, t);
-    o.plan = o.bases = null;
+    if (o.fixed) city.hide(o.fixed.replaced, false);
+    o.fixed = o.plan = o.bases = null;
     dressed.delete(o);
     o.patches = o.replaced = null;
   }
@@ -95,8 +123,9 @@ export function streamEstates({ ask, drop, chores, city, group, dressed, mount, 
     for (const o of loaded) {
       let changed = false;
       o.plan.tiles.forEach((tile, index) => {
+        if (tile.empty) return;
         const d = distanceToFlight(tile, pos, ahead);
-        if (d > 650) {
+        if (d > 650 || tile.needsCell && o.cell && o.cell.state !== 'ready') {
           if (retire(o, tile)) changed = true;
         } else if (d <= 500 && !tile.meshes && !tile.request && !(tile.again > now)) {
           queue.push({ d, o, index, tile });
@@ -111,7 +140,7 @@ export function streamEstates({ ask, drop, chores, city, group, dressed, mount, 
   function pump() {
     // Include replies awaiting upload in this budget, so a slow frame cannot
     // build up an unbounded queue of typed arrays on the main thread.
-    while (pending < 2 && queue.length) {
+    while (pending < limit && queue.length) {
       const { o, tile, index } = queue.pop();
       if (o.plan?.tiles[index] !== tile || tile.paired === false || tile.source === 'near' && !o.bases.has(tile.id)) continue;
       pending++;
@@ -120,6 +149,10 @@ export function streamEstates({ ask, drop, chores, city, group, dressed, mount, 
           if (tile.request !== id) return;
           pending--;
           tile.request = 0;
+          if (!error && out?.empty && tile.source === 'street') {
+            tile.empty = true; // All candidates clipped out. No need to try this recipe again.
+            return;
+          }
           if (error || !out?.meshes?.length || tile.source !== 'street' && !out.patch) {
             tile.again = performance.now() + 5000;
             console.warn('Keeping base scenery', tile.id, error || 'incomplete mesh');

@@ -83,7 +83,7 @@ export async function createGround(renderer, reflection) {
     tWave: { value: waveNormals() }, tRefl: reflection.uniform, uRefl: reflection.matrix, uReflOn: reflection.on,
     uTime: U.uTime, uNight: U.uNight, uWaterCol: U.uWaterCol, uSunG: U.uSun, uWet: U.uWet, uGust: U.uGust, uRain: U.uRain, uSnow: SNOW.uSnow, uIce: SNOW.uIce,
     // the whole island (island/index.js): its sectors lie in layers, tWhere says which are there. Nothing until it is opened
-    tRoads: { value: null }, tKinds: { value: null }, tWhere: { value: null }, tWide: { value: null }, uIsle: { value: 0 }, uWide: { value: 0 }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
+    tRoads: { value: null }, tKinds: { value: null }, tWhere: { value: null }, tWide: { value: null }, uIsle: { value: 0 }, uDistricts: { value: 0 }, uWide: { value: 0 }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
     uFR: { value: new THREE.Vector4(FAR.x, FAR.z, FAR.w, FAR.h) }, uWR: { value: new THREE.Vector4(0, 0, 1, 1) },
   };
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
@@ -95,7 +95,7 @@ export async function createGround(renderer, reflection) {
       ${SNOW_GLSL}
       uniform float uSnow,uIce;
       varying vec3 vW; uniform sampler2D tCore,tCore2,tCore3,tFar,tSat,tWave,tRefl; uniform mat4 uRefl; uniform float uTime,uNight,uReflOn,uWet,uGust,uRain; uniform vec3 uWaterCol,uSunG;
-      uniform sampler2DArray tRoads,tKinds; uniform sampler2D tWhere,tWide; uniform float uIsle,uWide; uniform vec4 uGrid,uFR,uWR; uniform vec2 uGridN;
+      uniform sampler2DArray tRoads,tKinds; uniform sampler2D tWhere,tWide; uniform float uIsle,uDistricts,uWide; uniform vec4 uGrid,uFR,uWR; uniform vec2 uGridN;
       // rings spreading from raindrops
       vec2 rings(vec2 p,float t){ vec2 s=vec2(0.); for(int i=0;i<2;i++){ float f=float(i); vec2 q=p*(.55+.5*f)+f*7.3,c=floor(q),u=fract(q)-.5; float h=hash21(c+f*31.),k=fract(t*1.25+h); vec2 o=u-(vec2(hash21(c+3.1),hash21(c+9.7))-.5)*.4; float r=length(o),e=r-k*.42; s+=o/max(r,.02)*sin(e*46.)*smoothstep(.10,0.,abs(e))*(1.-k); } return s; }
       float gLand,gGloss,gFoam,gPud,gSnw=0.; vec3 gWN,gLit;
@@ -154,13 +154,34 @@ export async function createGround(renderer, reflection) {
         land=mix(land,mix(vec3(.62,.53,.39),vec3(.72,.63,.48),n2),smoothstep(.3,.7,K2.g));
         float beach=smoothstep(7.,0.,sd)*(1.-inA); land=mix(land,vec3(.45,.41,.34),beach*.5);
         float quay=smoothstep(5.,2.,sd)*(inC+inS*.8*(1.-smoothstep(.13,.24,g)))*(1.-K2.g); land=mix(land,vec3(.47,.45,.42)*(.9+.2*n2),quay*.75);
+        // The original signed shoreline remains authoritative. Distinguish
+        // mapped sand, green banks and revetments before painting roads.
+        float coast=uDistricts*inS*(1.-smoothstep(850.,2400.,dist));
+        float sand=smoothstep(.63,.90,K2.g), hardBank=(1.-sand)*(1.-smoothstep(.14,.42,g));
+        if(coast>.0 && sd<26. && sd>-.5){
+          float wetEdge=1.-smoothstep(1.2,6.4,sd+1.4*(n2-.5));
+          float ridge=abs(fract((sd+2.6*n1+.86*n2)*.46)-.5);
+          vec3 dune=mix(vec3(.75,.622,.424),vec3(.39,.314,.204),wetEdge);
+          float grain=vnoise(p*7.3)-.5;
+          dune*=.92+.16*n3+near*(.11*grain-.056*wetEdge*smoothstep(.34,.49,ridge))*(1.-smoothstep(.4,2.,px));
+          float wall=hardBank*(1.-smoothstep(2.4,4.6,sd));
+          vec2 joint=abs(fract(p*.5+.18*n2)-.5);
+          vec3 block=vec3(.39,.41,.393)*(.7+.48*hash21(floor(p*.5+.18*n2)));
+          block*=1.-.29*near*smoothstep(.427,.5,max(joint.x,joint.y));
+          block=mix(block,vec3(.57,.56,.48),1.-smoothstep(.18,.42,abs(sd-2.2)));
+          land=mix(land,mix(mix(land,block,wall),dune,sand),coast*(1.-smoothstep(12.,25.,sd)));
+        }
         float road=max(smoothstep(.36,.6,K.r)*inA,smoothstep(.16,.5,F.r)*(1.-inA)*.8);
         float minor=smoothstep(.2,.5,K.r)*inA;
         vec3 asphalt=vec3(.082,.085,.092)*(.82+.4*n2+.12*n3); asphalt=mix(asphalt,vec3(.15,.145,.14),(1.-smoothstep(.5,.95,K.r))*.55*inA);
         land=mix(land,asphalt,max(road,minor*.6));
         float pool=smoothstep(.35,.65,K2.b); land=mix(land,vec3(.05,.44,.50),pool);
         land*=1.-.62*smoothstep(.03,.75,K2.r)*(1.-.4*road);
-        gLit=vec3(1.,.56,.22)*road*(.42+.9*smoothstep(.45,.95,vnoise(p*.045)))*.95+vec3(1.,.66,.36)*(1.-smoothstep(.1,.3,g))*(1.-lawn*.75)*.06*inA*(.4+n1)+vec3(1.,.8,.55)*path*.07
+        // Keep distant routes readable at night, but leave enough contrast
+        // between the pools of light to see the lane paint on close approach.
+        float lamps=smoothstep(.45,.95,vnoise(p*.045));
+        float glow=mix(.42+.9*lamps,.026+.21*lamps,uDistricts*inS*(1.-smoothstep(100.,650.,dist)));
+        gLit=vec3(1.,.56,.22)*road*glow*.95+vec3(1.,.66,.36)*(1.-smoothstep(.1,.3,g))*(1.-lawn*.75)*.06*inA*(.4+n1)+vec3(1.,.8,.55)*path*.07
             +vec3(1.,.6,.3)*(1.-inA)*(1.-satG)*(.06+.5*smoothstep(.72,1.,hash21(floor(p/17.)))*smoothstep(9000.,2500.,dist))*.5+vec3(.1,.8,.9)*pool*.5;
 
         // soaked ground: darker everywhere, with a mirror sheen where water pools on tarmac and paving
@@ -183,6 +204,13 @@ export async function createGround(renderer, reflection) {
         wc*=.82+.5*fbm(p*.0016+3.);
         gFoam=smoothstep(-4.5,-.4,sd)*smoothstep(.42,.75,vnoise(p*.55+w*4.+t*.25)+.35*sin(sd*1.5+t*1.1)*.5+.12)*.55*(1.-gLand);
         { float cap=smoothstep(.80-.13*uGust,.93-.07*uGust,vnoise(p*vec2(.10,.23)+t*.22)*.7+vnoise(p*.9-t*.4)*.38)*open*smoothstep(4500.,600.,dist); gFoam=max(gFoam,cap*.5*(1.-gLand)); }
+        if(coast>.0 && sd<.5 && sd> -34.){
+          float shelf=coast*shore*shore;
+          wc=mix(wc,vec3(.043,.218,.197)*(.85+.27*n2),shelf*.76);
+          float lace=sd+2.35+sin(t*.93+p.x*.051+p.y*.072)*1.19+1.7*(n2-.5)+w.y;
+          float line=1.-smoothstep(.18,.64+px,abs(lace));
+          gFoam=max(gFoam,shelf*line*(.48+.28*n3)*(1.-gLand)*(1.-.64*hardBank));
+        }
         wc=mix(wc,vec3(.62,.66,.66),gFoam);
         if(uIce>0.){ float ic=uIce*smoothstep(-34.,-3.,sd+(vnoise(p*.13)-.5)*26.)*(.55+.45*smoothstep(.30,.52,vnoise(p*.32)*.6+vnoise(p*1.1)*.4)); wc=mix(wc,vec3(.46,.56,.62)*(.85+.3*vnoise(p*.7)),ic*.85); gFoam=max(gFoam,ic*.72*(1.-gLand)); } // ice skin along the shore
         gGloss=1.-gLand;
@@ -223,6 +251,7 @@ export async function createGround(renderer, reflection) {
   const up = new THREE.Vector3();
   return {
     mesh, minimap: core, farmap: far, chart: u.tCore.value,
+    districts(on) { u.uDistricts.value = +on; },
     /** Makes room for the island's sectors: grid is [x, z, size, columns, rows, how far a picture reaches past its sector], layers how many fit at once, where the picture that says what is loaded. */
     open([x, z, size, cols, rows, past], layers, where) { u.tRoads.value = blank(1024, layers, THREE.RedFormat, an); u.tKinds.value = blank(512, layers, THREE.RGBAFormat, an); u.tWhere.value = where; u.uGrid.value.set(x, z, size, past); u.uGridN.value.set(cols, rows); u.uIsle.value = 1; },
     /** Fills one layer: road 1024 x 1024 with one byte each, kind 512 x 512 with shade, green, shore and bare earth. */

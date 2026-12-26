@@ -1,0 +1,46 @@
+{
+  "engine": "chrome",
+  "version": "159.0.8154.113",
+  "results": [
+    {
+      "width": 1440,
+      "height": 940,
+      "cut": 65,
+      "pairs": 44,
+      "played": 12,
+      "layers": 10,
+      "blocks": 6017,
+      "streets": 468,
+      "streetPaint": 1469,
+      "palettes": 26,
+      "missing": []
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "cut": 66,
+      "pairs": 44,
+      "played": 12,
+      "layers": 10,
+      "blocks": 6017,
+      "streets": 468,
+      "streetPaint": 1469,
+      "palettes": 26,
+      "missing": []
+    },
+    {
+      "width": 320,
+      "height": 690,
+      "cut": 66,
+      "pairs": 44,
+      "played": 12,
+      "layers": 10,
+      "blocks": 6017,
+      "streets": 468,
+      "streetPaint": 1469,
+      "palettes": 26,
+      "missing": []
+    }
+  ],
+  "errors": []
+}

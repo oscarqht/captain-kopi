@@ -1,0 +1,1755 @@
+{
+  "profile": "touch",
+  "size": {
+    "width": 390,
+    "height": 844
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "totals": {
+    "stops": 964,
+    "active": 11272,
+    "empty": 1085,
+    "blocks": 5978,
+    "patches": 7444,
+    "triangles": 20502414
+  },
+  "rows": [
+    {
+      "sector": "8_0",
+      "stops": 6,
+      "active": 66,
+      "empty": 6,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 113912
+    },
+    {
+      "sector": "9_0",
+      "stops": 6,
+      "active": 45,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 42,
+      "triangles": 78137
+    },
+    {
+      "sector": "10_0",
+      "stops": 6,
+      "active": 49,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 44,
+      "triangles": 56546
+    },
+    {
+      "sector": "11_0",
+      "stops": 5,
+      "active": 27,
+      "empty": 12,
+      "blocks": 0,
+      "patches": 9,
+      "triangles": 38647
+    },
+    {
+      "sector": "20_1",
+      "stops": 2,
+      "active": 4,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 2919
+    },
+    {
+      "sector": "19_1",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "18_1",
+      "stops": 3,
+      "active": 26,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 15699
+    },
+    {
+      "sector": "12_1",
+      "stops": 5,
+      "active": 10,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 3657
+    },
+    {
+      "sector": "11_1",
+      "stops": 6,
+      "active": 99,
+      "empty": 6,
+      "blocks": 48,
+      "patches": 37,
+      "triangles": 119930
+    },
+    {
+      "sector": "10_1",
+      "stops": 7,
+      "active": 159,
+      "empty": 3,
+      "blocks": 200,
+      "patches": 138,
+      "triangles": 513008
+    },
+    {
+      "sector": "9_1",
+      "stops": 7,
+      "active": 165,
+      "empty": 1,
+      "blocks": 282,
+      "patches": 143,
+      "triangles": 658642
+    },
+    {
+      "sector": "8_1",
+      "stops": 6,
+      "active": 129,
+      "empty": 4,
+      "blocks": 119,
+      "patches": 92,
+      "triangles": 285379
+    },
+    {
+      "sector": "7_1",
+      "stops": 6,
+      "active": 33,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 16,
+      "triangles": 36896
+    },
+    {
+      "sector": "6_1",
+      "stops": 6,
+      "active": 43,
+      "empty": 13,
+      "blocks": 0,
+      "patches": 13,
+      "triangles": 30965
+    },
+    {
+      "sector": "5_1",
+      "stops": 6,
+      "active": 50,
+      "empty": 5,
+      "blocks": 0,
+      "patches": 36,
+      "triangles": 45702
+    },
+    {
+      "sector": "4_1",
+      "stops": 6,
+      "active": 46,
+      "empty": 18,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 29035
+    },
+    {
+      "sector": "3_2",
+      "stops": 6,
+      "active": 53,
+      "empty": 11,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 58911
+    },
+    {
+      "sector": "4_2",
+      "stops": 6,
+      "active": 82,
+      "empty": 10,
+      "blocks": 0,
+      "patches": 28,
+      "triangles": 29898
+    },
+    {
+      "sector": "5_2",
+      "stops": 6,
+      "active": 91,
+      "empty": 6,
+      "blocks": 0,
+      "patches": 31,
+      "triangles": 64133
+    },
+    {
+      "sector": "6_2",
+      "stops": 6,
+      "active": 56,
+      "empty": 10,
+      "blocks": 0,
+      "patches": 17,
+      "triangles": 43608
+    },
+    {
+      "sector": "7_2",
+      "stops": 6,
+      "active": 93,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 71,
+      "triangles": 123898
+    },
+    {
+      "sector": "8_2",
+      "stops": 6,
+      "active": 130,
+      "empty": 4,
+      "blocks": 91,
+      "patches": 70,
+      "triangles": 205062
+    },
+    {
+      "sector": "9_2",
+      "stops": 6,
+      "active": 91,
+      "empty": 13,
+      "blocks": 64,
+      "patches": 49,
+      "triangles": 204354
+    },
+    {
+      "sector": "10_2",
+      "stops": 8,
+      "active": 142,
+      "empty": 1,
+      "blocks": 170,
+      "patches": 122,
+      "triangles": 341639
+    },
+    {
+      "sector": "11_2",
+      "stops": 6,
+      "active": 173,
+      "empty": 5,
+      "blocks": 336,
+      "patches": 140,
+      "triangles": 698789
+    },
+    {
+      "sector": "12_2",
+      "stops": 6,
+      "active": 60,
+      "empty": 24,
+      "blocks": 0,
+      "patches": 8,
+      "triangles": 41963
+    },
+    {
+      "sector": "13_2",
+      "stops": 6,
+      "active": 48,
+      "empty": 16,
+      "blocks": 12,
+      "patches": 28,
+      "triangles": 64061
+    },
+    {
+      "sector": "14_2",
+      "stops": 6,
+      "active": 37,
+      "empty": 9,
+      "blocks": 4,
+      "patches": 17,
+      "triangles": 56750
+    },
+    {
+      "sector": "15_2",
+      "stops": 6,
+      "active": 55,
+      "empty": 9,
+      "blocks": 0,
+      "patches": 6,
+      "triangles": 20082
+    },
+    {
+      "sector": "16_2",
+      "stops": 6,
+      "active": 39,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 5,
+      "triangles": 26288
+    },
+    {
+      "sector": "17_2",
+      "stops": 6,
+      "active": 26,
+      "empty": 7,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 10377
+    },
+    {
+      "sector": "18_2",
+      "stops": 6,
+      "active": 7,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 4,
+      "triangles": 712
+    },
+    {
+      "sector": "19_2",
+      "stops": 6,
+      "active": 36,
+      "empty": 14,
+      "blocks": 0,
+      "patches": 8,
+      "triangles": 8030
+    },
+    {
+      "sector": "20_2",
+      "stops": 6,
+      "active": 27,
+      "empty": 18,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 7022
+    },
+    {
+      "sector": "21_2",
+      "stops": 6,
+      "active": 25,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 6,
+      "triangles": 9163
+    },
+    {
+      "sector": "22_3",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "21_3",
+      "stops": 5,
+      "active": 55,
+      "empty": 15,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 11275
+    },
+    {
+      "sector": "20_3",
+      "stops": 6,
+      "active": 80,
+      "empty": 12,
+      "blocks": 0,
+      "patches": 26,
+      "triangles": 27577
+    },
+    {
+      "sector": "19_3",
+      "stops": 6,
+      "active": 26,
+      "empty": 12,
+      "blocks": 0,
+      "patches": 16,
+      "triangles": 21893
+    },
+    {
+      "sector": "18_3",
+      "stops": 5,
+      "active": 2,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 1965
+    },
+    {
+      "sector": "17_3",
+      "stops": 6,
+      "active": 44,
+      "empty": 5,
+      "blocks": 1,
+      "patches": 22,
+      "triangles": 43001
+    },
+    {
+      "sector": "16_3",
+      "stops": 4,
+      "active": 44,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 18,
+      "triangles": 33516
+    },
+    {
+      "sector": "15_3",
+      "stops": 5,
+      "active": 31,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 9,
+      "triangles": 12930
+    },
+    {
+      "sector": "14_3",
+      "stops": 6,
+      "active": 150,
+      "empty": 2,
+      "blocks": 183,
+      "patches": 107,
+      "triangles": 398102
+    },
+    {
+      "sector": "13_3",
+      "stops": 7,
+      "active": 167,
+      "empty": 5,
+      "blocks": 243,
+      "patches": 129,
+      "triangles": 540269
+    },
+    {
+      "sector": "12_3",
+      "stops": 6,
+      "active": 114,
+      "empty": 5,
+      "blocks": 97,
+      "patches": 87,
+      "triangles": 348432
+    },
+    {
+      "sector": "11_3",
+      "stops": 6,
+      "active": 75,
+      "empty": 10,
+      "blocks": 0,
+      "patches": 24,
+      "triangles": 84248
+    },
+    {
+      "sector": "10_3",
+      "stops": 6,
+      "active": 82,
+      "empty": 13,
+      "blocks": 0,
+      "patches": 42,
+      "triangles": 113532
+    },
+    {
+      "sector": "9_3",
+      "stops": 6,
+      "active": 60,
+      "empty": 15,
+      "blocks": 0,
+      "patches": 22,
+      "triangles": 30272
+    },
+    {
+      "sector": "8_3",
+      "stops": 6,
+      "active": 97,
+      "empty": 5,
+      "blocks": 26,
+      "patches": 32,
+      "triangles": 114259
+    },
+    {
+      "sector": "7_3",
+      "stops": 7,
+      "active": 124,
+      "empty": 9,
+      "blocks": 124,
+      "patches": 97,
+      "triangles": 326617
+    },
+    {
+      "sector": "6_3",
+      "stops": 7,
+      "active": 92,
+      "empty": 6,
+      "blocks": 25,
+      "patches": 53,
+      "triangles": 91025
+    },
+    {
+      "sector": "5_3",
+      "stops": 6,
+      "active": 45,
+      "empty": 18,
+      "blocks": 0,
+      "patches": 11,
+      "triangles": 12740
+    },
+    {
+      "sector": "4_3",
+      "stops": 6,
+      "active": 81,
+      "empty": 10,
+      "blocks": 0,
+      "patches": 11,
+      "triangles": 52629
+    },
+    {
+      "sector": "3_3",
+      "stops": 6,
+      "active": 44,
+      "empty": 14,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 16482
+    },
+    {
+      "sector": "2_4",
+      "stops": 6,
+      "active": 34,
+      "empty": 19,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 30412
+    },
+    {
+      "sector": "3_4",
+      "stops": 6,
+      "active": 57,
+      "empty": 26,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 17043
+    },
+    {
+      "sector": "4_4",
+      "stops": 6,
+      "active": 88,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 19,
+      "triangles": 47486
+    },
+    {
+      "sector": "5_4",
+      "stops": 6,
+      "active": 80,
+      "empty": 5,
+      "blocks": 0,
+      "patches": 49,
+      "triangles": 37701
+    },
+    {
+      "sector": "6_4",
+      "stops": 6,
+      "active": 111,
+      "empty": 4,
+      "blocks": 57,
+      "patches": 70,
+      "triangles": 165630
+    },
+    {
+      "sector": "7_4",
+      "stops": 7,
+      "active": 153,
+      "empty": 4,
+      "blocks": 161,
+      "patches": 138,
+      "triangles": 375195
+    },
+    {
+      "sector": "8_4",
+      "stops": 6,
+      "active": 145,
+      "empty": 1,
+      "blocks": 135,
+      "patches": 86,
+      "triangles": 282889
+    },
+    {
+      "sector": "9_4",
+      "stops": 6,
+      "active": 56,
+      "empty": 16,
+      "blocks": 0,
+      "patches": 7,
+      "triangles": 27203
+    },
+    {
+      "sector": "10_4",
+      "stops": 6,
+      "active": 84,
+      "empty": 12,
+      "blocks": 10,
+      "patches": 47,
+      "triangles": 191882
+    },
+    {
+      "sector": "11_4",
+      "stops": 8,
+      "active": 181,
+      "empty": 1,
+      "blocks": 282,
+      "patches": 171,
+      "triangles": 551440
+    },
+    {
+      "sector": "12_4",
+      "stops": 8,
+      "active": 142,
+      "empty": 0,
+      "blocks": 170,
+      "patches": 136,
+      "triangles": 523707
+    },
+    {
+      "sector": "13_4",
+      "stops": 7,
+      "active": 231,
+      "empty": 0,
+      "blocks": 413,
+      "patches": 205,
+      "triangles": 684279
+    },
+    {
+      "sector": "14_4",
+      "stops": 6,
+      "active": 83,
+      "empty": 15,
+      "blocks": 12,
+      "patches": 34,
+      "triangles": 96328
+    },
+    {
+      "sector": "15_4",
+      "stops": 6,
+      "active": 141,
+      "empty": 4,
+      "blocks": 128,
+      "patches": 105,
+      "triangles": 291285
+    },
+    {
+      "sector": "16_4",
+      "stops": 7,
+      "active": 128,
+      "empty": 2,
+      "blocks": 124,
+      "patches": 100,
+      "triangles": 212157
+    },
+    {
+      "sector": "17_4",
+      "stops": 6,
+      "active": 54,
+      "empty": 6,
+      "blocks": 0,
+      "patches": 26,
+      "triangles": 50687
+    },
+    {
+      "sector": "18_4",
+      "stops": 6,
+      "active": 35,
+      "empty": 19,
+      "blocks": 0,
+      "patches": 11,
+      "triangles": 33476
+    },
+    {
+      "sector": "19_4",
+      "stops": 5,
+      "active": 4,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 1874
+    },
+    {
+      "sector": "20_4",
+      "stops": 4,
+      "active": 16,
+      "empty": 16,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 4107
+    },
+    {
+      "sector": "21_4",
+      "stops": 6,
+      "active": 0,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "21_5",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "20_5",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "19_5",
+      "stops": 5,
+      "active": 28,
+      "empty": 17,
+      "blocks": 0,
+      "patches": 4,
+      "triangles": 15896
+    },
+    {
+      "sector": "18_5",
+      "stops": 5,
+      "active": 35,
+      "empty": 31,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 18544
+    },
+    {
+      "sector": "17_5",
+      "stops": 6,
+      "active": 27,
+      "empty": 16,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 20579
+    },
+    {
+      "sector": "16_5",
+      "stops": 6,
+      "active": 157,
+      "empty": 4,
+      "blocks": 189,
+      "patches": 118,
+      "triangles": 326324
+    },
+    {
+      "sector": "15_5",
+      "stops": 6,
+      "active": 194,
+      "empty": 1,
+      "blocks": 259,
+      "patches": 163,
+      "triangles": 455359
+    },
+    {
+      "sector": "14_5",
+      "stops": 6,
+      "active": 63,
+      "empty": 9,
+      "blocks": 0,
+      "patches": 27,
+      "triangles": 38613
+    },
+    {
+      "sector": "13_5",
+      "stops": 6,
+      "active": 135,
+      "empty": 0,
+      "blocks": 106,
+      "patches": 117,
+      "triangles": 348533
+    },
+    {
+      "sector": "12_5",
+      "stops": 6,
+      "active": 136,
+      "empty": 0,
+      "blocks": 121,
+      "patches": 131,
+      "triangles": 515231
+    },
+    {
+      "sector": "11_5",
+      "stops": 6,
+      "active": 156,
+      "empty": 0,
+      "blocks": 163,
+      "patches": 145,
+      "triangles": 385909
+    },
+    {
+      "sector": "10_5",
+      "stops": 6,
+      "active": 91,
+      "empty": 14,
+      "blocks": 10,
+      "patches": 41,
+      "triangles": 139224
+    },
+    {
+      "sector": "9_5",
+      "stops": 6,
+      "active": 70,
+      "empty": 16,
+      "blocks": 0,
+      "patches": 27,
+      "triangles": 33787
+    },
+    {
+      "sector": "8_5",
+      "stops": 6,
+      "active": 89,
+      "empty": 6,
+      "blocks": 0,
+      "patches": 43,
+      "triangles": 112092
+    },
+    {
+      "sector": "7_5",
+      "stops": 7,
+      "active": 137,
+      "empty": 4,
+      "blocks": 84,
+      "patches": 117,
+      "triangles": 254866
+    },
+    {
+      "sector": "6_5",
+      "stops": 6,
+      "active": 159,
+      "empty": 3,
+      "blocks": 138,
+      "patches": 131,
+      "triangles": 338108
+    },
+    {
+      "sector": "5_5",
+      "stops": 6,
+      "active": 146,
+      "empty": 2,
+      "blocks": 149,
+      "patches": 106,
+      "triangles": 352722
+    },
+    {
+      "sector": "4_5",
+      "stops": 6,
+      "active": 113,
+      "empty": 8,
+      "blocks": 68,
+      "patches": 72,
+      "triangles": 175678
+    },
+    {
+      "sector": "3_5",
+      "stops": 6,
+      "active": 60,
+      "empty": 25,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 23459
+    },
+    {
+      "sector": "2_5",
+      "stops": 6,
+      "active": 38,
+      "empty": 16,
+      "blocks": 0,
+      "patches": 6,
+      "triangles": 19699
+    },
+    {
+      "sector": "1_6",
+      "stops": 6,
+      "active": 5,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 4978
+    },
+    {
+      "sector": "2_6",
+      "stops": 6,
+      "active": 88,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 75,
+      "triangles": 138586
+    },
+    {
+      "sector": "3_6",
+      "stops": 6,
+      "active": 92,
+      "empty": 7,
+      "blocks": 0,
+      "patches": 58,
+      "triangles": 89132
+    },
+    {
+      "sector": "4_6",
+      "stops": 6,
+      "active": 114,
+      "empty": 2,
+      "blocks": 46,
+      "patches": 97,
+      "triangles": 206166
+    },
+    {
+      "sector": "5_6",
+      "stops": 6,
+      "active": 118,
+      "empty": 0,
+      "blocks": 73,
+      "patches": 103,
+      "triangles": 338209
+    },
+    {
+      "sector": "6_6",
+      "stops": 7,
+      "active": 127,
+      "empty": 4,
+      "blocks": 76,
+      "patches": 101,
+      "triangles": 213057
+    },
+    {
+      "sector": "7_6",
+      "stops": 6,
+      "active": 112,
+      "empty": 1,
+      "blocks": 21,
+      "patches": 90,
+      "triangles": 198341
+    },
+    {
+      "sector": "8_6",
+      "stops": 6,
+      "active": 111,
+      "empty": 1,
+      "blocks": 29,
+      "patches": 93,
+      "triangles": 250573
+    },
+    {
+      "sector": "9_6",
+      "stops": 6,
+      "active": 99,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 89,
+      "triangles": 317841
+    },
+    {
+      "sector": "10_6",
+      "stops": 6,
+      "active": 100,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 83,
+      "triangles": 184317
+    },
+    {
+      "sector": "11_6",
+      "stops": 6,
+      "active": 169,
+      "empty": 0,
+      "blocks": 145,
+      "patches": 156,
+      "triangles": 383171
+    },
+    {
+      "sector": "12_6",
+      "stops": 6,
+      "active": 148,
+      "empty": 0,
+      "blocks": 137,
+      "patches": 137,
+      "triangles": 386771
+    },
+    {
+      "sector": "13_6",
+      "stops": 7,
+      "active": 132,
+      "empty": 0,
+      "blocks": 129,
+      "patches": 123,
+      "triangles": 358937
+    },
+    {
+      "sector": "14_6",
+      "stops": 8,
+      "active": 153,
+      "empty": 0,
+      "blocks": 160,
+      "patches": 136,
+      "triangles": 449034
+    },
+    {
+      "sector": "15_6",
+      "stops": 6,
+      "active": 161,
+      "empty": 1,
+      "blocks": 172,
+      "patches": 146,
+      "triangles": 449023
+    },
+    {
+      "sector": "16_6",
+      "stops": 6,
+      "active": 98,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 52,
+      "triangles": 170884
+    },
+    {
+      "sector": "17_6",
+      "stops": 6,
+      "active": 66,
+      "empty": 33,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 48977
+    },
+    {
+      "sector": "18_6",
+      "stops": 6,
+      "active": 31,
+      "empty": 22,
+      "blocks": 0,
+      "patches": 9,
+      "triangles": 11205
+    },
+    {
+      "sector": "19_6",
+      "stops": 5,
+      "active": 20,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 8,
+      "triangles": 8961
+    },
+    {
+      "sector": "20_6",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "21_6",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "19_7",
+      "stops": 3,
+      "active": 6,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 5,
+      "triangles": 894
+    },
+    {
+      "sector": "18_7",
+      "stops": 4,
+      "active": 30,
+      "empty": 7,
+      "blocks": 0,
+      "patches": 16,
+      "triangles": 30386
+    },
+    {
+      "sector": "17_7",
+      "stops": 4,
+      "active": 14,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 7,
+      "triangles": 7972
+    },
+    {
+      "sector": "16_7",
+      "stops": 4,
+      "active": 23,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 11,
+      "triangles": 29143
+    },
+    {
+      "sector": "15_7",
+      "stops": 4,
+      "active": 52,
+      "empty": 6,
+      "blocks": 0,
+      "patches": 39,
+      "triangles": 109687
+    },
+    {
+      "sector": "14_7",
+      "stops": 6,
+      "active": 97,
+      "empty": 18,
+      "blocks": 43,
+      "patches": 86,
+      "triangles": 373490
+    },
+    {
+      "sector": "13_7",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "12_7",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "11_7",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "10_7",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "9_7",
+      "stops": 6,
+      "active": 113,
+      "empty": 0,
+      "blocks": 27,
+      "patches": 104,
+      "triangles": 239686
+    },
+    {
+      "sector": "8_7",
+      "stops": 6,
+      "active": 126,
+      "empty": 0,
+      "blocks": 48,
+      "patches": 110,
+      "triangles": 228062
+    },
+    {
+      "sector": "7_7",
+      "stops": 6,
+      "active": 104,
+      "empty": 8,
+      "blocks": 32,
+      "patches": 88,
+      "triangles": 179874
+    },
+    {
+      "sector": "6_7",
+      "stops": 6,
+      "active": 62,
+      "empty": 13,
+      "blocks": 0,
+      "patches": 57,
+      "triangles": 69194
+    },
+    {
+      "sector": "5_7",
+      "stops": 6,
+      "active": 51,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 45,
+      "triangles": 42110
+    },
+    {
+      "sector": "4_7",
+      "stops": 6,
+      "active": 72,
+      "empty": 3,
+      "blocks": 0,
+      "patches": 60,
+      "triangles": 79006
+    },
+    {
+      "sector": "3_7",
+      "stops": 6,
+      "active": 82,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 78,
+      "triangles": 103589
+    },
+    {
+      "sector": "2_7",
+      "stops": 6,
+      "active": 66,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 48,
+      "triangles": 95628
+    },
+    {
+      "sector": "1_7",
+      "stops": 6,
+      "active": 30,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 25,
+      "triangles": 49497
+    },
+    {
+      "sector": "1_8",
+      "stops": 6,
+      "active": 55,
+      "empty": 4,
+      "blocks": 0,
+      "patches": 32,
+      "triangles": 72418
+    },
+    {
+      "sector": "2_8",
+      "stops": 5,
+      "active": 69,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 57,
+      "triangles": 112644
+    },
+    {
+      "sector": "3_8",
+      "stops": 6,
+      "active": 20,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 18,
+      "triangles": 13515
+    },
+    {
+      "sector": "4_8",
+      "stops": 6,
+      "active": 37,
+      "empty": 7,
+      "blocks": 0,
+      "patches": 27,
+      "triangles": 14526
+    },
+    {
+      "sector": "5_8",
+      "stops": 6,
+      "active": 61,
+      "empty": 5,
+      "blocks": 0,
+      "patches": 54,
+      "triangles": 29945
+    },
+    {
+      "sector": "6_8",
+      "stops": 6,
+      "active": 38,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 37,
+      "triangles": 35408
+    },
+    {
+      "sector": "7_8",
+      "stops": 6,
+      "active": 24,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 7,
+      "triangles": 17174
+    },
+    {
+      "sector": "8_8",
+      "stops": 6,
+      "active": 79,
+      "empty": 6,
+      "blocks": 0,
+      "patches": 53,
+      "triangles": 128000
+    },
+    {
+      "sector": "9_8",
+      "stops": 6,
+      "active": 113,
+      "empty": 0,
+      "blocks": 36,
+      "patches": 101,
+      "triangles": 224554
+    },
+    {
+      "sector": "10_8",
+      "stops": 4,
+      "active": 25,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 5640
+    },
+    {
+      "sector": "11_8",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "12_8",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "13_8",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "13_9",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "12_9",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "11_9",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "10_9",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "9_9",
+      "stops": 6,
+      "active": 36,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 21,
+      "triangles": 28097
+    },
+    {
+      "sector": "8_9",
+      "stops": 4,
+      "active": 14,
+      "empty": 3,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 5665
+    },
+    {
+      "sector": "7_9",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "6_9",
+      "stops": 4,
+      "active": 13,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 13,
+      "triangles": 6592
+    },
+    {
+      "sector": "5_9",
+      "stops": 5,
+      "active": 46,
+      "empty": 15,
+      "blocks": 0,
+      "patches": 31,
+      "triangles": 20949
+    },
+    {
+      "sector": "4_9",
+      "stops": 5,
+      "active": 44,
+      "empty": 5,
+      "blocks": 0,
+      "patches": 33,
+      "triangles": 28494
+    },
+    {
+      "sector": "3_9",
+      "stops": 6,
+      "active": 49,
+      "empty": 16,
+      "blocks": 0,
+      "patches": 30,
+      "triangles": 36275
+    },
+    {
+      "sector": "2_9",
+      "stops": 5,
+      "active": 30,
+      "empty": 13,
+      "blocks": 0,
+      "patches": 5,
+      "triangles": 36983
+    },
+    {
+      "sector": "1_9",
+      "stops": 6,
+      "active": 64,
+      "empty": 13,
+      "blocks": 0,
+      "patches": 33,
+      "triangles": 107197
+    },
+    {
+      "sector": "0_9",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "0_10",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "1_10",
+      "stops": 5,
+      "active": 34,
+      "empty": 12,
+      "blocks": 0,
+      "patches": 20,
+      "triangles": 43973
+    },
+    {
+      "sector": "2_10",
+      "stops": 2,
+      "active": 3,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 1434
+    },
+    {
+      "sector": "3_10",
+      "stops": 4,
+      "active": 15,
+      "empty": 9,
+      "blocks": 0,
+      "patches": 3,
+      "triangles": 8404
+    },
+    {
+      "sector": "4_10",
+      "stops": 5,
+      "active": 40,
+      "empty": 8,
+      "blocks": 0,
+      "patches": 26,
+      "triangles": 33048
+    },
+    {
+      "sector": "6_10",
+      "stops": 6,
+      "active": 4,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 4,
+      "triangles": 2138
+    },
+    {
+      "sector": "7_10",
+      "stops": 6,
+      "active": 42,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 42,
+      "triangles": 22266
+    },
+    {
+      "sector": "8_10",
+      "stops": 5,
+      "active": 20,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 20,
+      "triangles": 12909
+    },
+    {
+      "sector": "10_10",
+      "stops": 4,
+      "active": 22,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 17,
+      "triangles": 27229
+    },
+    {
+      "sector": "11_10",
+      "stops": 6,
+      "active": 36,
+      "empty": 7,
+      "blocks": 0,
+      "patches": 21,
+      "triangles": 28422
+    },
+    {
+      "sector": "12_10",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "12_11",
+      "stops": 3,
+      "active": 4,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 2,
+      "triangles": 1780
+    },
+    {
+      "sector": "11_11",
+      "stops": 4,
+      "active": 16,
+      "empty": 9,
+      "blocks": 0,
+      "patches": 10,
+      "triangles": 7574
+    },
+    {
+      "sector": "10_11",
+      "stops": 2,
+      "active": 4,
+      "empty": 2,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 1364
+    },
+    {
+      "sector": "9_11",
+      "stops": 5,
+      "active": 9,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 9,
+      "triangles": 7399
+    },
+    {
+      "sector": "8_11",
+      "stops": 5,
+      "active": 9,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 9,
+      "triangles": 1152
+    },
+    {
+      "sector": "7_11",
+      "stops": 5,
+      "active": 2,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 250
+    },
+    {
+      "sector": "6_11",
+      "stops": 5,
+      "active": 7,
+      "empty": 6,
+      "blocks": 0,
+      "patches": 3,
+      "triangles": 1410
+    },
+    {
+      "sector": "5_11",
+      "stops": 6,
+      "active": 5,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 990
+    },
+    {
+      "sector": "4_11",
+      "stops": 3,
+      "active": 1,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 452
+    },
+    {
+      "sector": "3_11",
+      "stops": 4,
+      "active": 3,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 3,
+      "triangles": 870
+    },
+    {
+      "sector": "2_11",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "1_11",
+      "stops": 3,
+      "active": 9,
+      "empty": 1,
+      "blocks": 0,
+      "patches": 3,
+      "triangles": 3086
+    },
+    {
+      "sector": "0_11",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "5_12",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "6_12",
+      "stops": 5,
+      "active": 1,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 24
+    },
+    {
+      "sector": "7_12",
+      "stops": 1,
+      "active": 0,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 0,
+      "triangles": 0
+    },
+    {
+      "sector": "8_12",
+      "stops": 1,
+      "active": 1,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 24
+    },
+    {
+      "sector": "9_12",
+      "stops": 3,
+      "active": 3,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 3,
+      "triangles": 1727
+    },
+    {
+      "sector": "6_13",
+      "stops": 6,
+      "active": 1,
+      "empty": 0,
+      "blocks": 0,
+      "patches": 1,
+      "triangles": 50
+    }
+  ],
+  "failed": 0,
+  "requests": 595
+}

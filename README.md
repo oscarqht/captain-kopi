@@ -19,7 +19,7 @@ Both pages have the **Weather** and the **Time**, which carry over from one mode
 
 For lower laptop load, choose **Graphics → Low power · 30 fps** on the Flight Mode or Street Mode setup screen. You can also change **Flight graphics** or **Street graphics** while paused. Each mode remembers its own choice when local storage is available. **Balanced** is the default and caps gameplay at 60 fps. **Full detail** removes the gameplay cap. See the [flight measurements](outputs/flight-load/README.md) and [street measurements](outputs/street-load/README.md) for the trade-offs.
 
-**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town, with three of the nine starts: Marina Bay, Sentosa and Orchard Road. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
+**Play:** run `npm ci`, `npm run build` and `npm run build:showroom`, then open `dist/index.html` in a recent browser with WebGL 2. The game is one self-contained file; the showroom it links to is another beside it. Opened like that it has Marina Bay and the middle of town, with three local starts at Marina Bay, Sentosa and Orchard Road. **For the whole island** the page has to come from a web server, because browsers do not let a file on disk fetch the map pieces in `dist/island`: run `npm run preview` and open the address it prints, or put the `dist` folder on any static host. The trailer is two video files next to them, and without those the home screen just leaves it out.
 To try it on a phone or tablet on the same Wi-Fi, run `npm run dev -- --host` and open the Network address it prints.
 
 ### Street Mode
@@ -41,6 +41,10 @@ Pick who walks (Captain Kopi, the pirate, the sailor girl, the sailor boy, or on
 | `Q`, `Esc` | horn, pause |
 
 ### Flight Mode
+
+On the full map choose **Start from → R1–R8 → Free flight**. Follow the yellow line through the stations on the little map. Open **Set target** (or press `N`) to see the whole route. A target you pick takes priority until you arrive or clear it. The line shows direction only. Watch for climb advice at takeoff, especially the 210 m climb towards Tiong Bahru.
+
+For an industrial flight try **Tuas Ave 12**. Choose **Marine Drive** for terraces and shopfronts, **MacPherson** to fly from Circuit Road past offices and workshops, or **East Coast shore** for the beach. See the [route guide and matched views](output/playwright/island-flight/compare.html), [searchable coverage map](output/playwright/island-flight/coverage.html), [measurements](outputs/island-flight/report.md) and [scenery sources](outputs/island-flight/sources.md).
 
 Choose **Start from → Toa Payoh → Free flight** on the full map to fly north from the town centre towards Palm Spring. Choose **Yishun St 72** to fly south past the red bands of block 737 and the shops at blocks 747 and 748. See the [matched views](output/playwright/heartlands/compare.html) and [block register, sources and performance checks](outputs/heartlands/report.md).
 

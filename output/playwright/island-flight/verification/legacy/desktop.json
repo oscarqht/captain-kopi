@@ -1,0 +1,333 @@
+{
+  "profile": "desktop",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [
+    "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+  ],
+  "entries": {
+    "holland-village": {
+      "name": "Holland Village",
+      "at": [
+        -7017,
+        116,
+        -3517,
+        -2.596
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -7102.12371050361,
+          116,
+          -3376.7765178330924
+        ],
+        "speed": 65.78031057807382,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 73.9,
+        "end": [
+          -9023.761264530523,
+          116,
+          -211.28117353746296
+        ],
+        "legs": [],
+        "seen": 78,
+        "overlays": 73,
+        "blocks": 10,
+        "stops": 12,
+        "peak": 28,
+        "patched": 248,
+        "fixed": 228,
+        "restored": 0
+      }
+    },
+    "buona-vista": {
+      "name": "Buona Vista",
+      "at": [
+        -7470,
+        172,
+        -2370,
+        -1.14
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -7574.993646332998,
+          172,
+          -2418.253525592691
+        ],
+        "speed": 66.52575583356298,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 82,
+        "end": [
+          -10983.824210819443,
+          172,
+          -3984.901590780631
+        ],
+        "legs": [],
+        "seen": 114,
+        "overlays": 78,
+        "blocks": 65,
+        "stops": 12,
+        "peak": 47,
+        "patched": 397,
+        "fixed": 228,
+        "restored": 3
+      }
+    },
+    "one-north": {
+      "name": "one-north",
+      "at": [
+        -8260,
+        116,
+        -1471,
+        0.545592653589793
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -8201.76021622408,
+          116,
+          -1566.937844266792
+        ],
+        "speed": 66.58824417641824,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 73.9,
+        "end": [
+          -6253.238735469456,
+          116,
+          -4776.718826462372
+        ],
+        "legs": [],
+        "seen": 79,
+        "overlays": 74,
+        "blocks": 10,
+        "stops": 12,
+        "peak": 29,
+        "patched": 273,
+        "fixed": 228,
+        "restored": 0
+      }
+    },
+    "toa-payoh": {
+      "name": "Toa Payoh",
+      "at": [
+        -1322,
+        105,
+        -5175,
+        0.085
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -1311.8128463494781,
+          105,
+          -5294.56009133456
+        ],
+        "speed": 66.44474406291991,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 29.4,
+        "end": [
+          -993.6877216734708,
+          105,
+          -9028.190727222078
+        ],
+        "legs": [],
+        "seen": 153,
+        "overlays": 76,
+        "blocks": 193,
+        "stops": 12,
+        "peak": 65,
+        "patched": 504,
+        "fixed": 55,
+        "restored": 3
+      }
+    },
+    "yishun": {
+      "name": "Yishun St 72",
+      "at": [
+        -2960,
+        72,
+        -16445,
+        2.771592653589793
+      ],
+      "guide": {
+        "note": "0 of 12 postcards",
+        "mini": 0
+      },
+      "state": {
+        "pos": [
+          -2914.2150571240786,
+          72,
+          -16326.955938582925
+        ],
+        "speed": 66.32901079716899,
+        "kind": "free",
+        "hour": "day",
+        "paused": true,
+        "visible": true
+      },
+      "sweep": {
+        "clearance": 31.6,
+        "end": [
+          -1561.578012173103,
+          72,
+          -12839.548062113141
+        ],
+        "legs": [],
+        "seen": 139,
+        "overlays": 57,
+        "blocks": 250,
+        "stops": 12,
+        "peak": 69,
+        "patched": 426,
+        "fixed": 0,
+        "restored": 76
+      }
+    }
+  },
+  "log": {
+    "requests": 101,
+    "bytes": 9351152,
+    "failed": 0,
+    "dropped": 3,
+    "ms": [
+      183,
+      53,
+      554,
+      1018,
+      1152,
+      264,
+      400,
+      199,
+      117,
+      160,
+      160,
+      197,
+      311,
+      169,
+      264,
+      208,
+      1333,
+      1280,
+      1363,
+      435,
+      569,
+      584,
+      658,
+      60,
+      288,
+      133,
+      181,
+      252,
+      72,
+      48,
+      62,
+      125,
+      644,
+      725,
+      789,
+      239,
+      147,
+      65,
+      111,
+      60,
+      108,
+      286,
+      355,
+      422,
+      28,
+      58,
+      43,
+      136,
+      192,
+      99,
+      122,
+      173,
+      96,
+      45,
+      18,
+      148,
+      255,
+      369,
+      52,
+      106,
+      227,
+      57,
+      186,
+      64,
+      247,
+      165,
+      180,
+      70,
+      80,
+      169,
+      306,
+      91,
+      184,
+      244,
+      328,
+      133,
+      296,
+      430,
+      79,
+      115,
+      160,
+      41,
+      119,
+      267,
+      27,
+      55,
+      34,
+      63,
+      138,
+      57,
+      265,
+      102,
+      74,
+      106,
+      289,
+      71
+    ]
+  }
+}

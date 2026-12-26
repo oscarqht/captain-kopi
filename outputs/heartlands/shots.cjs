@@ -76,4 +76,4 @@ async function shots({ page, save, metadata }) {
   save('capture.json', JSON.stringify({ ...metadata, stage, frames }, null, 2) + '\n');
   console.log(stage, Object.keys(frames).length, metadata.errors, metadata.warnings.slice(0, 2));
 }
-offline(root, out, 'shots', shots).catch(e => { console.error(e); process.exitCode = 1; });
+offline(root, out, 'shots', shots, undefined, 'pilot').catch(e => { console.error(e); process.exitCode = 1; });

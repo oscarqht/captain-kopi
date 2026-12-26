@@ -1,0 +1,400 @@
+{
+  "profile": "desktop",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [
+    "Map cell 2,0 did not load (not a piece of the map). Trying again."
+  ],
+  "fallback": {
+    "homes": 9,
+    "backups": 37,
+    "pilot": 4,
+    "samples": 7498,
+    "retry": 5870,
+    "paired": 15,
+    "dropped": 1
+  },
+  "data": [
+    [
+      {
+        "x": -23503,
+        "z": -5824,
+        "tiles": 13,
+        "meshes": 37,
+        "triangles": 36439,
+        "blocks": 0,
+        "memory": {
+          "geometries": 1741,
+          "textures": 97
+        }
+      },
+      {
+        "x": 9594,
+        "z": -7623,
+        "tiles": 23,
+        "meshes": 51,
+        "triangles": 76498,
+        "blocks": 27,
+        "memory": {
+          "geometries": 1798,
+          "textures": 97
+        }
+      },
+      {
+        "x": -7639,
+        "z": -2630,
+        "tiles": 19,
+        "meshes": 50,
+        "triangles": 42681,
+        "blocks": 12,
+        "memory": {
+          "geometries": 1872,
+          "textures": 97
+        }
+      },
+      {
+        "x": -2780,
+        "z": -15940,
+        "tiles": 37,
+        "meshes": 82,
+        "triangles": 180563,
+        "blocks": 75,
+        "memory": {
+          "geometries": 1849,
+          "textures": 97
+        }
+      },
+      {
+        "x": 7727,
+        "z": -2285,
+        "tiles": 8,
+        "meshes": 22,
+        "triangles": 29603,
+        "blocks": 0,
+        "memory": {
+          "geometries": 1810,
+          "textures": 97
+        }
+      }
+    ],
+    [
+      {
+        "x": -23503,
+        "z": -5824,
+        "tiles": 13,
+        "meshes": 37,
+        "triangles": 36439,
+        "blocks": 0,
+        "memory": {
+          "geometries": 1806,
+          "textures": 97
+        }
+      },
+      {
+        "x": 9594,
+        "z": -7623,
+        "tiles": 23,
+        "meshes": 51,
+        "triangles": 76498,
+        "blocks": 27,
+        "memory": {
+          "geometries": 1851,
+          "textures": 97
+        }
+      },
+      {
+        "x": -7639,
+        "z": -2630,
+        "tiles": 19,
+        "meshes": 50,
+        "triangles": 42681,
+        "blocks": 12,
+        "memory": {
+          "geometries": 1880,
+          "textures": 97
+        }
+      },
+      {
+        "x": -2780,
+        "z": -15940,
+        "tiles": 37,
+        "meshes": 82,
+        "triangles": 180563,
+        "blocks": 75,
+        "memory": {
+          "geometries": 1857,
+          "textures": 97
+        }
+      },
+      {
+        "x": 7727,
+        "z": -2285,
+        "tiles": 8,
+        "meshes": 22,
+        "triangles": 29603,
+        "blocks": 0,
+        "memory": {
+          "geometries": 1808,
+          "textures": 97
+        }
+      }
+    ],
+    [
+      {
+        "x": -23503,
+        "z": -5824,
+        "tiles": 13,
+        "meshes": 37,
+        "triangles": 36439,
+        "blocks": 0,
+        "memory": {
+          "geometries": 1806,
+          "textures": 97
+        }
+      },
+      {
+        "x": 9594,
+        "z": -7623,
+        "tiles": 23,
+        "meshes": 51,
+        "triangles": 76498,
+        "blocks": 27,
+        "memory": {
+          "geometries": 1851,
+          "textures": 97
+        }
+      },
+      {
+        "x": -7639,
+        "z": -2630,
+        "tiles": 19,
+        "meshes": 50,
+        "triangles": 42681,
+        "blocks": 12,
+        "memory": {
+          "geometries": 1880,
+          "textures": 97
+        }
+      },
+      {
+        "x": -2780,
+        "z": -15940,
+        "tiles": 37,
+        "meshes": 82,
+        "triangles": 180563,
+        "blocks": 75,
+        "memory": {
+          "geometries": 1865,
+          "textures": 97
+        }
+      },
+      {
+        "x": 7727,
+        "z": -2285,
+        "tiles": 8,
+        "meshes": 22,
+        "triangles": 29603,
+        "blocks": 0,
+        "memory": {
+          "geometries": 1810,
+          "textures": 97
+        }
+      }
+    ]
+  ],
+  "tracked": 726,
+  "disposed": 726,
+  "attached": 0,
+  "log": {
+    "requests": 184,
+    "bytes": 16480887,
+    "failed": 1,
+    "dropped": 5,
+    "ms": [
+      63,
+      40,
+      496,
+      461,
+      713,
+      938,
+      1199,
+      463,
+      344,
+      493,
+      367,
+      400,
+      95,
+      128,
+      150,
+      38,
+      87,
+      235,
+      260,
+      298,
+      122,
+      23,
+      129,
+      269,
+      60,
+      104,
+      23,
+      170,
+      59,
+      94,
+      149,
+      18,
+      44,
+      71,
+      101,
+      120,
+      149,
+      79,
+      216,
+      289,
+      394,
+      160,
+      219,
+      290,
+      92,
+      128,
+      62,
+      109,
+      221,
+      79,
+      263,
+      467,
+      147,
+      198,
+      110,
+      146,
+      13,
+      118,
+      258,
+      394,
+      60,
+      52,
+      89,
+      131,
+      155,
+      73,
+      138,
+      200,
+      282,
+      159,
+      41,
+      81,
+      35,
+      67,
+      105,
+      21,
+      48,
+      73,
+      65,
+      88,
+      118,
+      62,
+      184,
+      282,
+      375,
+      84,
+      59,
+      121,
+      96,
+      113,
+      150,
+      84,
+      113,
+      192,
+      186,
+      229,
+      366,
+      71,
+      109,
+      146,
+      198,
+      11,
+      97,
+      230,
+      352,
+      62,
+      78,
+      111,
+      189,
+      137,
+      149,
+      77,
+      122,
+      179,
+      260,
+      97,
+      49,
+      74,
+      109,
+      68,
+      99,
+      133,
+      20,
+      52,
+      82,
+      67,
+      88,
+      128,
+      69,
+      182,
+      275,
+      364,
+      72,
+      71,
+      126,
+      93,
+      124,
+      139,
+      90,
+      169,
+      199,
+      180,
+      228,
+      387,
+      78,
+      100,
+      154,
+      9,
+      93,
+      215,
+      335,
+      100,
+      48,
+      81,
+      157,
+      29,
+      42,
+      169,
+      31,
+      55,
+      90,
+      70,
+      112,
+      168,
+      242,
+      35,
+      122,
+      27,
+      60,
+      89,
+      15,
+      65,
+      96,
+      62,
+      82
+    ]
+  }
+}

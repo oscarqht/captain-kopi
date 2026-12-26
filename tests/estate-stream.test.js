@@ -198,3 +198,63 @@ test('at most two requests or unconsumed results are live and a departing sector
   assert.equal(a.jobs.size, 0);
   assert.equal(a.world.size, 0);
 });
+
+test('one far arrival serves several owners and retiring one never disables its neighbour', () => {
+  const a = rig(), b = { id: 16, roofs: new Uint16Array(1), remote: a.remote };
+  a.remote.homes = new Set([a.home, b]); // includes the original Yishun client
+  const x = tile('far', 'first'), y = tile('far', 'second');
+  const bx = base(x.id), by = base(y.id);
+  const far = new Map([...base(x.id), ...base(y.id)]);
+  a.sector([x], bx);
+  a.stream.arrive(b, by, { tiles: [y], base: new Uint32Array([0, 30]) });
+  a.move();
+  assert.equal(a.jobs.size, 0);
+  a.stream.arrive(a.remote, far);
+  a.move();
+  assert.equal(a.jobs.size, 2);
+  for (const { receive } of a.jobs.values()) receive(null, { meshes: [{}], patch });
+  a.flush();
+  assert.deepEqual([a.home.roofs[0], b.roofs[0]], [90, 30]);
+  assert.ok(!far.get(x.id).mesh.visible && !far.get(y.id).mesh.visible);
+  a.stream.leave(a.home);
+  assert.ok(far.get(x.id).mesh.visible && !far.get(y.id).mesh.visible);
+  a.stream.leave(a.remote);
+  assert.ok(by.get(y.id).mesh.visible);
+  assert.equal(b.roofs[0], 380);
+  assert.equal(a.world.size, 0);
+});
+
+test('street builders wait for their shell and a fully clipped plot stays empty', () => {
+  const a = rig(), t = { ...tile('street'), needsCell: true };
+  a.home.cell = { state: 'loading' };
+  a.sector([t], new Map());
+  a.move();
+  assert.equal(a.jobs.size, 0);
+  a.home.cell.state = 'ready';
+  a.move();
+  a.reply(t.request, { empty: true, meshes: [] });
+  a.flush();
+  a.move();
+  assert.ok(t.empty);
+  assert.equal(a.jobs.size, 0);
+  assert.equal(a.world.size, 0);
+});
+
+test('resident landmarks keep their collision and visibility masks when local tiles come and go', () => {
+  const a = rig(), t = tile('city'), mall = { ground: new Uint16Array([330]) };
+  a.home.fixed = { patches: [mall], replaced: [156] };
+  a.hidden.add(156);
+  a.sector([t], new Map());
+  a.move();
+  a.reply(t.request);
+  a.flush();
+  assert.deepEqual(a.home.patches, [mall, patch]);
+  assert.deepEqual(a.home.replaced, [156, 88]);
+  a.move(past);
+  assert.deepEqual(a.home.patches, [mall]);
+  assert.deepEqual(a.home.replaced, [156]);
+  assert.deepEqual([...a.hidden], [156]);
+  a.stream.leave(a.home);
+  assert.equal(a.hidden.size, 0);
+  assert.equal(a.home.fixed, null);
+});

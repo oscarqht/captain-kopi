@@ -31,7 +31,7 @@ export function piece(c, r, far = false) {
   const body = read('public/island/' + key + '.bin');
   const bin = inflateRawSync(body.subarray(12 + body.readUInt32LE(4)));
   const data = bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength);
-  const { near, ghosts, lines } = parse(data, x + size / 2, z + size / 2);
+  const { near, ghosts, lines, streets } = parse(data, x + size / 2, z + size / 2);
   survey(near, far ? 0.01 : 0.02);
-  return { x, z, size, near, ghosts, lines };
+  return { x, z, size, near, ghosts, lines, traffic: streets };
 }

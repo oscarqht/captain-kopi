@@ -1,0 +1,148 @@
+{
+  "light": true,
+  "totals": {
+    "replace": 5924,
+    "trim": 93,
+    "pilot": 54,
+    "houses": 59281,
+    "residential": 3264,
+    "shops": 3004,
+    "commercial": 13541,
+    "office": 795,
+    "industrial": 4921,
+    "tanks": 1534,
+    "wraps": 48,
+    "waterEdge": 279144,
+    "centres": 8,
+    "paths": 312549,
+    "cycle": 68301,
+    "seats": 16856,
+    "bollards": 7323,
+    "paving": 307468,
+    "dashes": 272064,
+    "active": 11272,
+    "empty": 1085,
+    "triangles": 19218654,
+    "bytes": 1861957556,
+    "maxTile": 1825560,
+    "degenerate": 0
+  },
+  "routes": [
+    {
+      "id": "R1",
+      "name": "Toa Payoh → Bishan → Ang Mo Kio",
+      "city": 92,
+      "near": 6,
+      "far": 1,
+      "trim": 0,
+      "pilot": 39
+    },
+    {
+      "id": "R2",
+      "name": "Yishun → Sembawang → Woodlands",
+      "city": 0,
+      "near": 18,
+      "far": 269,
+      "trim": 0,
+      "pilot": 14
+    },
+    {
+      "id": "R3",
+      "name": "Bedok → Tampines → Pasir Ris",
+      "city": 156,
+      "near": 9,
+      "far": 3,
+      "trim": 0,
+      "pilot": 0
+    },
+    {
+      "id": "R4",
+      "name": "Hougang → Sengkang → Punggol",
+      "city": 33,
+      "near": 13,
+      "far": 187,
+      "trim": 0,
+      "pilot": 0
+    },
+    {
+      "id": "R5",
+      "name": "Buona Vista → Dover → Clementi → Jurong East",
+      "city": 44,
+      "near": 4,
+      "far": 3,
+      "trim": 0,
+      "pilot": 0
+    },
+    {
+      "id": "R6",
+      "name": "Jurong East → Chinese Garden → Lakeside → Boon Lay",
+      "city": 13,
+      "near": 4,
+      "far": 27,
+      "trim": 0,
+      "pilot": 0
+    },
+    {
+      "id": "R7",
+      "name": "Jurong East → Bukit Batok → Bukit Gombak → Choa Chu Kang",
+      "city": 59,
+      "near": 8,
+      "far": 30,
+      "trim": 0,
+      "pilot": 0
+    },
+    {
+      "id": "R8",
+      "name": "Queenstown → Redhill → Tiong Bahru → Outram Park",
+      "city": 24,
+      "near": 0,
+      "far": 0,
+      "trim": 93,
+      "pilot": 0
+    }
+  ],
+  "errors": [],
+  "degenerate": [],
+  "heaviest": [
+    [
+      1825560,
+      "far:11,2/-6,-74"
+    ],
+    [
+      1785596,
+      "far:9,1/-26,-81"
+    ],
+    [
+      1728756,
+      "far:13,3/15,-58"
+    ],
+    [
+      1719708,
+      "city:13,6/21,-19"
+    ],
+    [
+      1700882,
+      "far:12,4/10,-48"
+    ],
+    [
+      1507000,
+      "far:14,3/28,-56"
+    ],
+    [
+      1445860,
+      "far:11,2/-8,-69"
+    ],
+    [
+      1421176,
+      "far:11,2/-4,-72"
+    ],
+    [
+      1357188,
+      "far:13,4/14,-48"
+    ],
+    [
+      1336052,
+      "far:13,3/20,-61"
+    ]
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "profile": "desktop",
+  "size": {
+    "width": 1280,
+    "height": 720
+  },
+  "gpu": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1 Pro, Unspecified Version)",
+  "node": "v22.22.2",
+  "chrome": "159.0.8154.113",
+  "bytes": 15754700,
+  "gzip": 10405298,
+  "seed": 831,
+  "errors": [],
+  "warnings": [],
+  "body": {
+    "min": [
+      -6.74500000089407,
+      -2.7876646518707275,
+      -4.809999990463257
+    ],
+    "max": [
+      6.74500000089407,
+      3.3326853277396444,
+      5.980000019073486
+    ]
+  },
+  "reports": {
+    "r5": {
+      "length": 3867.1524061569244,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 64,
+      "triangles": 296766,
+      "passes": 351,
+      "margin": 2.55,
+      "obstacle": {
+        "segment": 3,
+        "along": [
+          773.4304812313848,
+          1031.2406416418464
+        ],
+        "name": "HDB city:8,7/-38,-13",
+        "vertex": [
+          9.301432671050861,
+          4.3600006103515625,
+          -920.8842949513955
+        ]
+      },
+      "failed": 0
+    },
+    "r6": {
+      "length": 3867.1524061571213,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 21,
+      "triangles": 198509,
+      "passes": 9,
+      "margin": 8.83,
+      "obstacle": {
+        "segment": 1,
+        "along": [
+          257.81016041047474,
+          515.6203208209495
+        ],
+        "name": "base",
+        "vertex": [
+          -15.581987815360662,
+          -78.79999923706055,
+          -477.1228047666955
+        ]
+      },
+      "failed": 0
+    },
+    "r1": {
+      "length": 3867.1524061572663,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 43,
+      "triangles": 313532,
+      "passes": 16,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "r2": {
+      "length": 3867.1524061584823,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 26,
+      "triangles": 905227,
+      "passes": 792,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "r3": {
+      "length": 3867.152406157189,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 10,
+      "triangles": 62600,
+      "passes": 0,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "r4": {
+      "length": 3867.1524061572572,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 17,
+      "triangles": 671447,
+      "passes": 0,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "r7": {
+      "length": 3867.1524061570144,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 44,
+      "triangles": 372852,
+      "passes": 76,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "r8": {
+      "length": 3867.152406157257,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 23,
+      "triangles": 232453,
+      "passes": 0,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "tuas": {
+      "length": 3867.152406157633,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 19,
+      "triangles": 110538,
+      "passes": 0,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "marine-drive": {
+      "length": 3867.1524061571845,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 18,
+      "triangles": 146163,
+      "passes": 0,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "macpherson": {
+      "length": 3867.152406157315,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 2,
+      "triangles": 13675,
+      "passes": 0,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    },
+    "seafront": {
+      "length": 3867.1524061571463,
+      "splits": 15,
+      "draws": 15,
+      "meshes": 21,
+      "triangles": 62322,
+      "passes": 0,
+      "margin": 15,
+      "obstacle": null,
+      "failed": 0
+    }
+  }
+}

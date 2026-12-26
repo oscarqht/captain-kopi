@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-HK">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Captain Kopi · 東海岸 → 大士實機測試</title>
+<style>
+*{box-sizing:border-box}
+:root{font-family:system-ui,sans-serif;color:#e6f7f6;background:#092e33;color-scheme:dark}
+body{margin:0}
+iframe{position:fixed;inset:0;border:0;width:100%;height:100%;background:#06262c;pointer-events:none}
+main{position:fixed;inset:0;display:flex;padding:max(22px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-left)) max(22px,env(safe-area-inset-bottom));background:linear-gradient(155deg,#0d4647,#06212d);overflow:auto}
+section{max-width:29rem;width:100%;margin:auto}
+header{letter-spacing:.14em;font-size:.7rem;color:#88e4d4;font-weight:700}
+h1{font-size:clamp(1.6rem,6vw,2.35rem);margin:1rem 0 .8rem;line-height:1.3}
+p{font-size:.98rem;line-height:1.65;color:#cee3df;white-space:pre-line;margin:.8rem 0}
+a,button{display:inline-block;color:#092c32;border-radius:10px;background:#f3c777;border:none;padding:.9em 1.15em;font:700 .98rem system-ui;text-decoration:none;cursor:pointer;margin-top:1rem}
+#again{background:#26535b;color:white;margin-left:.5rem}
+aside{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:8px 14px;border-radius:9px;background:#062125eb;font-variant-numeric:tabular-nums;font-size:.8rem;width:min(calc(100% - 24px),330px);display:flex;align-items:center;gap:16px}
+aside div{flex:1}#stop{background:#28505a;color:#fff;margin:0;padding:.7rem .8rem;font-size:.875rem}
+#stats{color:#93e6d7;font-size:.91rem;font-variant-numeric:tabular-nums}
+progress{display:block;width:100%;height:5px;margin-top:5px;accent-color:#f3c777}
+[hidden]{display:none}
+@media (orientation:landscape) and (max-height:480px) {
+  main{padding-block:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom));padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-inset-right))}
+  section{max-width:36rem}
+  h1{font-size:1.4rem;margin:.4rem 0}
+  p,#stats{font-size:.88rem;line-height:1.4;margin:.5rem 0}
+  a,button{margin-top:.3rem;padding-block:.72rem}
+}
+</style>
+<iframe title="Captain Kopi" id="flight" tabindex="-1" allow="autoplay"></iframe>
+<main>
+  <section>
+    <header>CAPTAIN KOPI　 /　 FLIGHT MODE</header>
+    <h1>東海岸 → 大士</h1>
+    <p id="note">途經八條路線嘅代表地區，全程 12 分鐘，用 Balanced 畫質自動飛行，第 6 分鐘轉夜景。請用實機私人分頁，開啟聲音前先調低音量。測試期間保持螢幕亮起，留喺呢個分頁，唔好轉動手機。</p>
+    <p id="detail">請由同一個網站開啟呢頁同遊戲。測試會改動呢個分頁嘅遊戲設定，結果只會喺本機產生。兩款實機分別驗收。</p>
+    <p id="stats" hidden></p>
+    <button id="start">開始測試</button>
+    <a id="save" hidden download="island-flight.json">儲存結果</a>
+    <button id="again" hidden>再測一次</button>
+  </section>
+</main>
+<aside hidden>
+  <div><span>準備起飛</span><progress max="720" value="0" aria-label="已飛秒數"></progress></div>
+  <button id="stop">結束測試</button>
+</aside>
+<script>
+const el = id => document.getElementById(id);
+const main = document.querySelector('main'), meter = document.querySelector('aside');
+const title = document.querySelector('h1');
+const names = { Bedok: '勿洛', Tampines: '淡濱尼', Hougang: '後港', Sengkang: '盛港', Yishun: '義順',
+  AngMoKio: '宏茂橋', ToaPayoh: '大巴窰', TiongBahru: '中峇魯', Queenstown: '女皇鎮', BuonaVista: '波那維斯達',
+  Clementi: '金文泰', JurongEast: '裕廊東', BtBatok: '武吉巴督', ChineseGarden: '裕華園',
+  BoonLay: '文禮', Tuas: '大士', West: '西岸' };
+function notify(t, duration, area) {
+  const mm = String(Math.floor(t / 60)).padStart(2, '0'), ss = String(t % 60).padStart(2, '0');
+  meter.querySelector('span').textContent = '飛往' + names[area] + '　' + mm + '∶' + ss + ' / 12∶00';
+  meter.querySelector('progress').value = t;
+}
+el('stop').onclick = el('again').onclick = () => location.reload();
+el('start').onclick = async () => {
+  el('start').hidden = true;
+  title.textContent = '載入飛行場景…';
+  el('detail').textContent = '地圖準備好之後會自動起飛。';
+  let lock;
+  const iframe = el('flight');
+  try {
+    if (!/^https?:$/.test(location.protocol)) throw Error('請用同一網站嘅 HTTP 或 HTTPS 網址開啟。');
+    const { measure } = await import('./flight.js');
+    if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen').catch(() => null);
+    iframe.src = '../../index.html';
+    const start = performance.now();
+    while (!iframe.contentWindow.__kopi) {
+      if (performance.now() - start > 90000) throw Error('遊戲未能啟動，請檢查地圖同 WebGL。');
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    const game = iframe.contentWindow;
+    const device = { userAgent: navigator.userAgent, touchPoints: navigator.maxTouchPoints,
+      started: new Date().toISOString(), size: [game.innerWidth, game.innerHeight] };
+    let rotated = false;
+    game.addEventListener('resize', () => { rotated = true; }, { once: true });
+    main.hidden = true;
+    meter.hidden = false;
+    const { summary, rows, stamps } = await measure(game, 720, notify);
+    const sizeOK = game.innerWidth === device.size[0] && game.innerHeight === device.size[1] && !rotated;
+    const reached = summary.reached && summary.peakBlocks > 0 && summary.seenTiles > 0;
+    const passed = sizeOK && reached && summary.graphics === 'balanced' && summary.rateTargetMet;
+    const record = { device, sizeOK, reached, passed, summary,
+      frames: ['interval_ms','calls','triangles','elapsed_s','area','hour'], rows,
+      samples: ['second','x','y','z','towards','tiles','blocks','pending','late','bytes','geometries','textures','width','height','map_bytes'], stamps };
+    const blob = new Blob([JSON.stringify(record)], { type: 'application/json' });
+    el('save').href = URL.createObjectURL(blob);
+    el('save').hidden = false;
+    const second = summary.rolling1;
+    const tail = summary.duration >= 60 && summary.last60;
+    title.textContent = passed ? '今次飛行數值達標' : '今次飛行未達標';
+    el('note').textContent = '全程平均 ' + summary.all.fps + ' FPS\n最慢 10 秒 ' + summary.rolling10.fps +
+      ' FPS\n最慢 1 秒 ' + second.fps + ' FPS（第 ' + second.start.toFixed(1) + ' 秒起）' +
+      '\n穩定飛行 P95 ' + summary.steady.p95 + ' ms\n最慢一幀 ' + summary.all.max + ' ms';
+    el('stats').textContent = '見到 ' + summary.seenTiles + ' 個細節區塊，最多同時載入 ' + summary.peakBlocks + ' 座組屋' +
+      (tail ? '\n最後一分鐘 ' + tail.fps + ' FPS' : '') +
+      '\n渲染尺寸 ' + summary.firstResolution.join(' × ') + ' → ' + summary.endResolution.join(' × ');
+    el('stats').hidden = false;
+    const problems = [];
+    if (!sizeOK) problems.push('畫面尺寸有變');
+    if (!reached) problems.push('航點或新場景未齊');
+    if (summary.failed) problems.push('部分地圖讀取失敗');
+    if (summary.duration < 720) problems.push('航程未完成');
+    if (summary.graphics !== 'balanced') problems.push('畫質設定有變');
+    if (summary.maxStep >= 8 || summary.minClearance <= 0.8) problems.push('飛行中斷或太近地面');
+    if (summary.all.fps < 30 || summary.rolling10.fps < 30 || summary.steady.p95 > 33.3)
+      problems.push('幀率未夠穩定');
+    if (summary.missing) problems.push('有近景載入延遲');
+    if (passed && second.fps < 30) problems.push('有一秒低過 30 FPS，請覆核短暫跌幀');
+    el('detail').textContent = (problems.length ? problems.join('，') + '。\n' : '') +
+      '請記低手機型號同測試環境，儲存今次結果。實機驗收要中階 Android 同 iPhone 各跑一次，模擬結果只供參考。';
+  } catch (e) {
+    title.textContent = '測試中斷';
+    el('note').textContent = e.message;
+    el('detail').textContent = '請保持頁面喺前景，確認地圖載入正常，再試一次。';
+  } finally {
+    meter.hidden = true;
+    iframe.remove();
+    main.hidden = false;
+    main.scrollTop = 0;
+    el('again').hidden = false;
+    if (lock && !lock.released) await lock.release().catch(() => {});
+  }
+};
+</script>
+</html>

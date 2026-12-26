@@ -11,9 +11,12 @@ import MapWorker from './worker.js?worker&inline';
 import { siteHeight } from './buonaVistaSite.js';
 import { vistaMaterial } from './buonaVistaMaterial.js';
 import { sectorWalks } from './scenery/sites.js';
-import { linkEstates } from './scenery/estates.js';
+import { linkEstates, locateFlightSites as pilotSites } from './scenery/estates.js';
+import { districtLots, linkDistricts } from './scenery/districts.js';
 import { streamEstates } from './scenery/stream.js';
-export { locateFlightSites } from './scenery/estates.js';
+export function locateFlightSites(buildings) {
+  return { ...pilotSites(buildings), districts: districtLots(buildings) };
+}
 
 // The rest of Singapore, fetched a piece at a time while somebody flies over it. The files are in public/island (tools/bake_island.py),
 // beside the game; without them, or straight from a file on disk, the game goes on with the map it carries.
@@ -46,6 +49,8 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   let state = 'shut', index = null, worker = null, asked = 0, sectors = [], cells = [], grid = null, where = null, trains = null, cars = null, rail = null, chart = null, routes = null, airports = [], airliners = null, models = null, clock = Math.random() * 1800, late = 0, told = false, next = 0, reopen = 0, turn = 0;
   const waiting = new Map(), chores = [], free = [], fading = new Set(), hidden = [], log = { requests: 0, bytes: 0, failed: 0, dropped: 0, ms: [] }; // log: for measuring
   const dressed = new Set();
+  const options = new URLSearchParams(location.search), stage = options.get('scenery');
+  const skip = new Set(options.getAll('skipScenery'));
   let sceneryMaterial;
 
   // ---------------------------------------------------------------- the worker
@@ -75,6 +80,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
     }
     const S = size * index.cell; cells = index.cells.map(([c, r, bytes, tag]) => ({ c, r, x: x + c * S, z: z + r * S, size: S, bytes, tag, state: 'idle', tries: 0, again: 0, meshes: [], far: true }));
     linkEstates(sectors.filter(Boolean), cells, city.blocks);
+    linkDistricts(sectors.filter(Boolean), cells, city.districts, index.cell, stage, skip);
     airports = (index.air || []).map(([name, mx, mz, r, bytes, tag]) => ({ name, x: mx, z: mz, r, bytes, tag, state: 'idle', tries: 0, again: 0, field: null }));
     const at = (px, pz) => { const c = Math.floor((px - x) / size), r = Math.floor((pz - z) / size), s = c >= 0 && r >= 0 && c < cols && r < rows ? sectors[r * cols + c] : null; return s?.shore ? s : null; }; field.sector = at;
     cars = createCars({ small }); group.add(cars.group); state = 'open'; region(); railway();
@@ -125,7 +131,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
       mid(o, m);
     }
   }
-  const estates = streamEstates({ ask, drop, chores, city, group, dressed, mount, shed });
+  const estates = streamEstates({ ask, drop, chores, city, group, dressed, mount, shed, limit: small ? 3 : 4 });
 
   // ---------------------------------------------------------------- pieces coming and going
   const trouble = (o, error) => { o.state = 'failed'; o.tries++; o.again = performance.now() + Math.min(60, 2.5 * 2 ** o.tries) * 1000; log.failed++; if (!o.far && !told && group.visible) { told = true; say('No chart for this bit. We fly by eye until it turns up.'); } if (o.tries === 1) console.warn(`Map ${o.far ? 'cell' : 'sector'} ${o.c},${o.r} did not load (${error}). Trying again.`); };
@@ -141,10 +147,17 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
         mid(o, m);
         return m;
       };
-      for (const w of out.walls) if (!w.slot) chore(() => wall(w));
+      for (const w of out.walls) if (!w.slot && !w.slots) chore(() => wall(w));
       const bases = () => {
         const groups = new Map();
-        for (const w of out.walls) if (w.slot) groups.set(w.slot, { mesh: wall(w), rings: w.rings });
+        for (const w of out.walls) {
+          if (w.slot) groups.set(w.slot, { mesh: wall(w), rings: w.rings });
+          if (w.slots) {
+            const mesh = wall(w);
+            for (const [id, { spans, rings }] of w.slots)
+              groups.set(id, { mesh, rings, spans: w.backup ? null : spans });
+          }
+        }
         estates.arrive(o, groups, out.plan);
       };
       if (o.far) {
@@ -156,15 +169,17 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
         // A turn can evict the sector after decoding but before its first upload.
         if (o.job !== mine) { out.map.close(); return; }
         ground.put(o.layer, null, out.kind); o.shore = out.shore; o.roofs = out.top; o.map = out.map; fading.add(o);
+        // Fixed western landmarks share two sectors with moving detail.
+        // Always retain their masks and patches when rebuilding a tile grid.
+        if (out.scenery) {
+          mount(o, out.scenery.meshes);
+          o.patches = out.scenery.patches;
+          o.replaced = out.scenery.replaced;
+          if (out.plan) o.fixed = { patches: o.patches, replaced: o.replaced };
+          dressed.add(o);
+          if (group.visible) city.hide(o.replaced);
+        }
         if (out.plan) bases();
-        if (!out.scenery) return;
-        // Swap the base models and their collisions together, including when
-        // the sector was prefetched while the player was in the hangar.
-        mount(o, out.scenery.meshes);
-        o.patches = out.scenery.patches;
-        o.replaced = out.scenery.replaced;
-        dressed.add(o);
-        if (group.visible) city.hide(o.replaced);
       });
       if (out.deck) chore(() => { const g = attributes(out.deck, DECK), m = new THREE.Mesh(g, roads.deck); m.userData.dry = true; mid(o, m); });
       if (!o.core) for (let i = 0; i < out.trees.length; i += 5) chore(() => { for (const t of out.trees.slice(i, i + 5)) wood(o, t); }); // the middle of town has its own trees and lamps
@@ -273,6 +288,6 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   }
   addEventListener('online', () => { reopen = 0; for (const o of [...sectors, ...cells, ...airports]) if (o) o.again = 0; });
   return {
-    group, hidden, log, start, supply, update, drawMap, drawSectors, beyond, note, show(on) { if (on === group.visible) return; group.visible = on; estates.show(); for (const o of dressed) city.hide(o.replaced, on); if (rail) { city.hide(rail.hide, on); trees.hide(on); } for (const o of airports) if (o.state === 'ready') city.hide(o.field.out.hide, on); roads.clear = on ? (x, z) => state === 'open' && under(x, z)?.drives : null; if (on) { told = false; turn = 0; } }, get state() { return state; }, get charted() { return charted(); }, get trains() { return trains; }, get cars() { return cars; }, get rail() { return rail; }, get airports() { return airports; }, get airliners() { return airliners; }, get clock() { return clock; }, set clock(t) { clock = t; }, get index() { return index; }, get sectors() { return sectors.filter(Boolean); }, get cells() { return cells; }, get chores() { return chores.length; },
+    group, hidden, log, start, supply, update, drawMap, drawSectors, beyond, note, show(on) { if (on === group.visible) return; group.visible = on; ground.districts(on && stage !== 'pilot' && stage !== 'routes'); estates.show(); for (const o of dressed) city.hide(o.replaced, on); if (rail) { city.hide(rail.hide, on); trees.hide(on); } for (const o of airports) if (o.state === 'ready') city.hide(o.field.out.hide, on); roads.clear = on ? (x, z) => state === 'open' && under(x, z)?.drives : null; if (on) { told = false; turn = 0; } }, get state() { return state; }, get charted() { return charted(); }, get trains() { return trains; }, get cars() { return cars; }, get rail() { return rail; }, get airports() { return airports; }, get airliners() { return airliners; }, get clock() { return clock; }, set clock(t) { clock = t; }, get index() { return index; }, get sectors() { return sectors.filter(Boolean); }, get cells() { return cells; }, get chores() { return chores.length; },
   };
 }
