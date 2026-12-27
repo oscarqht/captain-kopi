@@ -19,7 +19,7 @@ export const STARTS = [
   { id: 'one-north', name: 'one-north', at: [-8260, 116, -1471, Math.PI - 2.596], far: true, hello: 'Fusionopolis on the right. That silver ball is a theatre! On to Holland Village.' },
   { id: 'toa-payoh', name: 'Toa Payoh', at: [-1322, 105, -5175, 0.085], far: true, hello: 'Toa Payoh. Between the towers and over the old neighbourhood!' },
   { id: 'yishun', name: 'Yishun St 72', at: [-2960, 72, -16445, Math.PI - 0.37], far: true, hello: 'Yishun Street 72. Coffee shops under the blue balconies!' },
-  ...ROUTES.map(route => ({ id: route.id.toLowerCase(), name: route.id + ' · ' + route.start,
+  ...ROUTES.map(route => ({ id: route.id.toLowerCase(), name: route.start,
     at: route.at, hello: route.climb ? `Climb to ${route.climb} m. ${route.hello}` : route.hello, route, far: true })),
   { id: 'tuas', name: 'Tuas Ave 12', at: [-23797, 64, -5560, 1.7179], far: true, hello: 'Tuas. Spot the skylights and solar panels on the factory roofs.' },
   { id: 'marine-drive', name: 'Marine Drive', at: [5738, 87, -2186, -0.3505], far: true, hello: 'Over the old terraces and five-foot ways of the east.' },

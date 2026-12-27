@@ -1,0 +1,65 @@
+{
+  "routes": [
+    {
+      "routeId": "R1",
+      "optionValue": "r1",
+      "optionLabel": "Toa Payoh",
+      "position": 13,
+      "selectable": true
+    },
+    {
+      "routeId": "R2",
+      "optionValue": "r2",
+      "optionLabel": "Yishun",
+      "position": 14,
+      "selectable": true
+    },
+    {
+      "routeId": "R3",
+      "optionValue": "r3",
+      "optionLabel": "Bedok",
+      "position": 15,
+      "selectable": true
+    },
+    {
+      "routeId": "R4",
+      "optionValue": "r4",
+      "optionLabel": "Hougang",
+      "position": 16,
+      "selectable": true
+    },
+    {
+      "routeId": "R5",
+      "optionValue": "r5",
+      "optionLabel": "Buona Vista",
+      "position": 17,
+      "selectable": true
+    },
+    {
+      "routeId": "R6",
+      "optionValue": "r6",
+      "optionLabel": "Jurong East W",
+      "position": 18,
+      "selectable": true
+    },
+    {
+      "routeId": "R7",
+      "optionValue": "r7",
+      "optionLabel": "Jurong East N",
+      "position": 19,
+      "selectable": true
+    },
+    {
+      "routeId": "R8",
+      "optionValue": "r8",
+      "optionLabel": "Queenstown",
+      "position": 20,
+      "selectable": true
+    }
+  ],
+  "duplicateNames": [
+    "Toa Payoh",
+    "Buona Vista"
+  ],
+  "verifiedAgainst": "STARTS and ROUTES source data"
+}
