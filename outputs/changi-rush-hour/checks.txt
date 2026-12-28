@@ -1,0 +1,64 @@
+Changi detail, second round: checks before the screenshots are confirmed
+Mon 28 Dec 2026 17:58:40 +08
+
+== node --test tests/*.test.js
+ℹ tests 104
+ℹ pass 104
+ℹ fail 0
+
+== npm run build, npm run build:showroom
+dist/index.html  17,307.16 kB │ gzip: 11,522.46 kB
+✓ built in 863ms
+dist/showroom.html  1,031.44 kB │ gzip: 466.64 kB
+✓ built in 241ms
+game before this task: 17,265.44 kB, gzip 11,505.11 kB
+
+== the same flights before this task and now, each frame drawn to the end (headless Chromium on this Mac), median of 3; phone is a simulation, not a real phone
+desktop before airport ready 242.00 ms, longest upload step 7.20 ms, frame median 18.50 ms p95 21.90 ms, cpu 5.10 ms, low over the runway 13.20 ms p95 15.70 ms, all loaded 8710.70 ms, triangles 7248320, draw calls 1139, 1440x900
+desktop after  airport ready 386.80 ms, longest upload step 11.80 ms, frame median 20.30 ms p95 24.00 ms, cpu 5.40 ms, low over the runway 15.10 ms p95 17.70 ms, all loaded 10522.40 ms, triangles 9057182, draw calls 1238, 1440x900
+phone before airport ready 361.20 ms, longest upload step 33.00 ms, frame median 26.90 ms p95 33.50 ms, cpu 16.10 ms, low over the runway 23.10 ms p95 26.80 ms, all loaded 14275.30 ms, triangles 5095349, draw calls 795, 390x844
+phone after  airport ready 496.00 ms, longest upload step 38.50 ms, frame median 28.40 ms p95 36.10 ms, cpu 17.20 ms, low over the runway 24.80 ms p95 28.30 ms, all loaded 15437.30 ms, triangles 5731043, draw calls 835, 390x844
+
+== the game's own loop, started at Changi and flown to Jewel
+desktop {"from":[13450,-5600],"screen":"play","garden":true,"airport":"changi ready,seletar idle","fps":60} problems: 0 
+phone {"from":[13450,-5600],"screen":"play","garden":true,"airport":"changi ready,seletar idle","fps":60} problems: 0 
+
+== every plane, moving and parked, against everything added to the airport
+points 2383179 clashes 0 
+== cars near the terminals against kerbside things and plants: 198111 positions, 0 touching; trees through raised roads: 0
+
+Third round: leafy trees, Jewel garden, final films
+Mon 28 Dec 2026 18:28:09 +08
+
+== node --test tests/*.test.js
+ℹ tests 105
+ℹ pass 105
+ℹ fail 0
+
+== builds
+npm run build, npm run build:showroom: both passed; game 17320320 bytes
+
+== speed before this task and now, median of 3; phone is a simulation
+desktop before airport ready 245.60 ms, longest upload step 7.70 ms, frame median 18.70 ms p95 22.00 ms, cpu 5.20 ms, low over the runway 13.50 ms p95 18.50 ms, all loaded 8928.60 ms, triangles 7250876, draw calls 1136, 1440x900
+desktop after  airport ready 419.50 ms, longest upload step 10.10 ms, frame median 20.60 ms p95 24.50 ms, cpu 5.60 ms, low over the runway 16.50 ms p95 18.10 ms, all loaded 10978.50 ms, triangles 9547670, draw calls 1241, 1440x900
+phone before airport ready 359.40 ms, longest upload step 33.90 ms, frame median 26.80 ms p95 34.20 ms, cpu 16.50 ms, low over the runway 23.50 ms p95 27.20 ms, all loaded 14119.90 ms, triangles 5095579, draw calls 795, 390x844
+phone after  airport ready 473.10 ms, longest upload step 40.80 ms, frame median 28.20 ms p95 36.40 ms, cpu 16.50 ms, low over the runway 24.80 ms p95 28.60 ms, all loaded 15249.20 ms, triangles 5801559, draw calls 839, 390x844
+
+== planes against everything added
+points 2469117 clashes 0
+
+== films
+video h264 {'width': 1920, 'height': 1080, 'r_frame_rate': '30/1', 'nb_frames': '1350', 'duration': '45.000000', 'pix_fmt': 'yuv420p', 'color_space': 'bt709', 'color_range': 'tv'}
+audio aac {'r_frame_rate': '0/0', 'nb_frames': '2111', 'duration': '45.000000', 'sample_rate': '48000', 'channels': 2}
+size 87.5 MB, 45.00 s, 15.6 Mbit/s
+1350 frames. dark (<8): [] 
+biggest jumps at frames [120, 225, 315, 435, 540, 660, 750, 840, 945, 1050]
+still stretches (frames): []
+video h264 {'width': 1080, 'height': 1920, 'r_frame_rate': '30/1', 'nb_frames': '1350', 'duration': '45.000000', 'pix_fmt': 'yuv420p', 'color_space': 'bt709', 'color_range': 'tv'}
+audio aac {'r_frame_rate': '0/0', 'nb_frames': '2111', 'duration': '45.000000', 'sample_rate': '48000', 'channels': 2}
+size 81.3 MB, 45.00 s, 14.5 Mbit/s
+1350 frames. dark (<8): [] 
+biggest jumps at frames [120, 225, 315, 435, 540, 750, 840, 945, 1050]
+still stretches (frames): []
+snd/R_L.wav integrated -15.00 LUFS, true peak -1.55 dBTP, range 7.50
+snd/R_V.wav integrated -15.00 LUFS, true peak -1.56 dBTP, range 7.50

@@ -6,6 +6,7 @@ import { railway } from './tracks.js';
 import { lay } from './roads.js';
 import { airfield } from './airport.js';
 import { build } from './planes.js';
+import { finder, grounds } from './changiGround.js';
 import { groundHeight } from '../world.js';
 import { buildScenery } from './scenery/sector.js';
 
@@ -55,7 +56,18 @@ function dress(x, z, kind, road, top, lines, all, rnd, most) {
   // too many: thin them out evenly
   const n = at.length / 4, keep = Math.min(1, most / n), W = SIZE / 4, bins = Array.from({ length: 32 }, () => []); for (let i = 0; i < n; i++) if (rnd() < keep) { const o = i * 4; bins[((at[o + 1] - z) / W | 0) * 8 + ((at[o] - x) / W | 0) * 2 + at[o + 3]].push(o); }
   const trees = []; for (let i = 0; i < 16; i++) { const two = [0, 1].map((p) => { const l = bins[i * 2 + p], a = new Float32Array(l.length * 16); l.forEach((o, j) => { const px = at[o], pz = at[o + 1], s = at[o + 2], t = rnd() * 6.2832, w = s * (0.9 + rnd() * 0.25), c = Math.cos(t), d = Math.sin(t), e = j * 16; a[e] = c * w; a[e + 2] = -d * w; a[e + 5] = s * (0.85 + rnd() * 0.4); a[e + 8] = d * s; a[e + 10] = c * s; a[e + 12] = px; a[e + 13] = groundHeight(px, pz) - 0.2; a[e + 14] = pz; a[e + 15] = 1; }); return a; }); if (two[0].length || two[1].length) trees.push({ x: x + ((i % 4) + 0.5) * W, z: z + ((i / 4 | 0) + 0.5) * W, tree: two[0], palm: two[1] }); }
-  return { trees, lamps: P.length ? { p: new Float32Array(P), c: new Float32Array(C) } : null };
+  return { trees, plot: (px, pz) => { const i = plot(px, pz); return i < 0 ? -1 : kind[i + 1]; }, lamps: P.length ? { p: new Float32Array(P), c: new Float32Array(C) } : null };
+}
+
+const airports = {}; // an airport's file, for the sectors round it
+/** The roads and planting of changiGround.js. Its trees join those of the sector. */
+function around(air, { x, z, lines, decks, plot, top, trees, lamps, light, seed }) {
+  const posts = []; if (lamps) for (let i = 0; i < lamps.p.length; i += 3) if (Math.abs(lamps.p[i + 1] - groundHeight(lamps.p[i], lamps.p[i + 2]) - 9) < 1e-3) posts.push(lamps.p[i], lamps.p[i + 2]);
+  const above = finder(decks); for (const t of trees) for (const n of ['tree', 'palm']) { const a = t[n], keep = []; for (let i = 0; i < a.length; i += 16) if (!above(a[i + 12], a[i + 14], -1, -4.5)) keep.push(i); if (keep.length * 16 < a.length) { const b = new Float32Array(keep.length * 16); keep.forEach((i, j) => b.set(a.subarray(i, i + 16), j * 16)); t[n] = b; } } // none may grow through a raised road
+  const out = grounds({ air, x, z, size: SIZE, lines, decks, plot, top, posts, light, seed }), more = new Map(), W = SIZE / 4;
+  for (let i = 0; i < out.trees.length; i += 4) { const [px, pz, s, palm] = out.trees.slice(i, i + 4), k = Math.floor((pz - z) / W) * 4 + Math.floor((px - x) / W), t = (px * 7.3 + pz * 3.1) % 6.2832, c = Math.cos(t) * s, d = Math.sin(t) * s, set = more.get(k) || more.set(k, [[], []]).get(k); set[palm].push(c, 0, -d, 0, 0, s, 0, 0, d, 0, c, 0, px, groundHeight(px, pz) - 0.2, pz, 1); }
+  for (const [k, set] of more) { const cx = x + ((k % 4) + 0.5) * W, cz = z + (Math.floor(k / 4) + 0.5) * W; let t = trees.find((q) => Math.abs(q.x - cx) < 1 && Math.abs(q.z - cz) < 1); if (!t) trees.push((t = { x: cx, z: cz, tree: new Float32Array(0), palm: new Float32Array(0) })); ['tree', 'palm'].forEach((n, j) => { if (!set[j].length) return; const a = new Float32Array(t[n].length + set[j].length); a.set(t[n]); a.set(set[j], t[n].length); t[n] = a; }); }
+  return out.cells;
 }
 
 // Only resident sectors hold builders. A dropped request id can
@@ -82,7 +94,7 @@ const JOBS = {
     const out = buildTile(build, key);
     return [out, [...out.meshes.flatMap(buffers), ...(out.patch ? buffers(out.patch) : [])]];
   },
-  async sector({ id, url, c, r, most, lots, walks, light, estate }, signal) {
+  async sector({ id, url, c, r, most, lots, walks, light, estate, air }, signal) {
     const [picture, body] = await open(url, signal), x = X0 + c * SIZE, z = Z0 + r * SIZE, rnd = random(7919 * (r * 97 + c) + 13), { near, ghosts, lines, decks, streets } = parse(await body, x + SIZE / 2, z + SIZE / 2), kind = await planes(picture), road = paint(lines, x - GUTTER, z - GUTTER);
     if (signal.aborted) throw new DOMException('', 'AbortError');
     survey(near, 0.02);
@@ -92,7 +104,7 @@ const JOBS = {
     const at = (px, pz) => quarter[(px > x + SIZE / 2 ? 1 : 0) + (pz > z + SIZE / 2 ? 2 : 0)];
     const originals = district ? baseWalls(district, near, at, colours, rnd) : [];
     if (!district) raise(near, at, colours, rnd);
-    const walls = quarter.map((q) => q.done()).filter(Boolean), deck = span(decks), { trees, lamps } = dress(x, z, kind, road, top, lines, near, rnd, most), map = await mini(kind, road), shore = new Uint8Array(PLANE * PLANE); for (let i = 0; i < shore.length; i++) shore[i] = kind[i * 4 + 2];
+    const walls = quarter.map((q) => q.done()).filter(Boolean), deck = span(decks), { trees, lamps, plot } = dress(x, z, kind, road, top, lines, near, rnd, most), map = await mini(kind, road), shore = new Uint8Array(PLANE * PLANE); for (let i = 0; i < shore.length; i++) shore[i] = kind[i * 4 + 2];
     if (signal.aborted) { map.close(); throw new DOMException('', 'AbortError'); }
     walls.push(...originals);
     let scenery, removed;
@@ -105,8 +117,9 @@ const JOBS = {
         top.set(heights([...near, ...ghosts.filter(g => !removed.has(g))], x, z, SIZE, district));
     }
     const extra = scenery ? [...scenery.meshes, ...scenery.patches].flatMap(buffers) : [];
+    const field = air ? around(await (airports[air] ||= read(air).catch((e) => { delete airports[air]; throw e; })), { x, z, lines, decks, plot, top, trees, lamps, light, seed: r * 97 + c }) : null; if (field) extra.push(...field.flatMap((q) => [q.works, q.greens, q.marks].filter(Boolean).flatMap(buffers)));
     const drive = lay(streets, x + SIZE / 2, z + SIZE / 2);
-    const out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, scenery, count: near.length };
+    const out = { kind, road, top, shore, walls, deck, trees, lamps, map, drive, scenery, field, count: near.length };
     if (district) {
       const detail = planTiles(district, { x, z, size: SIZE, near, ghosts, lines, trees, lamps, light,
         walks: estate.walks, fill: estate.fill, trim: estate.trim, reservedWalks: walks, removed,
@@ -127,7 +140,7 @@ const JOBS = {
     return [{ walls, count: near.length }, walls.flatMap(buffers)];
   },
   async rail({ url }, signal) { return railway(await read(url, signal), SIZE, colours); },
-  async air({ url }, signal) { return airfield(await read(url, signal)); },
+  async air({ url, light }, signal) { return airfield(await read(url, signal), { lite: light }); },
   async planes() { const out = build(); return [out, Object.values(out).flat().flatMap(buffers)]; },
 };
 
