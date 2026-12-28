@@ -83,7 +83,7 @@ export async function createGround(renderer, reflection) {
     tWave: { value: waveNormals() }, tRefl: reflection.uniform, uRefl: reflection.matrix, uReflOn: reflection.on,
     uTime: U.uTime, uNight: U.uNight, uWaterCol: U.uWaterCol, uSunG: U.uSun, uWet: U.uWet, uGust: U.uGust, uRain: U.uRain, uSnow: SNOW.uSnow, uIce: SNOW.uIce,
     // the whole island (island/index.js): its sectors lie in layers, tWhere says which are there. Nothing until it is opened
-    tRoads: { value: null }, tKinds: { value: null }, tWhere: { value: null }, tWide: { value: null }, uIsle: { value: 0 }, uDistricts: { value: 0 }, uWide: { value: 0 }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
+    tRoads: { value: null }, tKinds: { value: null }, tWhere: { value: null }, tWide: { value: null }, uIsle: { value: 0 }, uField: { value: new THREE.Vector4(0, 0, 1, 0) }, uDistricts: { value: 0 }, uWide: { value: 0 }, uGrid: { value: new THREE.Vector4() }, uGridN: { value: new THREE.Vector2(1, 1) },
     uFR: { value: new THREE.Vector4(FAR.x, FAR.z, FAR.w, FAR.h) }, uWR: { value: new THREE.Vector4(0, 0, 1, 1) },
   };
   const m = new THREE.MeshStandardMaterial({ roughness: 0.95, metalness: 0 });
@@ -95,7 +95,7 @@ export async function createGround(renderer, reflection) {
       ${SNOW_GLSL}
       uniform float uSnow,uIce;
       varying vec3 vW; uniform sampler2D tCore,tCore2,tCore3,tFar,tSat,tWave,tRefl; uniform mat4 uRefl; uniform float uTime,uNight,uReflOn,uWet,uGust,uRain; uniform vec3 uWaterCol,uSunG;
-      uniform sampler2DArray tRoads,tKinds; uniform sampler2D tWhere,tWide; uniform float uIsle,uDistricts,uWide; uniform vec4 uGrid,uFR,uWR; uniform vec2 uGridN;
+      uniform sampler2DArray tRoads,tKinds; uniform sampler2D tWhere,tWide; uniform float uIsle,uDistricts,uWide; uniform vec4 uGrid,uFR,uWR,uField; uniform vec2 uGridN;
       // rings spreading from raindrops
       vec2 rings(vec2 p,float t){ vec2 s=vec2(0.); for(int i=0;i<2;i++){ float f=float(i); vec2 q=p*(.55+.5*f)+f*7.3,c=floor(q),u=fract(q)-.5; float h=hash21(c+f*31.),k=fract(t*1.25+h); vec2 o=u-(vec2(hash21(c+3.1),hash21(c+9.7))-.5)*.4; float r=length(o),e=r-k*.42; s+=o/max(r,.02)*sin(e*46.)*smoothstep(.10,0.,abs(e))*(1.-k); } return s; }
       float gLand,gGloss,gFoam,gPud,gSnw=0.; vec3 gWN,gLit;
@@ -175,6 +175,13 @@ export async function createGround(renderer, reflection) {
         float minor=smoothstep(.2,.5,K.r)*inA;
         vec3 asphalt=vec3(.082,.085,.092)*(.82+.4*n2+.12*n3); asphalt=mix(asphalt,vec3(.15,.145,.14),(1.-smoothstep(.5,.95,K.r))*.55*inA);
         land=mix(land,asphalt,max(road,minor*.6));
+        // the airfield at Changi: grass cut in long stripes beside the runways, thin and dry in places. uField: its middle, how far it goes, and whether it is open
+        if(uField.w>.5){ float field=(1.-smoothstep(uField.z*.92,uField.z,length(p-uField.xy)))*inS*smoothstep(.15,.24,g)*(1.-smoothstep(.45,.62,g))*(1.-max(road,minor));
+          if(field>.002){ vec2 a=vec2(dot(p,vec2(.9205,.3908)),dot(p,vec2(.3908,-.9205))); float close=smoothstep(70.,8.,dist), mid=smoothstep(420.,60.,dist), aw=fwidth(a.x);
+            float stripe=smoothstep(-.12-aw,.12+aw,sin(a.x*.5236))*(1.-smoothstep(2.,9.,aw)), dry=smoothstep(.42,.74,fbm(p*.012+7.)), b1=vnoise(p*5.3), b2=vnoise(p*vec2(21.,18.)), tuft=vnoise(p*.9+3.);
+            vec3 cut=mix(vec3(.052,.092,.022),vec3(.115,.150,.044),clamp(n1*.6+n2*.45,0.,1.)); cut=mix(cut,vec3(.205,.180,.082),dry*.55); cut*=.76+.44*stripe; cut*=.84+.30*vnoise(vec2(a.x*.33,a.y*.006))+.10*(tuft-.5); cut=mix(cut,vec3(.082,.118,.030),.6*smoothstep(.60,.72,vnoise(a*vec2(.030,.008)+5.)));
+            cut*=mix(1.,.70+.60*tuft,.6*mid); float f1=close*(1.-smoothstep(.05,.18,aw)), f2=close*(1.-smoothstep(.010,.045,aw)); cut*=mix(1.,.72+.56*b1,f1)*mix(1.,.76+.48*b2,f2); float bare=smoothstep(.70,.80,vnoise(p*.17+11.)*.72+b1*.2+dry*.12); cut=mix(cut,vec3(.21,.145,.082)*(.75+.5*mix(.5,b2,f2)),bare*.75*mix(.5,1.,mid));
+            land=mix(land,cut,field*.92); } }
         float pool=smoothstep(.35,.65,K2.b); land=mix(land,vec3(.05,.44,.50),pool);
         land*=1.-.62*smoothstep(.03,.75,K2.r)*(1.-.4*road);
         // Keep distant routes readable at night, but leave enough contrast
@@ -250,7 +257,7 @@ export async function createGround(renderer, reflection) {
   mesh.receiveShadow = true; mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
   const up = new THREE.Vector3();
   return {
-    mesh, minimap: core, farmap: far, chart: u.tCore.value,
+    mesh, uniforms: u, minimap: core, farmap: far, chart: u.tCore.value,
     districts(on) { u.uDistricts.value = +on; },
     /** Makes room for the island's sectors: grid is [x, z, size, columns, rows, how far a picture reaches past its sector], layers how many fit at once, where the picture that says what is loaded. */
     open([x, z, size, cols, rows, past], layers, where) { u.tRoads.value = blank(1024, layers, THREE.RedFormat, an); u.tKinds.value = blank(512, layers, THREE.RGBAFormat, an); u.tWhere.value = where; u.uGrid.value.set(x, z, size, past); u.uGridN.value.set(cols, rows); u.uIsle.value = 1; },
