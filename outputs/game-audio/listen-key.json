@@ -1,0 +1,123 @@
+{
+ "version": "0f152c",
+ "sounds": {
+  "music": {
+   "A": "music-r1-1",
+   "B": "music-r1-3",
+   "C": "music-r1-4"
+  },
+  "roadster": {
+   "A": "roadster-r1-1",
+   "B": "roadster-r1-2",
+   "C": "roadster-r1b-1",
+   "D": "roadster-r1b-2"
+  },
+  "plane": {
+   "A": "plane-r1-1",
+   "B": "plane-r1-2"
+  },
+  "carpet": {
+   "A": "carpet-r1-1",
+   "B": "carpet-r1-2"
+  },
+  "banana": {
+   "A": "banana-r1-1",
+   "B": "banana-r1-2"
+  },
+  "car": {
+   "A": "car-r1-1",
+   "B": "car-r1-2"
+  },
+  "squeal": {
+   "A": "squeal-r1-1",
+   "B": "squeal-r1-2"
+  },
+  "wind": {
+   "A": "wind-r1-1",
+   "B": "wind-r1-2"
+  },
+  "water": {
+   "A": "water-r1-1",
+   "B": "water-r1-2"
+  },
+  "rain": {
+   "A": "rain-r1-1",
+   "B": "rain-r1-2"
+  },
+  "thunder": {
+   "A": "thunder-r1-1",
+   "B": "thunder-r1-2"
+  },
+  "chime": {
+   "A": "chime-r1-1",
+   "B": "chime-r1-2"
+  },
+  "stamp": {
+   "A": "stamp-r1-1",
+   "B": "stamp-r1-2"
+  },
+  "bell": {
+   "A": "bell-r1-1",
+   "B": "bell-r1-2"
+  },
+  "crash": {
+   "A": "crash-r1-1",
+   "B": "crash-r1-2"
+  },
+  "splash": {
+   "A": "splash-r1-1",
+   "B": "splash-r1-2"
+  },
+  "touchdown": {
+   "A": "touchdown-r1-1",
+   "B": "touchdown-r1-2"
+  },
+  "step": {
+   "A": "step-r1-1",
+   "B": "step-r1-2"
+  },
+  "door": {
+   "A": "door-r1-1"
+  },
+  "horn": {
+   "A": "horn-r1-1",
+   "B": "horn-r1x-1"
+  },
+  "voice-captain": {
+   "A": "voice-captain-r1-1",
+   "B": "voice-captain-r1-2"
+  },
+  "voice-pirate": {
+   "A": "voice-pirate-r1-1",
+   "B": "voice-pirate-r1-2"
+  },
+  "voice-sailor-girl": {
+   "A": "voice-sailor-girl-r1-1",
+   "B": "voice-sailor-girl-r1-2"
+  },
+  "voice-sailor-boy": {
+   "A": "voice-sailor-boy-r1-1",
+   "B": "voice-sailor-boy-r1-2"
+  },
+  "voice-ravi": {
+   "A": "voice-ravi-r1-1",
+   "B": "voice-ravi-r1-2"
+  },
+  "voice-mei": {
+   "A": "voice-mei-r1-1",
+   "B": "voice-mei-r1-2"
+  },
+  "voice-nurul": {
+   "A": "voice-nurul-r1-1",
+   "B": "voice-nurul-r1-2"
+  },
+  "voice-uncle-lim": {
+   "A": "voice-uncle-lim-r1-1",
+   "B": "voice-uncle-lim-r1-2"
+  },
+  "voice-zuri": {
+   "A": "voice-zuri-r1-1",
+   "B": "voice-zuri-r1-2"
+  }
+ }
+}

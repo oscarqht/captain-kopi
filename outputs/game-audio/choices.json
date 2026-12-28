@@ -1,0 +1,36 @@
+{
+ "choices": "kopi-audio 0f152c; music=C; roadster=A; plane=keep; carpet=B; banana=B; car=keep; squeal=B; wind=A; water=A; rain=B; thunder=B; chime=keep; stamp=B; bell=keep; crash=B; splash=A; touchdown=B; step=A; door=A; horn=B; voice-captain=A; voice-pirate=A; voice-sailor-girl=A; voice-sailor-boy=A; voice-ravi=A; voice-mei=A; voice-nurul=A; voice-uncle-lim=B; voice-zuri=B",
+ "used": [
+  "music-r1-4",
+  "roadster-r1-1",
+  "carpet-r1-2",
+  "banana-r1-2",
+  "squeal-r1-2",
+  "wind-r1-1",
+  "water-r1-1",
+  "rain-r1-2",
+  "thunder-r1-2",
+  "stamp-r1-2",
+  "crash-r1-2",
+  "splash-r1-1",
+  "touchdown-r1-2",
+  "step-r1-1",
+  "door-r1-1",
+  "horn-r1x-1",
+  "voice-captain-r1-1",
+  "voice-pirate-r1-1",
+  "voice-sailor-girl-r1-1",
+  "voice-sailor-boy-r1-1",
+  "voice-ravi-r1-1",
+  "voice-mei-r1-1",
+  "voice-nurul-r1-1",
+  "voice-uncle-lim-r1-2",
+  "voice-zuri-r1-2"
+ ],
+ "kept": [
+  "plane",
+  "car",
+  "chime",
+  "bell"
+ ]
+}

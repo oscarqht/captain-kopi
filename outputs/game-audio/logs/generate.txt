@@ -1,0 +1,65 @@
+60 new clips, about 33.03; spent 0.27 of 60.0
+roadster-r1b-1: succeeded 1.0315 
+roadster-r1-2: succeeded 0.6748 
+roadster-r1b-2: succeeded 1.0315 
+music-r1-3: succeeded 1.0108 
+music-r1-1: succeeded 1.0108 
+music-r1-4: succeeded 1.0108 
+music-r1-2: failed 0.0000 Generation failed. Adjust the prompt or create a new task.
+roadster-r1-1: succeeded 0.6748 
+plane-r1-2: succeeded 0.5404 
+plane-r1-1: succeeded 0.5404 
+banana-r1-1: succeeded 0.5404 
+carpet-r1-2: succeeded 0.5404 
+car-r1-1: succeeded 0.5404 
+banana-r1-2: succeeded 0.5404 
+wind-r1-2: succeeded 0.5404 
+wind-r1-1: succeeded 0.5404 
+carpet-r1-1: succeeded 0.5404 
+squeal-r1-1: succeeded 0.2716 
+car-r1-2: succeeded 0.5404 
+water-r1-2: succeeded 0.5404 
+water-r1-1: succeeded 0.5404 
+squeal-r1-2: succeeded 0.2716 
+rain-r1-1: succeeded 0.5404 
+thunder-r1-1: succeeded 0.6748 
+thunder-r1-2: succeeded 0.6748 
+chime-r1-1: succeeded 0.2716 
+rain-r1-2: succeeded 0.5404 
+chime-r1-2: succeeded 0.2716 
+stamp-r1-2: succeeded 0.2716 
+bell-r1-1: succeeded 0.2716 
+crash-r1-2: succeeded 0.2716 
+splash-r1-1: succeeded 0.2716 
+bell-r1-2: succeeded 0.2716 
+stamp-r1-1: succeeded 0.2716 
+door-r1-2: needs_attention 0.2856 Could not reach Alpha API. Check this server’s network connection. Provider acceptance could not be confirmed. Check provider history before generating again. This submission will not be retried automatically.
+splash-r1-2: succeeded 0.2716 
+touchdown-r1-1: succeeded 0.2716 
+touchdown-r1-2: succeeded 0.2716 
+step-r1-1: succeeded 0.4060 
+crash-r1-1: succeeded 0.2716 
+step-r1-2: succeeded 0.4060 
+door-r1-1: succeeded 0.2716 
+voice-captain-r1-2: succeeded 0.5404 
+voice-pirate-r1-1: succeeded 0.5404 
+voice-sailor-girl-r1-1: succeeded 0.5404 
+voice-captain-r1-1: succeeded 0.5404 
+voice-pirate-r1-2: succeeded 0.5404 
+voice-sailor-girl-r1-2: succeeded 0.5404 
+voice-sailor-boy-r1-1: succeeded 0.5404 
+voice-sailor-boy-r1-2: succeeded 0.5404 
+voice-ravi-r1-1: succeeded 0.5404 
+voice-mei-r1-1: succeeded 0.5404 
+voice-ravi-r1-2: succeeded 0.5404 
+voice-mei-r1-2: succeeded 0.5404 
+voice-nurul-r1-1: succeeded 0.5404 
+voice-uncle-lim-r1-1: succeeded 0.5404 
+voice-uncle-lim-r1-2: succeeded 0.5404 
+voice-nurul-r1-2: succeeded 0.5404 
+voice-zuri-r1-2: succeeded 0.5404 
+voice-zuri-r1-1: succeeded 0.5404 
+total 30.5306 of 60.0
+1 new clips, about 0.29; spent 30.53 of 60.0
+horn-r1x-1: succeeded 0.2716 
+total 30.8022 of 60.0

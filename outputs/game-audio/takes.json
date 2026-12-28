@@ -1,0 +1,2434 @@
+{
+ "horn-r1-1": {
+  "sound": "horn",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "horn-r1-1-1.mp3",
+    "seconds": 0.822
+   }
+  ],
+  "measured": {
+   "raw_lufs": -24.2,
+   "raw_peak": -16.1,
+   "clipped": 0,
+   "events": 2,
+   "background": -37,
+   "pitch": [
+    395,
+    390,
+    395
+   ],
+   "lufs": [
+    -18.0
+   ],
+   "peak": -11.3,
+   "band": [
+    -47.1,
+    -5.8,
+    -1.3
+   ]
+  }
+ },
+ "music-r1-1": {
+  "sound": "music",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 1.0108,
+  "kind": "music",
+  "bars": 5,
+  "files": [
+   {
+    "file": "music-r1-1-1.mp3",
+    "seconds": 12.0,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -17.7,
+   "raw_peak": -5.0,
+   "clipped": 0,
+   "starts": 1.88,
+   "bars": 5,
+   "join": [
+    0.58,
+    0.05
+   ],
+   "lufs": [
+    -18.0
+   ],
+   "peak": -5.6,
+   "band": [
+    -52.4,
+    -3.7,
+    -2.4
+   ]
+  }
+ },
+ "music-r1-3": {
+  "sound": "music",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 1.0108,
+  "kind": "music",
+  "bars": 5,
+  "files": [
+   {
+    "file": "music-r1-3-1.mp3",
+    "seconds": 12.0,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -15.5,
+   "raw_peak": -3.9,
+   "clipped": 0,
+   "starts": 1.14,
+   "bars": 5,
+   "join": [
+    0.09,
+    0.24
+   ],
+   "lufs": [
+    -18.0
+   ],
+   "peak": -6.3,
+   "band": [
+    -36.5,
+    -3.6,
+    -2.5
+   ]
+  }
+ },
+ "music-r1-4": {
+  "sound": "music",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 1.0108,
+  "kind": "music",
+  "bars": 4,
+  "files": [
+   {
+    "file": "music-r1-4-1.mp3",
+    "seconds": 9.6,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -18.7,
+   "raw_peak": -6.9,
+   "clipped": 0,
+   "starts": 2.39,
+   "bars": 4,
+   "join": [
+    0.07,
+    0.04
+   ],
+   "lufs": [
+    -18.0
+   ],
+   "peak": -6.4,
+   "band": [
+    -42.1,
+    -3.4,
+    -2.6
+   ]
+  }
+ },
+ "roadster-r1-1": {
+  "sound": "roadster",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.67480004,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "roadster-r1-1-1.mp3",
+    "seconds": 6.66906,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.1,
+   "raw_peak": -10.3,
+   "clipped": 0,
+   "from": 1.31,
+   "evenness": 0.8,
+   "join": [
+    0.22,
+    0.25
+   ],
+   "pitch": [
+    147,
+    105,
+    245
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -9.9,
+   "band": [
+    -2.7,
+    -3.3,
+    -46.3
+   ]
+  }
+ },
+ "roadster-r1-2": {
+  "sound": "roadster",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.67480004,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "roadster-r1-2-1.mp3",
+    "seconds": 5.41559,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.4,
+   "raw_peak": -8.8,
+   "clipped": 0,
+   "from": 0.63,
+   "evenness": 0.8,
+   "join": [
+    0.02,
+    0.8
+   ],
+   "pitch": [
+    133,
+    93,
+    163
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -8.4,
+   "band": [
+    -2.2,
+    -4.0,
+    -43.1
+   ]
+  }
+ },
+ "roadster-r1b-1": {
+  "sound": "roadster",
+  "model": "dreamina-seedance-2-5-260628",
+  "cost": 1.0314801,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "roadster-r1b-1-1.mp3",
+    "seconds": 7.27581,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -27.7,
+   "raw_peak": -15.3,
+   "clipped": 0,
+   "from": 0.43,
+   "evenness": 0.6,
+   "join": [
+    0.19,
+    0.69
+   ],
+   "pitch": [
+    178,
+    104,
+    210
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -9.2,
+   "band": [
+    -3.8,
+    -2.5,
+    -17.1
+   ]
+  }
+ },
+ "roadster-r1b-2": {
+  "sound": "roadster",
+  "model": "dreamina-seedance-2-5-260628",
+  "cost": 1.0314801,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "roadster-r1b-2-1.mp3",
+    "seconds": 7.65472,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -27.9,
+   "raw_peak": -16.0,
+   "clipped": 0,
+   "from": 0.39,
+   "evenness": 0.7,
+   "join": [
+    0.1,
+    0.27
+   ],
+   "pitch": [
+    162,
+    93,
+    219
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -9.0,
+   "band": [
+    -4.1,
+    -2.3,
+    -18.1
+   ]
+  }
+ },
+ "plane-r1-1": {
+  "sound": "plane",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "plane-r1-1-1.mp3",
+    "seconds": 6.375,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -35.1,
+   "raw_peak": -17.4,
+   "clipped": 0,
+   "from": 0.99,
+   "evenness": 0.8,
+   "join": [
+    0.26,
+    0.45
+   ],
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -3.1,
+   "band": [
+    -21.6,
+    -9.1,
+    -0.6
+   ]
+  }
+ },
+ "plane-r1-2": {
+  "sound": "plane",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "plane-r1-2-1.mp3",
+    "seconds": 5.15,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -30.1,
+   "raw_peak": -8.7,
+   "clipped": 0,
+   "from": 1.51,
+   "evenness": 2.2,
+   "join": [
+    0.13,
+    0.11
+   ],
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -21.7
+   ],
+   "peak": -2.5,
+   "band": [
+    -18.9,
+    -6.1,
+    -1.3
+   ]
+  }
+ },
+ "carpet-r1-1": {
+  "sound": "carpet",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "many",
+  "files": [
+   {
+    "file": "carpet-r1-1-1.mp3",
+    "seconds": 0.44
+   },
+   {
+    "file": "carpet-r1-1-2.mp3",
+    "seconds": 0.43
+   },
+   {
+    "file": "carpet-r1-1-3.mp3",
+    "seconds": 0.51
+   },
+   {
+    "file": "carpet-r1-1-4.mp3",
+    "seconds": 0.34
+   },
+   {
+    "file": "carpet-r1-1-5.mp3",
+    "seconds": 0.36
+   },
+   {
+    "file": "carpet-r1-1-6.mp3",
+    "seconds": 0.56
+   },
+   {
+    "file": "carpet-r1-1-7.mp3",
+    "seconds": 0.32
+   }
+  ],
+  "measured": {
+   "raw_lufs": -24.9,
+   "raw_peak": -2.2,
+   "clipped": 0,
+   "events": 7,
+   "lufs": [
+    -20.0,
+    -20.4,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0
+   ],
+   "peak": -1.5,
+   "band": [
+    -7.0,
+    -1.2,
+    -14.0
+   ]
+  }
+ },
+ "carpet-r1-2": {
+  "sound": "carpet",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "many",
+  "files": [
+   {
+    "file": "carpet-r1-2-1.mp3",
+    "seconds": 0.36
+   },
+   {
+    "file": "carpet-r1-2-2.mp3",
+    "seconds": 0.5
+   },
+   {
+    "file": "carpet-r1-2-3.mp3",
+    "seconds": 0.43
+   },
+   {
+    "file": "carpet-r1-2-4.mp3",
+    "seconds": 0.32
+   },
+   {
+    "file": "carpet-r1-2-5.mp3",
+    "seconds": 0.51
+   },
+   {
+    "file": "carpet-r1-2-6.mp3",
+    "seconds": 0.48997
+   },
+   {
+    "file": "carpet-r1-2-7.mp3",
+    "seconds": 0.32
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.2,
+   "raw_peak": -2.3,
+   "clipped": 0,
+   "events": 7,
+   "lufs": [
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0
+   ],
+   "peak": -5.3,
+   "band": [
+    -5.4,
+    -1.6,
+    -18.7
+   ]
+  }
+ },
+ "banana-r1-1": {
+  "sound": "banana",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "banana-r1-1-1.mp3",
+    "seconds": 6.65284,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -17.8,
+   "raw_peak": -3.9,
+   "clipped": 0,
+   "from": 0.55,
+   "evenness": 7.3,
+   "join": [
+    0.03,
+    0.01
+   ],
+   "pitch": [
+    203,
+    137,
+    352
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -5.7,
+   "band": [
+    -21.3,
+    -0.0,
+    -49.9
+   ]
+  }
+ },
+ "banana-r1-2": {
+  "sound": "banana",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "banana-r1-2-1.mp3",
+    "seconds": 4.00072,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -16.0,
+   "raw_peak": -3.3,
+   "clipped": 0,
+   "from": 1.99,
+   "evenness": 10.8,
+   "join": [
+    0.01,
+    0.77
+   ],
+   "pitch": [
+    111,
+    107,
+    627
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -8.3,
+   "band": [
+    -8.8,
+    -0.6,
+    -26.5
+   ]
+  }
+ },
+ "car-r1-1": {
+  "sound": "car",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "car-r1-1-1.mp3",
+    "seconds": 4.86,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -35.2,
+   "raw_peak": -16.2,
+   "clipped": 0,
+   "from": 1.63,
+   "evenness": 1.2,
+   "join": [
+    0.01,
+    0.47
+   ],
+   "pitch": [
+    800,
+    275,
+    800
+   ],
+   "lufs": [
+    -20.8
+   ],
+   "peak": -2.9,
+   "band": [
+    -18.7,
+    -1.5,
+    -5.6
+   ]
+  }
+ },
+ "car-r1-2": {
+  "sound": "car",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "car-r1-2-1.mp3",
+    "seconds": 5.625,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -25.6,
+   "raw_peak": -7.5,
+   "clipped": 0,
+   "from": 1.55,
+   "evenness": 1.1,
+   "join": [
+    0.0,
+    0.47
+   ],
+   "pitch": [
+    681,
+    604,
+    727
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -3.9,
+   "band": [
+    -17.1,
+    -1.6,
+    -5.4
+   ]
+  }
+ },
+ "squeal-r1-1": {
+  "sound": "squeal",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "squeal-r1-1-1.mp3",
+    "seconds": 1.42112,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -15.3,
+   "raw_peak": -1.3,
+   "clipped": 0,
+   "from": 1.43,
+   "evenness": 0.8,
+   "join": [
+    0.36,
+    0.19
+   ],
+   "pitch": [
+    727,
+    123,
+    800
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -11.1,
+   "band": [
+    -17.5,
+    -2.1,
+    -4.3
+   ]
+  }
+ },
+ "squeal-r1-2": {
+  "sound": "squeal",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "squeal-r1-2-1.mp3",
+    "seconds": 2.39966,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -22.6,
+   "raw_peak": -9.6,
+   "clipped": 0,
+   "from": 0.35,
+   "evenness": 1.2,
+   "join": [
+    0.25,
+    0.02
+   ],
+   "pitch": [
+    405,
+    138,
+    615
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -10.8,
+   "band": [
+    -13.9,
+    -5.2,
+    -1.8
+   ]
+  }
+ },
+ "wind-r1-1": {
+  "sound": "wind",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "wind-r1-1-1.mp3",
+    "seconds": 6.10072,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -28.0,
+   "raw_peak": -15.7,
+   "clipped": 0,
+   "from": 0.47,
+   "evenness": 0.7,
+   "join": [
+    0.18,
+    0.91
+   ],
+   "pitch": [
+    184,
+    115,
+    235
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -9.3,
+   "band": [
+    -9.5,
+    -0.5,
+    -39.8
+   ]
+  }
+ },
+ "wind-r1-2": {
+  "sound": "wind",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "wind-r1-2-1.mp3",
+    "seconds": 6.23619,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -29.3,
+   "raw_peak": -15.5,
+   "clipped": 0,
+   "from": 0.39,
+   "evenness": 0.8,
+   "join": [
+    0.46,
+    0.04
+   ],
+   "pitch": [
+    152,
+    93,
+    226
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -7.3,
+   "band": [
+    -5.6,
+    -1.4,
+    -47.6
+   ]
+  }
+ },
+ "water-r1-1": {
+  "sound": "water",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "water-r1-1-1.mp3",
+    "seconds": 4.80625,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -29.3,
+   "raw_peak": -17.8,
+   "clipped": 0,
+   "from": 1.27,
+   "evenness": 1.0,
+   "join": [
+    0.09,
+    0.51
+   ],
+   "pitch": [
+    177,
+    136,
+    388
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -8.9,
+   "band": [
+    -5.5,
+    -2.2,
+    -9.4
+   ]
+  }
+ },
+ "water-r1-2": {
+  "sound": "water",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "water-r1-2-1.mp3",
+    "seconds": 6.73503,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -25.1,
+   "raw_peak": -12.4,
+   "clipped": 0,
+   "from": 0.35,
+   "evenness": 0.6,
+   "join": [
+    0.53,
+    1.07
+   ],
+   "pitch": [
+    300,
+    194,
+    422
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -7.9,
+   "band": [
+    -22.6,
+    -1.3,
+    -6.0
+   ]
+  }
+ },
+ "rain-r1-1": {
+  "sound": "rain",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "rain-r1-1-1.mp3",
+    "seconds": 6.55,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -43.7,
+   "raw_peak": -27.1,
+   "clipped": 0,
+   "from": 0.35,
+   "evenness": 0.6,
+   "join": [
+    0.04,
+    0.42
+   ],
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -20.0
+   ],
+   "peak": -3.5,
+   "band": [
+    -17.7,
+    -3.6,
+    -2.6
+   ]
+  }
+ },
+ "rain-r1-2": {
+  "sound": "rain",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "loop",
+  "files": [
+   {
+    "file": "rain-r1-2-1.mp3",
+    "seconds": 6.45,
+    "pad": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -32.5,
+   "raw_peak": -12.1,
+   "clipped": 0,
+   "from": 0.43,
+   "evenness": 0.8,
+   "join": [
+    0.57,
+    0.11
+   ],
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -21.4
+   ],
+   "peak": -3.0,
+   "band": [
+    -18.3,
+    -3.8,
+    -2.5
+   ]
+  }
+ },
+ "thunder-r1-1": {
+  "sound": "thunder",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.67480004,
+  "kind": "many",
+  "files": [
+   {
+    "file": "thunder-r1-1-1.mp3",
+    "seconds": 4.0
+   },
+   {
+    "file": "thunder-r1-1-2.mp3",
+    "seconds": 3.62
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.3,
+   "raw_peak": -4.5,
+   "clipped": 0,
+   "events": 2,
+   "lufs": [
+    -17.7,
+    -17.0
+   ],
+   "peak": -1.5,
+   "band": [
+    -4.6,
+    -1.9,
+    -22.9
+   ]
+  }
+ },
+ "thunder-r1-2": {
+  "sound": "thunder",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.67480004,
+  "kind": "many",
+  "files": [
+   {
+    "file": "thunder-r1-2-1.mp3",
+    "seconds": 5.66
+   },
+   {
+    "file": "thunder-r1-2-2.mp3",
+    "seconds": 3.4
+   }
+  ],
+  "measured": {
+   "raw_lufs": -14.0,
+   "raw_peak": -1.3,
+   "clipped": 0,
+   "events": 2,
+   "lufs": [
+    -17.0,
+    -17.0
+   ],
+   "peak": -3.5,
+   "band": [
+    -6.1,
+    -1.3,
+    -18.6
+   ]
+  }
+ },
+ "chime-r1-1": {
+  "sound": "chime",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "chime",
+  "files": [
+   {
+    "file": "chime-r1-1-1.mp3",
+    "seconds": 1.12
+   }
+  ],
+  "measured": {
+   "raw_lufs": -30.2,
+   "raw_peak": -10.3,
+   "clipped": 0,
+   "taps": 3,
+   "lufs": [
+    -22.7
+   ],
+   "peak": -1.1,
+   "band": [
+    -45.3,
+    -21.3,
+    -0.0
+   ]
+  }
+ },
+ "chime-r1-2": {
+  "sound": "chime",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "chime",
+  "files": [
+   {
+    "file": "chime-r1-2-1.mp3",
+    "seconds": 0.91
+   }
+  ],
+  "measured": {
+   "raw_lufs": -24.6,
+   "raw_peak": -7.4,
+   "clipped": 0,
+   "taps": 5,
+   "lufs": [
+    -18.0
+   ],
+   "peak": -2.0,
+   "band": [
+    -43.8,
+    -26.8,
+    -0.0
+   ]
+  }
+ },
+ "stamp-r1-1": {
+  "sound": "stamp",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "stamp-r1-1-1.mp3",
+    "seconds": 0.48197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.9,
+   "raw_peak": -1.3,
+   "clipped": 0,
+   "events": 2,
+   "background": -36,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -18.8
+   ],
+   "peak": -1.5,
+   "band": [
+    -5.5,
+    -2.0,
+    -11.1
+   ]
+  }
+ },
+ "stamp-r1-2": {
+  "sound": "stamp",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "stamp-r1-2-1.mp3",
+    "seconds": 1.11203
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.5,
+   "raw_peak": -0.9,
+   "clipped": 0,
+   "events": 1,
+   "background": -69,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -25.1
+   ],
+   "peak": -1.3,
+   "band": [
+    -5.5,
+    -2.2,
+    -9.3
+   ]
+  }
+ },
+ "bell-r1-1": {
+  "sound": "bell",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "bell-r1-1-1.mp3",
+    "seconds": 2.996
+   }
+  ],
+  "measured": {
+   "raw_lufs": -27.9,
+   "raw_peak": -11.1,
+   "clipped": 0,
+   "events": 1,
+   "background": -55,
+   "pitch": [
+    780,
+    302,
+    1000
+   ],
+   "lufs": [
+    -20.4
+   ],
+   "peak": -1.5,
+   "band": [
+    -31.6,
+    -3.2,
+    -2.8
+   ]
+  }
+ },
+ "bell-r1-2": {
+  "sound": "bell",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "bell-r1-2-1.mp3",
+    "seconds": 2.486
+   }
+  ],
+  "measured": {
+   "raw_lufs": -25.9,
+   "raw_peak": -8.3,
+   "clipped": 0,
+   "events": 1,
+   "background": -65,
+   "pitch": [
+    457,
+    302,
+    464
+   ],
+   "lufs": [
+    -20.3
+   ],
+   "peak": -1.3,
+   "band": [
+    -33.4,
+    -1.3,
+    -5.8
+   ]
+  }
+ },
+ "crash-r1-1": {
+  "sound": "crash",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "crash-r1-1-1.mp3",
+    "seconds": 1.822
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.6,
+   "raw_peak": -2.2,
+   "clipped": 0,
+   "events": 1,
+   "background": -93,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -22.5
+   ],
+   "peak": -1.5,
+   "band": [
+    -1.7,
+    -5.8,
+    -12.8
+   ]
+  }
+ },
+ "crash-r1-2": {
+  "sound": "crash",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "crash-r1-2-1.mp3",
+    "seconds": 2.20197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.7,
+   "raw_peak": -1.6,
+   "clipped": 0,
+   "events": 1,
+   "background": -72,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -24.0
+   ],
+   "peak": -1.5,
+   "band": [
+    -2.9,
+    -3.4,
+    -15.8
+   ]
+  }
+ },
+ "splash-r1-1": {
+  "sound": "splash",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "splash-r1-1-1.mp3",
+    "seconds": 2.262
+   }
+  ],
+  "measured": {
+   "raw_lufs": -26.7,
+   "raw_peak": -5.8,
+   "clipped": 0,
+   "events": 1,
+   "background": -50,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -22.8
+   ],
+   "peak": -1.5,
+   "band": [
+    -8.0,
+    -2.3,
+    -6.0
+   ]
+  }
+ },
+ "splash-r1-2": {
+  "sound": "splash",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "splash-r1-2-1.mp3",
+    "seconds": 2.596
+   }
+  ],
+  "measured": {
+   "raw_lufs": -27.3,
+   "raw_peak": -5.7,
+   "clipped": 0,
+   "events": 1,
+   "background": -44,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -23.1
+   ],
+   "peak": -1.3,
+   "band": [
+    -7.5,
+    -2.3,
+    -6.5
+   ]
+  }
+ },
+ "touchdown-r1-1": {
+  "sound": "touchdown",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "touchdown-r1-1-1.mp3",
+    "seconds": 2.996
+   }
+  ],
+  "measured": {
+   "raw_lufs": -30.8,
+   "raw_peak": -4.9,
+   "clipped": 0,
+   "events": 1,
+   "background": -106,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -27.7
+   ],
+   "peak": -1.5,
+   "band": [
+    -24.3,
+    -2.4,
+    -3.7
+   ]
+  }
+ },
+ "touchdown-r1-2": {
+  "sound": "touchdown",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "touchdown-r1-2-1.mp3",
+    "seconds": 2.582
+   }
+  ],
+  "measured": {
+   "raw_lufs": -37.8,
+   "raw_peak": -17.4,
+   "clipped": 0,
+   "events": 1,
+   "background": -47,
+   "pitch": [
+    653,
+    356,
+    793
+   ],
+   "lufs": [
+    -21.8
+   ],
+   "peak": -1.2,
+   "band": [
+    -28.7,
+    -1.9,
+    -4.5
+   ]
+  }
+ },
+ "step-r1-1": {
+  "sound": "step",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.406,
+  "kind": "many",
+  "files": [
+   {
+    "file": "step-r1-1-1.mp3",
+    "seconds": 0.1
+   },
+   {
+    "file": "step-r1-1-2.mp3",
+    "seconds": 0.16
+   },
+   {
+    "file": "step-r1-1-3.mp3",
+    "seconds": 0.09
+   },
+   {
+    "file": "step-r1-1-4.mp3",
+    "seconds": 0.1
+   },
+   {
+    "file": "step-r1-1-5.mp3",
+    "seconds": 0.1
+   },
+   {
+    "file": "step-r1-1-6.mp3",
+    "seconds": 0.09
+   },
+   {
+    "file": "step-r1-1-7.mp3",
+    "seconds": 0.1
+   },
+   {
+    "file": "step-r1-1-8.mp3",
+    "seconds": 0.1
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.1,
+   "raw_peak": -1.4,
+   "clipped": 0,
+   "events": 8,
+   "lufs": [
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0
+   ],
+   "peak": -2.9,
+   "band": [
+    -9.1,
+    -0.6,
+    -18.4
+   ]
+  }
+ },
+ "step-r1-2": {
+  "sound": "step",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.406,
+  "kind": "many",
+  "files": [
+   {
+    "file": "step-r1-2-1.mp3",
+    "seconds": 0.11
+   },
+   {
+    "file": "step-r1-2-2.mp3",
+    "seconds": 0.11003
+   },
+   {
+    "file": "step-r1-2-3.mp3",
+    "seconds": 0.12
+   },
+   {
+    "file": "step-r1-2-4.mp3",
+    "seconds": 0.22997
+   },
+   {
+    "file": "step-r1-2-5.mp3",
+    "seconds": 0.12
+   },
+   {
+    "file": "step-r1-2-6.mp3",
+    "seconds": 0.16
+   },
+   {
+    "file": "step-r1-2-7.mp3",
+    "seconds": 0.23
+   },
+   {
+    "file": "step-r1-2-8.mp3",
+    "seconds": 0.23
+   }
+  ],
+  "measured": {
+   "raw_lufs": -25.3,
+   "raw_peak": -4.4,
+   "clipped": 0,
+   "events": 8,
+   "lufs": [
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0,
+    -20.0
+   ],
+   "peak": -2.1,
+   "band": [
+    -1.9,
+    -4.8,
+    -17.4
+   ]
+  }
+ },
+ "door-r1-1": {
+  "sound": "door",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "door-r1-1-1.mp3",
+    "seconds": 1.232
+   }
+  ],
+  "measured": {
+   "raw_lufs": -23.3,
+   "raw_peak": -4.9,
+   "clipped": 0,
+   "events": 1,
+   "background": -56,
+   "pitch": [
+    0,
+    0,
+    0
+   ],
+   "lufs": [
+    -18.0
+   ],
+   "peak": -1.3,
+   "band": [
+    -4.5,
+    -3.4,
+    -7.1
+   ]
+  }
+ },
+ "voice-captain-r1-1": {
+  "sound": "voice-captain",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-captain-r1-1-1.mp3",
+    "seconds": 0.392
+   },
+   {
+    "file": "voice-captain-r1-1-2.mp3",
+    "seconds": 0.352
+   },
+   {
+    "file": "voice-captain-r1-1-3.mp3",
+    "seconds": 0.432
+   },
+   {
+    "file": "voice-captain-r1-1-4.mp3",
+    "seconds": 1.912
+   },
+   {
+    "file": "voice-captain-r1-1-5.mp3",
+    "seconds": 2.39197
+   },
+   {
+    "file": "voice-captain-r1-1-6.mp3",
+    "seconds": 1.07197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -23.4,
+   "raw_peak": -9.8,
+   "clipped": 0,
+   "phrases": 6,
+   "pitch": [
+    188,
+    120,
+    235
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -4.4,
+   "band": [
+    -11.7,
+    -0.4,
+    -17.2
+   ]
+  }
+ },
+ "voice-captain-r1-2": {
+  "sound": "voice-captain",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-captain-r1-2-1.mp3",
+    "seconds": 0.712
+   },
+   {
+    "file": "voice-captain-r1-2-2.mp3",
+    "seconds": 1.312
+   },
+   {
+    "file": "voice-captain-r1-2-3.mp3",
+    "seconds": 2.69197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -18.9,
+   "raw_peak": -3.1,
+   "clipped": 0,
+   "phrases": 3,
+   "pitch": [
+    136,
+    99,
+    284
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -3.8,
+   "band": [
+    -9.9,
+    -0.6,
+    -15.1
+   ]
+  }
+ },
+ "voice-pirate-r1-1": {
+  "sound": "voice-pirate",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-pirate-r1-1-1.mp3",
+    "seconds": 1.302
+   },
+   {
+    "file": "voice-pirate-r1-1-2.mp3",
+    "seconds": 1.612
+   },
+   {
+    "file": "voice-pirate-r1-1-3.mp3",
+    "seconds": 1.64197
+   },
+   {
+    "file": "voice-pirate-r1-1-4.mp3",
+    "seconds": 2.01197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -18.7,
+   "raw_peak": -7.5,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    229,
+    175,
+    351
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -7.2,
+   "band": [
+    -29.0,
+    -0.4,
+    -10.5
+   ]
+  }
+ },
+ "voice-pirate-r1-2": {
+  "sound": "voice-pirate",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-pirate-r1-2-1.mp3",
+    "seconds": 0.39197
+   },
+   {
+    "file": "voice-pirate-r1-2-2.mp3",
+    "seconds": 0.572
+   },
+   {
+    "file": "voice-pirate-r1-2-3.mp3",
+    "seconds": 1.582
+   },
+   {
+    "file": "voice-pirate-r1-2-4.mp3",
+    "seconds": 3.78197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -13.4,
+   "raw_peak": -2.1,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    244,
+    178,
+    377
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -8.2,
+   "band": [
+    -25.7,
+    -0.7,
+    -8.2
+   ]
+  }
+ },
+ "voice-sailor-girl-r1-1": {
+  "sound": "voice-sailor-girl",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-sailor-girl-r1-1-1.mp3",
+    "seconds": 0.552
+   },
+   {
+    "file": "voice-sailor-girl-r1-1-2.mp3",
+    "seconds": 1.222
+   },
+   {
+    "file": "voice-sailor-girl-r1-1-3.mp3",
+    "seconds": 1.072
+   },
+   {
+    "file": "voice-sailor-girl-r1-1-4.mp3",
+    "seconds": 1.626
+   }
+  ],
+  "measured": {
+   "raw_lufs": -18.0,
+   "raw_peak": -5.3,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    457,
+    376,
+    711
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -8.3,
+   "band": [
+    -57.8,
+    -1.6,
+    -5.2
+   ]
+  }
+ },
+ "voice-sailor-girl-r1-2": {
+  "sound": "voice-sailor-girl",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-sailor-girl-r1-2-1.mp3",
+    "seconds": 0.222
+   },
+   {
+    "file": "voice-sailor-girl-r1-2-2.mp3",
+    "seconds": 0.542
+   },
+   {
+    "file": "voice-sailor-girl-r1-2-3.mp3",
+    "seconds": 1.382
+   },
+   {
+    "file": "voice-sailor-girl-r1-2-4.mp3",
+    "seconds": 3.466
+   }
+  ],
+  "measured": {
+   "raw_lufs": -22.9,
+   "raw_peak": -13.5,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    593,
+    429,
+    696
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -9.6,
+   "band": [
+    -36.9,
+    -1.5,
+    -5.4
+   ]
+  }
+ },
+ "voice-sailor-boy-r1-1": {
+  "sound": "voice-sailor-boy",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-sailor-boy-r1-1-1.mp3",
+    "seconds": 0.662
+   },
+   {
+    "file": "voice-sailor-boy-r1-1-2.mp3",
+    "seconds": 1.362
+   },
+   {
+    "file": "voice-sailor-boy-r1-1-3.mp3",
+    "seconds": 2.55197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -22.0,
+   "raw_peak": -10.6,
+   "clipped": 0,
+   "phrases": 3,
+   "pitch": [
+    593,
+    406,
+    696
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -6.5,
+   "band": [
+    -49.2,
+    -3.2,
+    -2.9
+   ]
+  }
+ },
+ "voice-sailor-boy-r1-2": {
+  "sound": "voice-sailor-boy",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-sailor-boy-r1-2-1.mp3",
+    "seconds": 0.262
+   },
+   {
+    "file": "voice-sailor-boy-r1-2-2.mp3",
+    "seconds": 0.422
+   },
+   {
+    "file": "voice-sailor-boy-r1-2-3.mp3",
+    "seconds": 1.072
+   },
+   {
+    "file": "voice-sailor-boy-r1-2-4.mp3",
+    "seconds": 1.14197
+   },
+   {
+    "file": "voice-sailor-boy-r1-2-5.mp3",
+    "seconds": 1.486
+   }
+  ],
+  "measured": {
+   "raw_lufs": -19.5,
+   "raw_peak": -8.4,
+   "clipped": 0,
+   "phrases": 5,
+   "pitch": [
+    485,
+    381,
+    661
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -7.6,
+   "band": [
+    -58.8,
+    -2.9,
+    -3.1
+   ]
+  }
+ },
+ "voice-ravi-r1-1": {
+  "sound": "voice-ravi",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-ravi-r1-1-1.mp3",
+    "seconds": 0.202
+   },
+   {
+    "file": "voice-ravi-r1-1-2.mp3",
+    "seconds": 0.472
+   },
+   {
+    "file": "voice-ravi-r1-1-3.mp3",
+    "seconds": 1.292
+   },
+   {
+    "file": "voice-ravi-r1-1-4.mp3",
+    "seconds": 2.502
+   },
+   {
+    "file": "voice-ravi-r1-1-5.mp3",
+    "seconds": 0.646
+   }
+  ],
+  "measured": {
+   "raw_lufs": -14.1,
+   "raw_peak": -3.6,
+   "clipped": 0,
+   "phrases": 5,
+   "pitch": [
+    427,
+    333,
+    542
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -8.0,
+   "band": [
+    -41.6,
+    -0.3,
+    -12.0
+   ]
+  }
+ },
+ "voice-ravi-r1-2": {
+  "sound": "voice-ravi",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-ravi-r1-2-1.mp3",
+    "seconds": 0.452
+   },
+   {
+    "file": "voice-ravi-r1-2-2.mp3",
+    "seconds": 1.402
+   },
+   {
+    "file": "voice-ravi-r1-2-3.mp3",
+    "seconds": 2.06197
+   },
+   {
+    "file": "voice-ravi-r1-2-4.mp3",
+    "seconds": 0.956
+   }
+  ],
+  "measured": {
+   "raw_lufs": -17.1,
+   "raw_peak": -2.7,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    416,
+    265,
+    578
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -7.3,
+   "band": [
+    -41.2,
+    -0.8,
+    -7.9
+   ]
+  }
+ },
+ "voice-mei-r1-1": {
+  "sound": "voice-mei",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-mei-r1-1-1.mp3",
+    "seconds": 0.522
+   },
+   {
+    "file": "voice-mei-r1-1-2.mp3",
+    "seconds": 1.572
+   },
+   {
+    "file": "voice-mei-r1-1-3.mp3",
+    "seconds": 2.65197
+   },
+   {
+    "file": "voice-mei-r1-1-4.mp3",
+    "seconds": 0.21197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -15.6,
+   "raw_peak": -1.7,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    320,
+    222,
+    393
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -5.2,
+   "band": [
+    -37.0,
+    -0.9,
+    -7.4
+   ]
+  }
+ },
+ "voice-mei-r1-2": {
+  "sound": "voice-mei",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-mei-r1-2-1.mp3",
+    "seconds": 0.342
+   },
+   {
+    "file": "voice-mei-r1-2-2.mp3",
+    "seconds": 1.422
+   },
+   {
+    "file": "voice-mei-r1-2-3.mp3",
+    "seconds": 3.022
+   }
+  ],
+  "measured": {
+   "raw_lufs": -16.3,
+   "raw_peak": -3.7,
+   "clipped": 0,
+   "phrases": 3,
+   "pitch": [
+    262,
+    230,
+    302
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -6.8,
+   "band": [
+    -40.9,
+    -1.8,
+    -4.6
+   ]
+  }
+ },
+ "voice-nurul-r1-1": {
+  "sound": "voice-nurul",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-nurul-r1-1-1.mp3",
+    "seconds": 1.102
+   },
+   {
+    "file": "voice-nurul-r1-1-2.mp3",
+    "seconds": 1.342
+   },
+   {
+    "file": "voice-nurul-r1-1-3.mp3",
+    "seconds": 3.586
+   }
+  ],
+  "measured": {
+   "raw_lufs": -29.3,
+   "raw_peak": -20.8,
+   "clipped": 0,
+   "phrases": 3,
+   "pitch": [
+    294,
+    267,
+    374
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -10.5,
+   "band": [
+    -43.2,
+    -0.0,
+    -21.4
+   ]
+  }
+ },
+ "voice-nurul-r1-2": {
+  "sound": "voice-nurul",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-nurul-r1-2-1.mp3",
+    "seconds": 1.202
+   },
+   {
+    "file": "voice-nurul-r1-2-2.mp3",
+    "seconds": 1.67197
+   },
+   {
+    "file": "voice-nurul-r1-2-3.mp3",
+    "seconds": 1.51197
+   },
+   {
+    "file": "voice-nurul-r1-2-4.mp3",
+    "seconds": 1.546
+   }
+  ],
+  "measured": {
+   "raw_lufs": -28.3,
+   "raw_peak": -19.8,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    314,
+    262,
+    356
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -11.0,
+   "band": [
+    -50.5,
+    -0.0,
+    -25.5
+   ]
+  }
+ },
+ "voice-uncle-lim-r1-1": {
+  "sound": "voice-uncle-lim",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-uncle-lim-r1-1-1.mp3",
+    "seconds": 0.38203
+   },
+   {
+    "file": "voice-uncle-lim-r1-1-2.mp3",
+    "seconds": 0.482
+   },
+   {
+    "file": "voice-uncle-lim-r1-1-3.mp3",
+    "seconds": 0.982
+   },
+   {
+    "file": "voice-uncle-lim-r1-1-4.mp3",
+    "seconds": 3.00197
+   }
+  ],
+  "measured": {
+   "raw_lufs": -25.8,
+   "raw_peak": -13.0,
+   "clipped": 0,
+   "phrases": 4,
+   "pitch": [
+    228,
+    178,
+    286
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -7.1,
+   "band": [
+    -29.1,
+    -0.2,
+    -14.0
+   ]
+  }
+ },
+ "voice-uncle-lim-r1-2": {
+  "sound": "voice-uncle-lim",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-uncle-lim-r1-2-1.mp3",
+    "seconds": 0.712
+   },
+   {
+    "file": "voice-uncle-lim-r1-2-2.mp3",
+    "seconds": 1.252
+   },
+   {
+    "file": "voice-uncle-lim-r1-2-3.mp3",
+    "seconds": 3.302
+   }
+  ],
+  "measured": {
+   "raw_lufs": -25.9,
+   "raw_peak": -9.9,
+   "clipped": 0,
+   "phrases": 3,
+   "pitch": [
+    139,
+    121,
+    174
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -3.8,
+   "band": [
+    -9.2,
+    -0.7,
+    -14.9
+   ]
+  }
+ },
+ "voice-zuri-r1-1": {
+  "sound": "voice-zuri",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-zuri-r1-1-1.mp3",
+    "seconds": 0.862
+   },
+   {
+    "file": "voice-zuri-r1-1-2.mp3",
+    "seconds": 0.642
+   },
+   {
+    "file": "voice-zuri-r1-1-3.mp3",
+    "seconds": 0.562
+   },
+   {
+    "file": "voice-zuri-r1-1-4.mp3",
+    "seconds": 0.622
+   },
+   {
+    "file": "voice-zuri-r1-1-5.mp3",
+    "seconds": 0.672
+   },
+   {
+    "file": "voice-zuri-r1-1-6.mp3",
+    "seconds": 1.092
+   }
+  ],
+  "measured": {
+   "raw_lufs": -18.2,
+   "raw_peak": -6.9,
+   "clipped": 0,
+   "phrases": 6,
+   "pitch": [
+    438,
+    274,
+    571
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -8.4,
+   "band": [
+    -43.6,
+    -1.9,
+    -4.6
+   ]
+  }
+ },
+ "voice-zuri-r1-2": {
+  "sound": "voice-zuri",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.5404,
+  "kind": "voice",
+  "files": [
+   {
+    "file": "voice-zuri-r1-2-1.mp3",
+    "seconds": 0.212
+   },
+   {
+    "file": "voice-zuri-r1-2-2.mp3",
+    "seconds": 0.592
+   },
+   {
+    "file": "voice-zuri-r1-2-3.mp3",
+    "seconds": 0.682
+   },
+   {
+    "file": "voice-zuri-r1-2-4.mp3",
+    "seconds": 0.512
+   },
+   {
+    "file": "voice-zuri-r1-2-5.mp3",
+    "seconds": 0.682
+   },
+   {
+    "file": "voice-zuri-r1-2-6.mp3",
+    "seconds": 1.686
+   }
+  ],
+  "measured": {
+   "raw_lufs": -16.7,
+   "raw_peak": -5.0,
+   "clipped": 0,
+   "phrases": 6,
+   "pitch": [
+    427,
+    297,
+    525
+   ],
+   "lufs": [
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0,
+    -19.0
+   ],
+   "peak": -7.8,
+   "band": [
+    -36.7,
+    -1.8,
+    -4.7
+   ]
+  }
+ },
+ "horn-r1x-1": {
+  "sound": "horn",
+  "model": "dreamina-seedance-2-0-260128",
+  "cost": 0.2716,
+  "kind": "one",
+  "files": [
+   {
+    "file": "horn-r1x-1-1.mp3",
+    "seconds": 0.992
+   }
+  ],
+  "measured": {
+   "raw_lufs": -21.1,
+   "raw_peak": -8.8,
+   "clipped": 0,
+   "events": 1,
+   "background": -59,
+   "pitch": [
+    457,
+    392,
+    457
+   ],
+   "lufs": [
+    -18.0
+   ],
+   "peak": -5.7,
+   "band": [
+    -45.3,
+    -1.4,
+    -5.5
+   ]
+  }
+ }
+}

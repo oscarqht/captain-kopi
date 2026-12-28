@@ -1,0 +1,6 @@
+{
+ "music": ["A", "B", "C"], "roadster": "C", "plane": "A", "carpet": "B", "banana": "A", "car": "B", "squeal": "B",
+ "wind": "A", "water": "B", "rain": "B", "thunder": "B",
+ "chime": "B", "stamp": "B", "bell": "A", "crash": "B", "splash": "A", "touchdown": "A", "step": "B", "door": "A", "horn": "B",
+ "voice-captain": "B", "voice-pirate": "A", "voice-sailor-girl": "B", "voice-sailor-boy": "B", "voice-ravi": "B", "voice-mei": "A", "voice-nurul": "A", "voice-uncle-lim": "A", "voice-zuri": "B"
+}
