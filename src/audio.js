@@ -3,7 +3,7 @@ import { createRecorded } from './vehicles/recorded.js';
 import { createTakes } from './takes.js';
 
 // How loud each recording is beside the synthesised sounds it lives with.
-const MIX = { music: 0.51, wind: 4.3, water: 1.8, rain: 10, squeal: 1.4, roadster: 0.72, carpet: 0.9, banana: 1, thunder: 0.82, stamp: 1.25, crash: 0.9, splash: 0.67, touchdown: 0.46, step: 0.45, door: 0.47, horn: 0.56, voice: 0.53 };
+const MIX = { music: 0.51, wind: 4.3, water: 1.8, rain: 10, waterfall: 0.6, squeal: 1.4, roadster: 0.72, carpet: 0.9, banana: 1, thunder: 0.82, stamp: 1.25, crash: 0.9, splash: 0.67, touchdown: 0.46, step: 0.45, door: 0.47, horn: 0.56, voice: 0.53 };
 // The band's one tune is short, so every third time round it is heard from the next room and every fourth from down the street: [level, highest note let through]
 const ROUNDS = [[1, 14000], [1, 14000], [0.55, 1500], [0.3, 800]];
 
@@ -13,7 +13,7 @@ const ROUNDS = [[1, 14000], [1, 14000], [0.55, 1500], [0.3, 800]];
 export function createAudio(sounds = {}) {
   const takes = createTakes(sounds);
   let musicOn = true, musicOut;
-  let ctx = null, out, eng, voices, recorded, wind, water, rain, music, motor = null, on = true, talk = null, latest = null, said = -1, bump = -9;
+  let ctx = null, out, eng, voices, recorded, wind, water, rain, falls, music, motor = null, on = true, talk = null, latest = null, said = -1, bump = -9;
   const noise = () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.start(); return s; };
   const G = (v, to) => { const g = ctx.createGain(); g.gain.value = v; g.connect(to); return g; }, Fl = (type, f, q, to) => { const b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; b.connect(to); return b; };
   const note = (f, t, v, len = 1.2, type = 'triangle', to = music) => { const o = ctx.createOscillator(), g = G(0, to), l = Fl('lowpass', f * 5, 0.6, g); o.type = type; o.frequency.value = f; o.connect(l); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0004, t + len); o.start(t); o.stop(t + len + 0.05); };
@@ -31,10 +31,10 @@ export function createAudio(sounds = {}) {
     start() {
       if (ctx) { ctx.resume(); return; } ctx = new (window.AudioContext || window.webkitAudioContext)(); const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination); out = G(on ? 0.85 : 0, comp);
       const eg = G(0.0, out), lp = Fl('lowpass', 420, 0.8, eg), o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), am = G(0.55, lp), lfo = ctx.createOscillator(), lg = G(0.45, am.gain); o1.type = 'sawtooth'; o2.type = 'square'; o1.connect(am); o2.connect(G(0.5, am)); lfo.connect(lg); [o1, o2, lfo].forEach((o) => o.start()); eng = { g: eg, lp, o1, o2, lfo }; voices = createVoices(ctx, out); recorded = createRecorded(ctx, out, takes.get);
-      const wf = Fl('bandpass', 700, 0.5, (wind = G(0, out))); wind.f = wf; water = G(0, out); rain = { hiss: G(0, out), drum: G(0, out) };
+      const wf = Fl('bandpass', 700, 0.5, (wind = G(0, out))); wind.f = wf; water = G(0, out); rain = { hiss: G(0, out), drum: G(0, out) }; falls = G(0, out); falls.lp = Fl('lowpass', 1400, 0.4, falls);
       musicOut = G(musicOn ? 1 : 0, out); music = G(0.55, musicOut); next = ctx.currentTime + 0.3; setInterval(schedule, 200);
-      const bed = (id, to, made) => takes.when(id, (p) => (p ? (to.loop = recorded.spin(p[0], G(MIX[id], to))) : made())); // the loudness of wind, water and rain is set in update() either way
-      bed('wind', wind, () => noise().connect(wf)); bed('water', water, () => noise().connect(Fl('lowpass', 520, 0.4, water))); bed('rain', rain.hiss, () => { noise().connect(Fl('highpass', 1500, 0.3, Fl('lowpass', 7500, 0.3, rain.hiss))); noise().connect(Fl('bandpass', 330, 0.7, rain.drum)); });
+      const bed = (id, to, made) => takes.when(id, (p) => (p ? (to.loop = recorded.spin(p[0], G(MIX[id], to))) : made())); // the loudness of wind, water, rain and the waterfall is set in update() either way
+      bed('wind', wind, () => noise().connect(wf)); bed('water', water, () => noise().connect(Fl('lowpass', 520, 0.4, water))); bed('rain', rain.hiss, () => { noise().connect(Fl('highpass', 1500, 0.3, Fl('lowpass', 7500, 0.3, rain.hiss))); noise().connect(Fl('bandpass', 330, 0.7, rain.drum)); }); bed('waterfall', falls.lp, () => noise().connect(Fl('bandpass', 650, 0.4, G(0.3, falls.lp))));
       takes.when('music', (p) => (p ? band(p) : (next = ctx.currentTime + 0.3))); return takes.load(ctx);
     },
     update(s) {
@@ -44,6 +44,7 @@ export function createAudio(sounds = {}) {
       voices.set(s.ride, { ...ride, level: s.ride === 'plane' || recorded.has(s.ride) || takes.loading(s.ride) ? 0 : level * 0.62 }); // the plane keeps its own engine above
       if (wind.loop) wind.loop.playbackRate.setTargetAtTime(0.85 + s.speed * 0.0025, t, 0.3); if (water.loop) water.loop.playbackRate.setTargetAtTime(0.85 + Math.min(0.4, s.speed * 0.006), t, 0.2);
       wind.gain.setTargetAtTime(s.paused ? 0 : Math.min(0.2, (s.speed / 120) ** 2 * 0.17), t, 0.2); wind.f.frequency.setTargetAtTime(380 + s.speed * 9, t, 0.2); water.gain.setTargetAtTime(s.paused ? 0 : s.water * (0.05 + Math.min(0.28, s.speed * 0.006)), t, 0.12); music.gain.setTargetAtTime(s.paused ? 0.18 : 0.55 - 0.2 * (s.storm || 0), t, 0.4);
+      const near = s.paused ? 0 : s.falls || 0; falls.gain.setTargetAtTime(near, t, 0.15); falls.lp.frequency.setTargetAtTime(1400 + 11000 * near, t, 0.15); // the waterfall in Jewel, duller from far away
       const r = s.paused ? 0 : s.rain || 0; rain.hiss.gain.setTargetAtTime(0.085 * r ** 1.3, t, 0.4); rain.drum.gain.setTargetAtTime(0.16 * r * r * (0.8 + 0.4 * Math.random()), t, 0.12); if (s.storm && !s.paused) wind.gain.setTargetAtTime(Math.min(0.26, (s.speed / 120) ** 2 * 0.17 + 0.07 * s.storm * (1 + Math.sin(t * 0.9) * 0.6)), t, 0.5);
       if (s.snow && !s.storm && !s.paused) wind.gain.setTargetAtTime(Math.min(0.22, (s.speed / 120) ** 2 * 0.17 + 0.022 * s.snow * (1 + 0.5 * Math.sin(t * 0.7))), t, 0.5);
     },

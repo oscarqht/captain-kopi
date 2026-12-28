@@ -417,7 +417,7 @@ async function boot() {
     weather.frozen = S.paused; for (const b of weather.update(dt, camera, S.mode === 'play' ? fly.speed : 0, S.paused)) audio.thunder(b.d); if (S.mode === 'play') hud(dt);
     if (weather.name !== 'snow') S.iced = false; else if (!S.iced && playing() && weather.glass.frost > 0.45) { S.iced = true; say(who.iced, 'hold'); }
     post.uniforms.uFlash.value *= Math.exp(-dt * 5); post.uniforms.uSpeed.value = playing() ? smoothstep(fly.speed, 95, 160) : 0;
-    audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
+    audio.update({ ride: fleet.id, beat: fleet.ride.beat || 0, steer: fly.ix, throttle: thr, speed: fly.speed, engine: S.mode === 'play' ? 1 : 0, water: fly.water ? 1 : 0, falls: S.mode === 'play' ? island.falls : 0, paused: S.paused, rain: weather.glass.rain, snow: weather.glass.snow, storm: weather.state.storm });
   }
   const loop = (now) => {
     const paused = S.paused || street.paused;

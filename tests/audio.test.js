@@ -106,6 +106,11 @@ test('wind, water, rain and tyres follow the speed and the weather', async () =>
   audio.street({ speed: 10, top: 20, gas: 1, slip: 0 }); assert.equal(level('squeal'), 0); audio.street({ speed: 10, top: 20, gas: 1, slip: 6 }); assert.ok(level('squeal') > 0); audio.street(null); assert.equal(level('squeal'), 0);
 });
 
+test('the waterfall in Jewel grows louder and clearer on the way in, and is silent elsewhere and on pause', async () => {
+  const { audio, ctx } = await begin(recordings()); const fall = loop(ctx, 'waterfall'), at = (s) => { audio.update({ ...flying, ...s }); return [reach(fall), fall.to.to.frequency.value]; };
+  const none = at({}), far = at({ falls: 0.1 }), near = at({ falls: 1 }); assert.equal(none[0], 0); assert.ok(far[0] > 0 && near[0] > far[0] * 5 && near[1] > far[1]); assert.equal(at({ falls: 1, paused: true })[0], 0);
+});
+
 test('pausing hushes everything but the band, which plays on quietly, as it does in a storm', async () => {
   const { audio, ctx } = await begin(recordings()); const now = (s) => { audio.update({ ...flying, ride: 'roadster', water: 1, rain: 1, ...s }); return reach(loop(ctx, 'music')); };
   const usual = now({}), storm = now({ storm: 1 }), paused = now({ paused: true }); assert.ok(paused < storm && storm < usual && paused > 0); assert.ok(Math.abs(paused / usual - 0.18 / 0.55) < 1e-9);

@@ -4,6 +4,7 @@ import test from 'node:test';
 import { inflateRawSync } from 'node:zlib';
 import { airfield } from '../src/island/airport.js';
 import { grounds } from '../src/island/changiGround.js';
+import { sheets } from '../src/island/rain.js';
 import { GRID } from '../src/island/roofs.js';
 import { inside } from '../src/outline.js';
 
@@ -41,6 +42,20 @@ test('what grows in Jewel stays under the glass and out of the rain', () => {
     assert.ok(Number.isFinite(least) && py + tall * set[i + 5] < least, `a tree at ${px.toFixed(0)}, ${pz.toFixed(0)} reaches the glass`);
   }
   assert.ok(shape.box[4] < 20);
+});
+
+test('the rain in Jewel starts at the edge of the hole, closes up as it falls and lands in the pool', () => {
+  for (const [o, light] of [[full, false], [lite, true]]) {
+    const { p, flow, x } = sheets(o.jewel.lip, light), hole = []; for (let i = 0; i < o.jewel.lip.length; i += 2) hole.push(Math.hypot(o.jewel.lip[i], o.jewel.lip[i + 1]));
+    assert.ok(p.every(Number.isFinite) && flow.every(Number.isFinite) && x.every((i) => i < p.length / 3));
+    const last = Math.max(...flow.filter((_, i) => i % 3 === 1));
+    for (let i = 0; i < p.length; i += 3) {
+      const r = Math.hypot(p[i], p[i + 2]), t = flow[i + 1];
+      if (t === 0) { assert.ok(Math.abs(p[i + 1] - 22) < 0.1); assert.ok(r > Math.min(...hole) - 0.3 && r < Math.max(...hole)); }
+      if (t === last) { assert.ok(Math.abs(p[i + 1] - 0.95) < 0.1); assert.ok(r < 3); }
+    }
+  }
+  assert.ok(sheets(lite.jewel.lip, true).x.length < sheets(full.jewel.lip).x.length * 0.6);
 });
 
 test('the timetable is the one in the file', () => {

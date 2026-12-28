@@ -1,7 +1,7 @@
 import { inside, outset } from '../outline.js';
 import { random } from './build.js';
 import { BROAD, SHRUB } from './sprays.js';
-import { box, face, works, GLYPHS, PLAIN, GLASS, SHEET, SKYLIGHT, LAMP, LEAF, POOL, WATER, TARMAC, PAVERS } from './airport.js';
+import { box, face, works, GLYPHS, PLAIN, GLASS, SHEET, SKYLIGHT, LAMP, LEAF, POOL, TARMAC, PAVERS } from './airport.js';
 
 // Runs in the worker, after airport.js has raised the buildings: what makes Changi worth a closer look. The garden inside Jewel, the fronts of the
 // terminals, and the furniture round the gates, the tower and the runways. All of it is the game's own; only the outlines come from the map.
@@ -116,9 +116,6 @@ export function garden({ edge, cx, cz, lite, seed }) {
   const N = lite ? 24 : 40; for (let j = 0; j < N; j++) { const a = (j / N) * TAU, b = ((j + 1) / N) * TAU, p = (r, y, t) => [cx + cos(t) * r, y, cz + sin(t) * r], r = 13.5; for (const [r0, r1] of [[0.1, 4], [4, r]]) face(S, [p(r0, 0.95, a), p(r0, 0.95, b), p(r1, 0.95, b), p(r1, 0.95, a)], [0, 1, 0], [12, 44, 46], POOL, [[a, r0], [b, r0], [b, r1], [a, r1]], 170); face(S, [p(r, 1.25, a), p(r, 1.25, b), p(r + 1.1, 1.25, b), p(r + 1.1, 1.25, a)], [0, 1, 0], STONE); face(S, [p(r + 1.1, 0.4, a), p(r + 1.1, 0.4, b), p(r + 1.1, 1.25, b), p(r + 1.1, 1.25, a)], [cos(a), 0, sin(a)], STONE, PLAIN, null, 60); face(S, [p(r, 0.9, a), p(r, 0.9, b), p(r, 1.25, b), p(r, 1.25, a)], [-cos(a), 0, -sin(a)], STONE); }
   return { shape: S.done(), trees: new Float32Array(trees), palms: new Float32Array(palms) };
 }
-
-/** How the rain falls: rows for lathe() in airport.js, drawn together by its own pull as it comes down. */
-export const fall = () => [[2.5, 0.8], ...[[2.6, 5], [3.1, 11], [4.1, 17.5], [5.6, 24.5]].map(([r, y]) => [r, y, [170, 190, 196], WATER, 160])];
 
 /** The fronts of the terminals, for every wall of a hall: blades down the glass, and where the road runs, lit doors and a planted canopy, high enough to clear the raised road to departures. */
 export function fronts({ d, chunk, steps, turned, mid, lite }) {

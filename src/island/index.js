@@ -300,6 +300,7 @@ export function createIsland({ renderer, ground, city, trees, roads, glints, sma
   }
   addEventListener('online', () => { reopen = 0; for (const o of [...sectors, ...cells, ...airports]) if (o) o.again = 0; });
   return {
+    /** How loud the waterfall in Jewel is, 0 to 1. */ get falls() { let v = 0; for (const o of airports) if (o.field) v = Math.max(v, o.field.falls); return v; },
     group, hidden, log, start, supply, update, drawMap, drawSectors, beyond, note, show(on) { if (on === group.visible) return; group.visible = on; ground.districts(on && stage !== 'pilot' && stage !== 'routes'); estates.show(); for (const o of dressed) city.hide(o.replaced, on); if (rail) { city.hide(rail.hide, on); trees.hide(on); } for (const o of airports) if (o.state === 'ready') city.hide(o.field.out.hide, on); roads.clear = on ? (x, z) => state === 'open' && under(x, z)?.drives : null; if (on) { told = false; turn = 0; } }, get state() { return state; }, get charted() { return charted(); }, get trains() { return trains; }, get cars() { return cars; }, get rail() { return rail; }, get airports() { return airports; }, get airliners() { return airliners; }, get clock() { return clock; }, set clock(t) { clock = t; }, get index() { return index; }, get sectors() { return sectors.filter(Boolean); }, get cells() { return cells; }, get chores() { return chores.length; },
   };
 }
