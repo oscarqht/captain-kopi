@@ -105,6 +105,8 @@ Phones and tablets get controls on the screen, upright or on their side. On a la
 | Camera button | take a picture |
 | **II** | pause; also the hour, weather, sound and smoke trail |
 
+Uncheck **Background music** in either pause menu to keep voices and sound effects without the soundtrack. The game remembers this choice for both modes. **M** still toggles all sound.
+
 ## Develop
 
     npm install
@@ -116,7 +118,7 @@ traffic and port, `src/overlap.js` which building stands in front where the map 
 parked cars and cranes, `src/landmarks.js` the hand-built sights and captain's lines, `src/captain.js` the plush captain and the acting everyone shares,
 `src/characters.js` the pirate and the two young sailors, `src/crew.js` the choice of character and what each one says,
 `src/plane.js` the seaplane, `src/fleet.js` the choice of vehicles, how each one handles water and weather and how it poses for its picture on the flight page (the pictures are taken from the models while the game loads),
-`src/vehicles/` the other three and their sounds, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/trailer.js` the trailer on the home screen, `src/gallery.js` taking pictures and the gallery, `src/photos.js` how they are stored, `src/darkroom.js` the worker that makes the files, `src/rounds.js` the lifebuoy route, `src/starts.js` the places a free flight can start from, `src/places.js` the landmarks and stations with a name, `src/guide.js` those names in the air and the marker of the target, `src/atlas.js` the map to set one on, `src/lights.js` city lights and smoke, `src/post.js`
+`src/vehicles/` the other three and their sounds, `src/audio.js` everything you hear, `src/recordings.js` and `src/takes.js` the recorded sounds and how they load, `src/flight.js` handling, `src/touch.js` the on-screen controls for every mode, `src/mouse.js` steering with the mouse, `src/trailer.js` the trailer on the home screen, `src/gallery.js` taking pictures and the gallery, `src/photos.js` how they are stored, `src/darkroom.js` the worker that makes the files, `src/rounds.js` the lifebuoy route, `src/starts.js` the places a free flight can start from, `src/places.js` the landmarks and stations with a name, `src/guide.js` those names in the air and the marker of the target, `src/atlas.js` the map to set one on, `src/lights.js` city lights and smoke, `src/post.js`
 clouds, haze, contact shading and exposure, `src/weather.js` rain, snow, lightning, air temperature and the weather dial,
 `src/snow.js` snow settling on the city and the plane,
 `src/lens.js` rainwater, snow and frost on the camera glass.
@@ -146,10 +148,16 @@ To refresh the map: run `tools/fetch_map.py` and `tools/fetch_detail.py` in an e
 
 The loading screen is the home screen over a still of its first frame: `src/data/loading-home.webp` (2.2 to 1) and `src/data/loading-home-portrait.webp` (3 to 4). Shoot them again when the view over the bay changes.
 
+### Sound
+
+The band, the hover car, the carpet, the banana, the weather, most of the short sounds and the nine mumbling voices are recordings in `src/data/audio/`, one MP3 each, with the times of their pieces in `index.json`. The build puts them inside the page, about 1.5 MB. The floatplane, the street car's engine, the chime and the bell are synthesised in `src/audio.js`. So is everything else whenever its recording does not load.
+
+The recordings are the sound of clips made with Seedance in Video Flow, a video studio on the author's computer. `tools/audio/clips.py` has what was asked for. `generate.py` makes the clips within a budget, `prep.py` trims, loops and measures them, `page.py` builds the page to listen and choose on, and `bake.py` packs the choice into the game. The Python tools need NumPy, SciPy and FFmpeg. To change how loud something is, edit `MIX` in `src/audio.js`; `render.mjs` and `compare.py` set the result beside an older version. The takes, the choice and what they cost are in `outputs/game-audio/`.
+
 The trailer and the cover of this page are cut from `outputs/promo/the-kopi-job-landscape.mp4`. After a new edit of the film, run `tools/bake_trailer.sh`; it picks the button's silent teaser and the cover's still by frame number, so check that the teaser still falls between the titles and the still on the title card. GitHub does not play video files in a README, so the cover is an animated picture, `docs/cover.avif`. `docs/cover.jpg` takes its place in browsers that cannot show it, and for anyone who has asked for less motion.
 
 ## Credits
 
 Flight Mode contains information from [HDB Property Information](https://data.gov.sg/datasets/d_17f5382f26140b1fdae0ba2ef6239d2f/view) and [HDB Existing Building](https://data.gov.sg/datasets/d_16b157c52ed637edd6ba1232e026258d/view), accessed on 25–26 December 2026 via data.gov.sg under the [Singapore Open Data Licence 1.0](https://data.gov.sg/open-data-licence). Façade colours, entrances and street details are artistic approximations.
 
-Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Street Play textures, furniture and plants: [Poly Haven](https://polyhaven.com/), CC0. Satellite imagery: [Sentinel-2 cloudless 2016 by EOX](https://s2maps.eu/) (contains modified Copernicus Sentinel data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data and imagery were processed for the game. Music in the trailer: "Uprising" by Scott Buckley, released under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), [www.scottbuckley.com.au](https://www.scottbuckley.com.au).
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). Street Play textures, furniture and plants: [Poly Haven](https://polyhaven.com/), CC0. Satellite imagery: [Sentinel-2 cloudless 2016 by EOX](https://s2maps.eu/) (contains modified Copernicus Sentinel data), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Map data and imagery were processed for the game. Recorded sounds in the game were generated with Seedance. Music in the trailer: "Uprising" by Scott Buckley, released under [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/), [www.scottbuckley.com.au](https://www.scottbuckley.com.au).

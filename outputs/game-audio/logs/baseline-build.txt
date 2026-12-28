@@ -1,0 +1,16 @@
+
+> captain-kopi@1.0.0 build
+> vite build
+
+[36mvite v8.4.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 125 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: index-DZnccONG.js
+[plugin vite:singlefile] Inlining: style-CHa6JwWZ.css
+computing gzip size...
+dist/index.html  15,754.68 kB │ gzip: 10,423.65 kB
+
+[32m✓ built in 953ms[39m

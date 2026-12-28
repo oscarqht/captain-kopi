@@ -1,0 +1,1 @@
+kopi-audio 0f152c; music=C; roadster=A; plane=keep; carpet=B; banana=B; car=keep; squeal=B; wind=A; water=A; rain=B; thunder=B; chime=keep; stamp=B; bell=keep; crash=B; splash=A; touchdown=B; step=A; door=A; horn=B; voice-captain=A; voice-pirate=A; voice-sailor-girl=A; voice-sailor-boy=A; voice-ravi=A; voice-mei=A; voice-nurul=A; voice-uncle-lim=B; voice-zuri=B

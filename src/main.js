@@ -25,6 +25,7 @@ import { createAtlas } from './atlas.js';
 import { PLACES, metres } from './places.js';
 import { createCityLights, createSmoke } from './lights.js';
 import { createAudio } from './audio.js';
+import { RECORDINGS } from './recordings.js';
 import { createWeather, WEATHERS, WEATHER_ORDER } from './weather.js';
 import { SNOW, snowify } from './snow.js';
 import { CORE, field } from './world.js';
@@ -65,7 +66,7 @@ async function boot() {
   await progress(0.92, 'Fluffing the crew');
   const cast = Object.fromEntries(CREW.map((d) => [d.id, d.make()])); let who = CREW.find((d) => d.id === store.get('crew', 'captain')) || CREW[0], captain = cast[who.id]; // captain: whoever is flying
   const gates = createGates(), fx = createEffects(); const glints = createCityLights(streets.lamps, city.spots), smoke = createSmoke(); scene.add(gates.group, fx.group, glints.mesh, smoke.mesh);
-  const post = createPost(renderer, light), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = trailer.sound = createAudio(), fly = createFlight(), input = createInput(canvas), fleet = createFleet(scene, captain, { fly, fx, smoke, weather, uJet: SNOW.uJet });
+  const post = createPost(renderer, light), weather = createWeather(env, post.main.depthTexture, renderer.capabilities.reversedDepthBuffer), audio = trailer.sound = createAudio(RECORDINGS), fly = createFlight(), input = createInput(canvas), fleet = createFleet(scene, captain, { fly, fx, smoke, weather, uJet: SNOW.uJet });
 
   // everything beyond the middle of town comes over the network while somebody flies
   const island = createIsland({ renderer, ground, city, trees, roads, glints, small: light, say: (line) => S.mode === 'play' && say(line, 'hold'), warm: (o) => { const to = renderer.getRenderTarget(); renderer.setRenderTarget(post.main); renderer.compileAsync(o, camera, scene); renderer.setRenderTarget(to); } }); scene.add(island.group);
@@ -78,7 +79,7 @@ async function boot() {
 
   // ---------------------------------------------------------------- captain's chatter
   let speechT = 0, actT = 0, armW = 1, queue = null; const talkTo = $('speech');
-  const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); actT = mood === 'fly' ? 0 : Math.min(speechT, 2.6); audio.speak(text.split(' ').length, who.voice); };
+  const say = (text, mood = 'fly', secs = 0) => { talkTo.textContent = text; talkTo.classList.add('on'); speechT = secs || 2.2 + text.length * 0.052; captain.say(mood, S.time, Math.min(speechT, 2.6)); actT = mood === 'fly' ? 0 : Math.min(speechT, 2.6); audio.speak(text.split(' ').length, who.voice, who.id); };
   const any = (a) => a[(Math.random() * a.length) | 0];
 
   const STREET_WARM = { day: 0.15, golden: 0.1, dusk: 0.2, night: 0.2 }; let street = null; // Street Play, once the city is up
@@ -159,6 +160,10 @@ async function boot() {
 
   $('goFlight').onclick = $('change').onclick = hangar; $('goStreet').onclick = () => street.open(); $('fpBack').onclick = $('quit').onclick = home; $('goTour').onclick = () => start('tour'); $('goFree').onclick = () => start('free'); $('resume').onclick = () => pause(false); $('restart').onclick = () => start(S.kind); $('menuBtn').onclick = () => pause(true);
   const inv = $('invert'); inv.checked = input.invert = store.get('invert', false); inv.onchange = () => { input.invert = inv.checked; store.set('invert', inv.checked); };
+  const musicBoxes = document.querySelectorAll('[data-music]');
+  const setMusic = (on) => { audio.setMusic(on); for (const box of musicBoxes) box.checked = on; };
+  setMusic(store.get('music', true));
+  for (const box of musicBoxes) box.onchange = () => { setMusic(box.checked); store.set('music', box.checked); };
   const playing = () => S.mode === 'play' && !S.paused; const CAMS = ['Chase', 'Captain', 'Wing', 'Cockpit'];
   const nextCam = () => { if (playing()) { redraw = true; S.cam = (S.cam + 1) % CAMS.length; input.look.x = input.look.y = 0; snap = true; } };
   const setSmoke = (on) => { S.smoke = on; tell('KeyF', `Smoke: ${on ? 'on' : 'off'}`); }, setSound = (on) => tell('KeyM', `Sound: ${on ? 'on' : 'off'}`); setSmoke(false); setSound(true); $('lift').onclick = () => { pause(false); input.touch.tap('KeyB'); };
@@ -331,8 +336,8 @@ async function boot() {
     const out = S.kind === 'free' && island.beyond(fly.pos.x, fly.pos.z), away = out ? out[0] : Math.hypot(fly.pos.x + 400, fly.pos.z) - 9000; if (away > 0) { const home = out ? Math.atan2(out[1] - fly.pos.x, fly.pos.z - out[2]) : Math.atan2(-400 - fly.pos.x, fly.pos.z), d = Math.atan2(Math.sin(home - fly.heading), Math.cos(home - fly.heading)); if (Math.abs(d) > 0.35) { const k = clamp(away / 700, 0, 1); inp.x = lerp(inp.x, Math.sign(d), k); input.aim.yaw = lerp(input.aim.yaw, fly.ahead(), k); } if (S.time - S.warned > 22) { S.warned = S.time; say('Too far, too far! My kopi is back that way.', 'hold'); } }
     if (weather.state.storm > 0 && !fly.water) { const k = weather.state.storm, t = S.time; inp.x += k * (0.10 * Math.sin(t * 1.7) + 0.09 * Math.sin(t * 4.3 + 1)); inp.y += k * (0.07 * Math.sin(t * 2.3 + 2) + 0.07 * Math.sin(t * 5.1)); shake = Math.max(shake, k * 0.07); } // squalls buffet the plane
     const ev = fly.step(dt, inp);
-    if (ev === 'crash') { fx.puff(fly.pos); audio.puff(); shake = 1.6; fly.rescue(); input.aim.on = false; snap = true; post.uniforms.uFlash.value = 0.9; say(any(['Soft landing! Mostly because I am soft.', 'That building came out of nowhere. In 1972.', 'Good thing I\'m full of stuffing.']), 'hold'); }
-    else if (ev === 'touchdown' || ev === 'splash') { fx.splash(fly.pos, ev === 'splash' ? 60 : 34); audio.puff(ev === 'splash' ? 0.4 : 0.2); shake = 0.35; const inBay = fly.pos.x > -470 && fly.pos.x < -20 && fly.pos.z > -460 && fly.pos.z < 330; if (S.kind === 'tour' && S.gate >= ROUTE.length && !S.done) { if (inBay) finish(); else say('Lovely, but wrong puddle. Marina Bay, please.', 'fly'); } else say(any(fleet.def.land), 'cheer'); }
+    if (ev === 'crash') { fx.puff(fly.pos); audio.crash(); shake = 1.6; fly.rescue(); input.aim.on = false; snap = true; post.uniforms.uFlash.value = 0.9; say(any(['Soft landing! Mostly because I am soft.', 'That building came out of nowhere. In 1972.', 'Good thing I\'m full of stuffing.']), 'hold'); }
+    else if (ev === 'touchdown' || ev === 'splash') { fx.splash(fly.pos, ev === 'splash' ? 60 : 34); audio[ev](); shake = 0.35; const inBay = fly.pos.x > -470 && fly.pos.x < -20 && fly.pos.z > -460 && fly.pos.z < 330; if (S.kind === 'tour' && S.gate >= ROUTE.length && !S.done) { if (inBay) finish(); else say('Lovely, but wrong puddle. Marina Bay, please.', 'fly'); } else say(any(fleet.def.land), 'cheer'); }
     else if (ev === 'takeoff') say(any(['Up she goes!', 'Goodbye, puddle!']), 'cheer', 2);
     else if ((ev === 'bump' || ev === 'skip' || ev === 'hop') && S.time - lastBump > 5) { lastBump = S.time; shake = 0.7; say(any(fleet.def.bump), 'hold'); }
     if (fly.water && fly.speed > 6 && fly.rig.wake) fx.wake(fly.pos, fly.heading, fly.speed, dt, fly.rig.wake);

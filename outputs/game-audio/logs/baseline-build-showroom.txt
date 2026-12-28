@@ -1,0 +1,16 @@
+
+> captain-kopi@1.0.0 build:showroom
+> vite build --config vite.showroom.config.js
+
+[36mvite v8.4.5 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 20 modules transformed.
+rendering chunks...
+[plugin vite:singlefile] 
+
+[plugin vite:singlefile] Inlining: showroom-BsWFkGeQ.js
+[plugin vite:singlefile] Inlining: style-Ce6U5Gxv.css
+computing gzip size...
+dist/showroom.html  1,031.44 kB │ gzip: 466.64 kB
+
+[32m✓ built in 237ms[39m

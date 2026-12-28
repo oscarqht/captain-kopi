@@ -1,0 +1,24 @@
+{"name":"roadster","ok":true,"missing":[],"peak":0.361,"notes":29}
+{"name":"carpet","ok":true,"missing":[],"peak":0.384,"notes":0}
+{"name":"banana","ok":true,"missing":[],"peak":0.46,"notes":0}
+{"name":"plane","ok":true,"missing":[],"peak":0.347,"notes":0}
+{"name":"touchdown","ok":true,"missing":[],"peak":0.393,"notes":0}
+{"name":"splash","ok":true,"missing":[],"peak":0.557,"notes":0}
+{"name":"stamp and crash","ok":true,"missing":[],"peak":0.794,"notes":0}
+{"name":"storm","ok":true,"missing":[],"peak":0.616,"notes":0}
+{"name":"pause, mute, trailer","ok":true,"missing":[],"peak":0.545,"notes":4}
+{"name":"street","ok":true,"missing":[],"peak":0.355,"notes":0}
+{"name":"voice captain","ok":true,"missing":[],"peak":0.237,"notes":0}
+{"name":"voice pirate","ok":true,"missing":[],"peak":0.232,"notes":0}
+{"name":"voice sailor-girl","ok":true,"missing":[],"peak":0.255,"notes":0}
+{"name":"voice sailor-boy","ok":true,"missing":[],"peak":0.32,"notes":0}
+{"name":"voice ravi","ok":true,"missing":[],"peak":0.236,"notes":0}
+{"name":"voice mei","ok":true,"missing":[],"peak":0.318,"notes":0}
+{"name":"voice nurul","ok":true,"missing":[],"peak":0.209,"notes":0}
+{"name":"voice uncle-lim","ok":true,"missing":[],"peak":0.336,"notes":0}
+{"name":"voice zuri","ok":true,"missing":[],"peak":0.249,"notes":0}
+{"name":"walking","ok":true,"missing":[],"peak":0.228,"notes":0}
+{"name":"horn","ok":true,"missing":[],"peak":0.42,"notes":2}
+{"name":"skid (slip 4.5)","ok":true,"missing":[],"peak":0.369,"notes":0}
+{"engine":"chrome","touch":false,"broken":false,"ready_ms":8421,"sounds_ready_ms":853,"flying":0.1958490014076233,"paused":0.028821147978305817,"off":0,"on":0.3539429306983948,"never":[],"loudest":0.794,"warnings":0}
+PASS
