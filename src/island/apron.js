@@ -5,6 +5,7 @@ import { snowify } from '../snow.js';
 import { KINDS } from './planes.js';
 import { pose } from './airliners.js';
 import { leafSheets } from './greenery.js';
+import { createRain } from './rain.js';
 
 const { clamp } = THREE.MathUtils, smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); }, BUSY = [800, 380], GARDEN = [[520, 900], [300, 520]], SMOKE = [2200, 900], FINE = [1900, 1000], LEAFY = 330; // metres to which the vehicles round a stand are drawn: on a computer, on a phone or tablet; from which the glass of Jewel is clear, and at which it hides what is inside; to which tyres are seen to smoke; to which the small things on the roofs are drawn, from the middle of the square they are in; from which the trees inside Jewel have all their leaves
 
@@ -14,6 +15,8 @@ function buildings(deep, open = null, rich = false) { // open: for the glass of 
   m.customProgramCacheKey = () => `airport${+!!open}${+rich}`; if (rich) m.defines = { ...m.defines, RICH: 1 }; m.onBeforeCompile = (s) => {
     if (open) s.uniforms.uOpen = open; if (rich) { const l = leafSheets(); s.uniforms.uLeaf = { value: l.leaf }; s.uniforms.uLeaves = { value: l.mat }; } s.uniforms.uNight = U.uNight; s.uniforms.uTime = U.uTime; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aTone,aStuff; attribute vec2 aAt; varying vec4 vTone; varying vec2 vAt; flat varying vec2 vStuff; varying vec3 vWp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvTone=aTone; vAt=aAt; vStuff=aStuff.xy; { vec4 q=vec4(position,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvWp=q.xyz; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${NOISE_GLSL}\nvarying vec4 vTone; varying vec2 vAt; flat varying vec2 vStuff; varying vec3 vWp; uniform float uNight,uTime${open ? ',uOpen' : ''}; float gR,gM; vec3 gE;
+      float loop(vec2 p,float n){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); float a=mod(i.x,n),b=mod(i.x+1.,n); return mix(mix(hash21(vec2(a,i.y)),hash21(vec2(b,i.y)),f.x),mix(hash21(vec2(a,i.y+1.)),hash21(vec2(b,i.y+1.)),f.x),f.y); } // noise that comes round to itself
+      float drops(vec2 p){ vec2 i=floor(p); float h=hash21(i), t=uTime*(.8+.5*h)+h*9., age=fract(t); vec2 at=.5+.36*(vec2(hash21(i+floor(t)*1.7),hash21(i+floor(t)*2.3+5.))-.5); float d=length(fract(p)-at)-age*.32; return exp(-d*d*900.)*(1.-age); }
       float rule(float x,float every,float half_,float w){ float d=abs(fract(x/every+.5)-.5)*every; return clamp((half_-d)/w+.5,0.,1.)*min(1.,2.*half_/w); }
       #ifdef RICH
       uniform sampler2D uLeaf,uLeaves;
@@ -63,9 +66,8 @@ function buildings(deep, open = null, rich = false) { // open: for the glass of 
             #endif
             }
           else if(k==6){ float bar=max(rule(u,1.55,.05,wu),rule(v,4.,.09,wv)); c=mix(c,vec3(.55),bar); gR=mix(.08,.5,bar); gE=vec3(1.,.88,.66)*glow*n*(1.-bar)*.75; }
-          else if(k==7){ float x=u+v*.5, y=u-v*.5, wx=max(fwidth(x),.002), wy=max(fwidth(y),.002), bar=max(max(rule(x,1.,.035,wx),rule(y,1.,.035,wy)),rule(v,1.,.03,wv)); float tri=hash21(floor(vec2(x,y))+step(.5,fract(v))*17.); vec3 inn=mix(vec3(.03,.075,.035),vec3(.10,.15,.12),smoothstep(3.,9.,v)); c=mix(inn*(.7+.6*vnoise(P.xz*.12)),c,.45)*(.80+.35*tri); ${open ? 'c=mix(c,vec3(.10,.17,.17)*(.8+.4*tri),uOpen);' : ''} c=mix(c,vec3(.72,.74,.74),bar); gR=mix(.06,.4,bar); gM=.25*(1.-bar); gE=mix(vec3(1.,.80,.50),vec3(.45,.35,1.),smoothstep(5.,11.,v)*(.5+.5*sin(uTime*.25)))*glow*n*(1.-bar)*(.35+.65*tri)*.55; ${open ? 'gE*=1.-.8*uOpen; vec3 N=normalize(cross(dFdx(P),dFdy(P))); float graze=1.-abs(dot(N,normalize(P-cameraPosition))); diffuseColor.a=mix(1.,mix(.07+.38*graze*graze*graze,1.,bar*.85),uOpen);' : ''} }
+          else if(k==7){ float x=u+v*.5, y=u-v*.5, wx=max(fwidth(x),.002), wy=max(fwidth(y),.002), bar=max(max(rule(x,1.,.035,wx),rule(y,1.,.035,wy)),rule(v,1.,.03,wv)); float tri=hash21(floor(vec2(x,y))+step(.5,fract(v))*17.); vec3 inn=mix(vec3(.03,.075,.035),vec3(.10,.15,.12),smoothstep(3.,9.,v)); c=mix(inn*(.7+.6*vnoise(P.xz*.12)),c,.45)*(.80+.35*tri); ${open ? 'c=mix(c,vec3(.10,.17,.17)*(.8+.4*tri),uOpen);' : ''} c=mix(c,vec3(.72,.74,.74),bar); gR=mix(.06,.4,bar); gM=.25*(1.-bar); gE=mix(vec3(1.,.80,.50),vec3(.45,.35,1.),smoothstep(5.,11.,v)*(.5+.5*sin(uTime*.25)))*glow*n*(1.-bar)*(.35+.65*tri)*.55; ${open ? 'gE*=1.-.8*uOpen; vec3 N=normalize(cross(dFdx(P),dFdy(P))); float graze=1.-abs(dot(N,normalize(P-cameraPosition))); diffuseColor.a=mix(1.,mix(.07+.38*graze*graze*graze,1.,bar*.85),uOpen); { float wet=smoothstep(8.4,10.6,v), run=loop(vec2(u*2.,v*2.2-uTime*2.1),144.)*.55+loop(vec2(u*6.,v*4.6-uTime*3.6),432.)*.45, film=wet*smoothstep(.62-.42*wet,.92-.30*wet,run); c=mix(c,vec3(.78,.87,.90),film*.85); gR=mix(gR,.16,wet); gM*=1.-wet; gE*=1.-film; diffuseColor.a=mix(diffuseColor.a,.93,film); }' : ''} } // round the hole water runs down over the glass, more and more of it
           else if(k==8){ float win=clamp((.42-abs(v-1.72))/wv+.5,0.,1.); float rib=rule(u,2.4,.05,wu)*(1.-smoothstep(.2,.8,wu)); c*=.96+.06*vnoise(P.xz*.6); c=mix(c,c*.8,rib); c=mix(c,vec3(.03,.045,.05),win*(1.-rib)); gR=mix(.5,.08,win); gE=vec3(1.,.88,.66)*glow*n*win*(1.-rib)*.9; }
-          else if(k==9){ float s=vnoise(vec2(u*2.6,v*.16+uTime*2.6))*.6+vnoise(vec2(u*7.,v*.35+uTime*4.4))*.4; c=mix(vec3(.30,.42,.46),vec3(.92,.96,.97),smoothstep(.35,.72,s)); gR=.35; gE=mix(vec3(.35,.45,1.),vec3(.9,.4,.9),.5+.5*sin(uTime*.4))*c*glow*n*.9; }
           else if(k==10){ float bay=floor(u/8.), h=hash21(vec2(bay,vStuff.y)), x=fract(u/8.)*8.; float door=step(.42,h)*step(1.,x)*step(x,7.)*step(v,4.1), ribs=rule(v,.35,.03,wv); float col=1.-step(.45,x)*step(x,7.55); vec3 dc=h>.8?vec3(.03,.032,.036):mix(vec3(.24,.27,.29),vec3(.36,.30,.12),step(.72,h)); c=mix(c*(.55+.35*step(.42,h)),dc*(1.-.25*ribs),door); c=mix(c,vTone.rgb*1.05,col); c=mix(c,vec3(.55,.36,.03)*step(.5,fract((u+v)*1.1)),step(v,.95)*col); gE=vec3(1.,.86,.6)*n*glow*(h>.8?.9*door:.25)*(.6+.4*vnoise(vec2(u,v))); }
           else if(k==11){ gE=vec3(1.,.93,.78)*glow*mix(.25,7.,n); c=vec3(.75); gR=.2; }
           else if(k==12){ float a=vnoise(P.xz*2.3+P.y*1.7), b=vnoise(P.xz*7.1-P.y*5.3), near=1.-smoothstep(30.,160.,d); c*=mix(1.,.45+1.1*a,.85)*mix(1.,.55+.9*b,near); c.r*=.85+.5*a; gR=.78;
@@ -74,7 +76,9 @@ function buildings(deep, open = null, rich = false) { // open: for the glass of 
             else { vec3 f=abs(fN); vec2 q=f.y>.6?P.xz:f.x>f.z?P.zy:P.xy; float t1=textureGrad(uLeaves,q*.62,(f.y>.6?pX.xz:f.x>f.z?pX.zy:pX.xy)*.62,(f.y>.6?pY.xz:f.x>f.z?pY.zy:pY.xy)*.62).r; c*=.30+1.55*t1; }
             #endif
             gE=c*(vec3(1.,.86,.55)*glow*n*1.5+.22*(1.-n)); } // leaves, with a little light coming through them
-          else if(k==13){ float r=v, fall=exp(-r*.42), w1=sin(r*5.2-uTime*6.5+vnoise(P.xz*1.7)*3.), w2=vnoise(P.xz*3.1+uTime*.8); c=mix(c*(.8+.5*w2),vec3(.72,.82,.84),clamp(fall*1.5*w2+.10*w1*exp(-r*.16)+fall*.35,0.,1.)); gR=.12; gE=mix(vec3(.25,.45,1.),vec3(.8,.4,.9),.5+.5*sin(uTime*.4))*c*glow*n*.9; } // the pool, rings running out from where the rain comes down
+          else if(k==13){ float r=v, near=1.-smoothstep(.04,.30,w), churn=loop(vec2(u*6.3662,r*1.1-uTime*1.5),40.)*.6+loop(vec2(u*19.0986,r*2.6-uTime*2.4),120.)*.4, foam=smoothstep(.42,.80,churn+.75*(1.-smoothstep(1.4,4.6,r)))*(1.-smoothstep(3.2,7.5,r));
+            float swell=sin(r*3.2-uTime*4.6+vnoise(P.xz*.9)*3.)*exp(-r*.13), rings=drops(P.xz*1.15)+drops(P.xz*1.7+31.); c*=.72+.35*vnoise(P.xz*.5+uTime*.15)+.30*swell; c+=vec3(.16,.22,.23)*(max(swell,0.)*.5+rings*.8*near*exp(-r*.07)); c=mix(c,vec3(.74,.84,.86),foam*.88);
+            gR=mix(.08,.55,foam); gE=mix(vec3(.16,.42,1.),vec3(.60,.34,.95),.5+.5*sin(uTime*.1))*c*glow*n*.9; } // the pool: foam under the fall, a swell running out from it, and rings where stray drops land
           else if(k==14){ float a=vnoise(P.xz*.05), wheel=smoothstep(.55,.15,abs(abs(fract(u/3.6+.5)-.5)*3.6-.85)); c*=.86+.34*a+.10*(vnoise(P.xz*.7)-.5); c*=1.-.13*wheel; c=mix(c,c*1.5,.35*step(.90,hash21(floor(vec2(u/3.6,v/14.))))); gR=.86; // road: u from the middle, v along it
             #ifdef RICH
             { float tar=seal(P.xz*1.3+9.,w); c*=1.-.5*tar; float lid=length(vec2(fract(u/7.2+.23)-.5,(fract(v/46.)-.5)*6.39)*7.2); c=mix(c,vec3(.075,.07,.065)*(.8+.5*step(.5,fract(u*6.))),(1.-smoothstep(.34,.36+w,lid))*(1.-smoothstep(.05,.3,w))); c*=1.+grit*.7+(vnoise(P.xz*13.)-.5)*.26*close; gR=mix(.86,.45,tar*close); }
@@ -124,9 +128,9 @@ export function createAirport({ out, small = false, deep = true, add, green = nu
   add(() => { if (gone) return; snowify(group, { amount: 0.8 }); ready = true; });
 
   // Jewel: from far off the dome is as solid as it looks. Close by the glass clears, and the garden is there behind it.
-  const jewel = out.jewel, open = { value: 0 }, [clearAt, hideAt] = GARDEN[+small]; let inner = null;
+  const jewel = out.jewel, open = { value: 0 }, [clearAt, hideAt] = GARDEN[+small]; let inner = null, rain = null, falls = 0;
   if (jewel) {
-    const glass = buildings(deep, open, rich);
+    const glass = buildings(deep, open, rich); add(() => { if (gone) return; rain = createRain(jewel, small); group.add(rain.group); });
     add(() => { if (gone) return; const m = keep(new THREE.Mesh(shape(jewel.glass, SOLID), glass), jewel.x, jewel.z); m.castShadow = true; snowify(m, { amount: 0.8 }); glass.transparent = true; glass.side = THREE.DoubleSide; glass.needsUpdate = true; m.renderOrder = 1; m.name = 'jewel'; });
     add(() => {
       if (gone) return; inner = new THREE.Group(); inner.name = 'garden'; inner.matrixAutoUpdate = false; inner.visible = false; inner.add(new THREE.Mesh(shape(jewel.shape, SOLID), works)); // nothing in here takes a shadow: the dome would throw one over all of it
@@ -166,10 +170,10 @@ export function createAirport({ out, small = false, deep = true, add, green = nu
   }
   const p = {}, teams = out.stands.map((s, i) => (s.kind ? crew(KINDS[s.kind], out.bridges.some((b) => b.stand === i && b.to)) : [])), home = [0, 0];
   return {
-    group, out, things, paint: ink, get ready() { return ready; }, center: out.runways[0] && [(out.runways[0].a[0] + out.runways[0].b[0]) / 2, (out.runways[0].a[1] + out.runways[0].b[1]) / 2],
+    group, out, things, paint: ink, get ready() { return ready; }, /** How loud the waterfall in Jewel is from where the lens is, 0 to 1. */ get falls() { return falls; }, center: out.runways[0] && [(out.runways[0].a[0] + out.runways[0].b[0]) / 2, (out.runways[0].a[1] + out.runways[0].b[1]) / 2],
     update(clock, eye, metres, scale) {
       pixel.value = metres; lampmat.uniforms.uPR.value = scale; for (const [m, x, z] of far) m.visible = Math.hypot(x - eye.x, z - eye.z) < (m.userData.far ? m.userData.far : m.userData.under ? 1500 : m.userData.paint ? 6200 : 13000); if (!ready) return; for (const k in things) things[k].n = 0;
-      if (jewel) { const d = Math.hypot(jewel.x - eye.x, eye.y * 0.7, jewel.z - eye.z); open.value = 1 - smooth((d - clearAt) / (hideAt - clearAt)); if (inner) { inner.visible = open.value > 0.004; for (const m of inner.children) if (m.userData.shapes) m.geometry = m.userData.shapes[d < LEAFY ? 0 : 1]; } }
+      if (jewel) { const d = Math.hypot(jewel.x - eye.x, eye.y * 0.7, jewel.z - eye.z); open.value = 1 - smooth((d - clearAt) / (hideAt - clearAt)); rain?.near(d); { const far = Math.hypot(jewel.x - eye.x, Math.max(0, eye.y - 22), jewel.z - eye.z); falls = (30 / Math.max(30, far)) ** 1.1 * (1 - smooth((far - 240) / 260)); } if (inner) { inner.visible = open.value > 0.004; for (const m of inner.children) if (m.userData.shapes) m.geometry = m.userData.shapes[d < LEAFY ? 0 : 1]; } }
       tyres(eye); if (out.tower && Math.hypot(out.tower[0] - eye.x, out.tower[1] - eye.z) < 2500) { const a = U.uTime.value * 1.3; place('radar', out.tower[0], out.tower[2] - 0.7, out.tower[1], Math.sin(a), Math.cos(a)); }
       for (const b of out.bridges) { if (Math.hypot(b.x - eye.x, b.z - eye.z, eye.y) > 3600) continue; const s = out.stands[b.stand]; let q = b.to ? 1 : 0; if (s?.turn && b.to) q = s.since < 0 || s.since === undefined ? 0 : Math.min(clamp((s.since - 14) / 20, 0, 1), clamp((s.until - 34) / 18, 0, 1)); bridge(b, q); }
       out.stands.forEach((s, i) => { if (!s.kind || Math.hypot(s.x - eye.x, s.z - eye.z, eye.y * 0.8) > busy) return; const idle = !s.turn && i % 3 === 0, here = s.since >= 0; for (const v of teams[i]) vehicle(s, v, idle || !here ? 0 : Math.min(clamp((s.since - v[7]) / 16, 0, 1), clamp((s.until - v[8] + 18) / 16, 0, 1))); const K = KINDS[s.kind]; if (here && s.since > 20 && s.until > 45 && K.span > 20) { const half = K.span / 2, w = K.wing, t = w.z - half * Math.tan((w.sweep * Math.PI) / 180); for (const [x, z] of [[half + 0.7, t], [-half - 0.7, t], [0, K.nose + 2.2], [0, K.nose - K.long - 1.6], ...(K.engines || []).flatMap(([x, , z]) => [[x, z + 1.6], [-x, z + 1.6]])]) place('cone', s.x + s.fz * x + s.fx * z, 0.06, s.z - s.fx * x + s.fz * z, 1, 0); }
@@ -180,6 +184,6 @@ export function createAirport({ out, small = false, deep = true, add, green = nu
       }
       for (const k in things) { const t = things[k]; t.mesh.count = t.n; t.mesh.visible = t.n > 0; if (t.n) { const b = t.mesh.instanceMatrix; b.clearUpdateRanges(); b.addUpdateRange(0, t.n * 16); b.needsUpdate = true; } }
     },
-    dispose() { gone = true; group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (!o.userData.shared) o.geometry?.dispose(); if (o.name === 'jewel') o.material.dispose(); }); smoke.mesh.material.dispose(); works.dispose(); ink.dispose(); lampmat.dispose(); },
+    dispose() { gone = true; group.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (!o.userData.shared) o.geometry?.dispose(); if (o.name === 'jewel') o.material.dispose(); }); rain?.dispose(); smoke.mesh.material.dispose(); works.dispose(); ink.dispose(); lampmat.dispose(); },
   };
 }

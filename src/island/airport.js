@@ -1,11 +1,11 @@
 import { Shape, buffers, cover, random } from './build.js';
 import { inside, outset } from '../outline.js';
 import KINDS from './planes.json' with { type: 'json' };
-import { fall, fronts, garden, gates, roofs, runways, tower } from './changi.js';
+import { fronts, garden, gates, roofs, runways, tower } from './changi.js';
 
 // Runs in the worker: an airport from public/island/air/*.bin (tools/island/airport.py) as arrays to draw. What moves about on it is drawn by airliners.js and apron.js.
 /** What a face is made of, for the shader in apron.js. */
-export const PLAIN = 0, CONCRETE = 1, TARMAC = 2, RUNWAY = 3, GLASS = 4, SHEET = 5, SKYLIGHT = 6, DOME = 7, TUNNEL = 8, WATER = 9, BAYS = 10, LAMP = 11, LEAF = 12, POOL = 13, ASPHALT = 14, PAVERS = 15;
+export const PLAIN = 0, CONCRETE = 1, TARMAC = 2, RUNWAY = 3, GLASS = 4, SHEET = 5, SKYLIGHT = 6, DOME = 7, TUNNEL = 8, BAYS = 10, LAMP = 11, LEAF = 12, POOL = 13, ASPHALT = 14, PAVERS = 15;
 const WHITE = [150, 151, 148], PALE = [118, 122, 123], METAL = [92, 98, 102], DARK = [16, 17, 19], GREY = [58, 60, 62], YELLOW = [196, 128, 8], ORANGE = [205, 62, 8], RED = [140, 12, 9], BLUE = [16, 52, 118], GREEN = [20, 74, 38], CREAM = [170, 158, 130]; // linear bytes
 const { sin, cos, max, min, abs, hypot, floor, ceil, round, atan2 } = Math, TAU = Math.PI * 2, mix = (a, b, t) => a + (b - a) * t;
 /** Corners: p, n8, c: colour and glow after dark, t: where on the face in metres, w: [stuff, tone, 0, 0]. */
@@ -101,7 +101,7 @@ export function airfield(d, { lite = false, tile = 1280 } = {}) {
   let jewel = null; if (d.jewel) { // a glass ring that dips to a hole in the middle, where the rain falls in
     const P = turned(steps(d.jewel[0])), [cx, cz] = mid(P), n = 72, S = works(), edge = []; let peri = 0; const cum = P.map((p, i) => { const q = P[(i + 1) % P.length], l = hypot(q[0] - p[0], q[1] - p[1]); peri += l; return peri; }); for (let i = 0; i < n; i++) { const s = (i / n) * peri; let j = 0; while (cum[j] < s) j++; const a = P[j], b = P[(j + 1) % P.length], l0 = j ? cum[j - 1] : 0, t = (s - l0) / (cum[j] - l0 || 1); edge.push([mix(a[0], b[0], t), mix(a[1], b[1], t)]); }
     const high = [[0, 0], [0.02, 6], [0.07, 14], [0.15, 22], [0.26, 29], [0.40, 34.4], [0.54, 36.8], [0.66, 36.4], [0.76, 34], [0.84, 30], [0.90, 25.5], [0.925, 22]], rows = high.map(([t, y]) => edge.map((p) => [mix(p[0], cx, t), y, mix(p[1], cz, t)])), m = rows.length; S.need((n + 1) * m, n * m * 6); const k = S.n; rows.forEach((r, i) => { for (let j = 0; j <= n; j++) { const p = r[j % n], a = r[(j + 1) % n], b = r[(j + n - 1) % n], u = rows[min(m - 1, i + 1)][j % n], v = rows[max(0, i - 1)][j % n], e = [a[0] - b[0], a[1] - b[1], a[2] - b[2]], g = [u[0] - v[0], u[1] - v[1], u[2] - v[2]]; let N = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]]; if (N[0] * (p[0] - cx) + N[2] * (p[2] - cz) + N[1] * 40 * (high[i][0] > 0.6 ? 3 : 1) < 0) N = N.map((q) => -q); put(S, p, N, [60, 92, 96], DOME, j, i, 210); } }); for (let i = 0; i + 1 < m; i++) for (let j = 0; j < n; j++) { const a = k + i * (n + 1) + j; S.tri(a, a + n + 1, a + 1); S.tri(a + 1, a + n + 1, a + n + 2); }
-    lathe(chunk(cx, cz).w, cx, cz, 0, fall(), 24); lathe(chunk(cx, cz).w, cx, cz, 0, [[13, 0.3], [0.1, 0.35, [14, 34, 12], PLAIN, 40]], 24); jewel = { x: cx, z: cz, glass: S.done(), ...garden({ edge, cx, cz, lite, seed: 4099 }) }; }
+    lathe(chunk(cx, cz).w, cx, cz, 0, [[13, 0.3], [0.1, 0.35, [14, 34, 12], PLAIN, 40]], 24); jewel = { x: cx, z: cz, lip: new Float32Array(rows[m - 1].flatMap(([x, , z]) => [x - cx, z - cz])), glass: S.done(), ...garden({ edge, cx, cz, lite, seed: 4099 }) }; }
 
   // ---------------------------------------------------------------- jet bridges: the part that stands still
   const bridges = (d.bridges || []).map(([f, stand, door]) => {
@@ -133,5 +133,5 @@ export function airfield(d, { lite = false, tile = 1280 } = {}) {
   const track = (f, s = 20) => { const P = steps(f, s), W = new Float32Array(P.length * 3); let l = 0; P.forEach((p, i) => { if (i) l += hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1]); W[i * 3] = p[0]; W[i * 3 + 1] = p[1]; W[i * 3 + 2] = l; }); return W; }, knots = (K) => Float32Array.from(K, (v, i) => v / (i % 3 === 0 ? 10 : 100));
   const moves = d.moves.map((m) => ({ stand: m.stand, kind: stands[m.stand].kind, livery: stands[m.stand].livery, in: !!m.in, t: m.t, at: m.at, W: track(m.way), K: knots(m.K), Y: Float32Array.from(m.Y, (v) => v / 10), B: m.back ? track(m.back) : null, Kb: m.Kb ? knots(m.Kb) : null }));
   const out = { name: d.name, cycle: d.cycle, hide: d.hide, tower: d.tower || null, jewel, stands, moves, bridges, things, lamps: new Float32Array(lamps), runways: runs, chunks: [...chunks.values()].map((c) => ({ x: c.x, z: c.z, works: c.w.done(), fine: c.r.done(), under: under.get(c)?.done() || null, marks: c.m.done() })) };
-  return [out, [out.lamps.buffer, ...(jewel ? [jewel.trees.buffer, jewel.palms.buffer, ...buffers(jewel.glass), ...buffers(jewel.shape)] : []), ...out.chunks.flatMap((c) => [c.works, c.fine, c.under, c.marks].filter(Boolean).flatMap(buffers)), ...Object.values(things).flatMap(buffers), ...moves.flatMap((m) => [m.W, m.K, m.Y, m.B, m.Kb].filter(Boolean).map((v) => v.buffer))]];
+  return [out, [out.lamps.buffer, ...(jewel ? [jewel.lip.buffer, jewel.trees.buffer, jewel.palms.buffer, ...buffers(jewel.glass), ...buffers(jewel.shape)] : []), ...out.chunks.flatMap((c) => [c.works, c.fine, c.under, c.marks].filter(Boolean).flatMap(buffers)), ...Object.values(things).flatMap(buffers), ...moves.flatMap((m) => [m.W, m.K, m.Y, m.B, m.Kb].filter(Boolean).map((v) => v.buffer))]];
 }

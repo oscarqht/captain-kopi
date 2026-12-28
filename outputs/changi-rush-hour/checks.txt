@@ -62,3 +62,24 @@ biggest jumps at frames [120, 225, 315, 435, 540, 750, 840, 945, 1050]
 still stretches (frames): []
 snd/R_L.wav integrated -15.00 LUFS, true peak -1.55 dBTP, range 7.50
 snd/R_V.wav integrated -15.00 LUFS, true peak -1.56 dBTP, range 7.50
+
+== new waterfall in Jewel, its sound, and the films made again (28 December 2026, evening)
+node --test tests/*.test.js: 107 passed, 0 failed; npm run build, npm run build:showroom: both passed; game 17499650 bytes
+all 11 shots filmed again in both shapes; the captain, jets and lens follow the same paths as before; apart from Jewel itself only cars on the road differ (portrait, shot 4)
+video h264 {'width': 1920, 'height': 1080, 'r_frame_rate': '30/1', 'nb_frames': '1350', 'duration': '45.000000', 'pix_fmt': 'yuv420p', 'color_space': 'bt709', 'color_range': 'tv'}
+audio aac {'r_frame_rate': '0/0', 'nb_frames': '2111', 'duration': '45.000000', 'sample_rate': '48000', 'channels': 2}
+size 87.7 MB, 45.00 s, 15.6 Mbit/s
+1350 frames. dark (<8): [] 
+biggest jumps at frames [120, 225, 315, 435, 540, 660, 750, 840, 945, 1050]
+still stretches (frames): []
+video h264 {'width': 1080, 'height': 1920, 'r_frame_rate': '30/1', 'nb_frames': '1350', 'duration': '45.000000', 'pix_fmt': 'yuv420p', 'color_space': 'bt709', 'color_range': 'tv'}
+audio aac {'r_frame_rate': '0/0', 'nb_frames': '2111', 'duration': '45.000000', 'sample_rate': '48000', 'channels': 2}
+size 81.9 MB, 45.00 s, 14.6 Mbit/s
+1350 frames. dark (<8): [] 
+biggest jumps at frames [120, 225, 315, 435, 540, 750, 840, 945, 1050]
+still stretches (frames): []
+snd/R_L.wav integrated -15.00 LUFS, true peak -1.60 dBTP, range 7.30
+snd/R_V.wav integrated -15.01 LUFS, true peak -1.60 dBTP, range 7.40
+waterfall loudness in the game by distance of the lens, then on the pause screen
+desktop [{"lens":1509,"level":0},{"lens":433,"level":0.008},{"lens":214,"level":0.114},{"lens":107,"level":0.245},{"screen":"pause"},{"paused":0}] problems: 0 
+phone [{"lens":1515,"level":0},{"lens":438,"level":0.007},{"lens":220,"level":0.111},{"lens":112,"level":0.232},{"screen":"pause"},{"paused":0}] problems: 0 
